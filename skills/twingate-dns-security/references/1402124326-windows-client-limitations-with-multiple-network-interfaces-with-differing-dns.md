@@ -1,47 +1,40 @@
 ---
 source: https://help.twingate.com/articles/1402124326-windows-client-limitations-with-multiple-network-interfaces-with-differing-dns
 type: help
-fetched: 2026-11-01
-source_version: 1c40938def8fa78422a9bee46f98f4d823c63cfd9022149a159129a4883bbf8d
+fetched: 2026-11-29
+source_version: e931a2492e0c8166ecb0f877db7f0555dfcdeac80943f97bdb22ea9e65572aee
 trust: official
 ---
 
-# [Windows Client] Limitations with Multiple Network Interfaces with Differing DNS
+# Page Title
+[Windows Client] Limitations with Multiple Network Interfaces with differing DNS
 
 ## Summary
-The Windows Twingate Client only uses DNS servers assigned to the system's default gateway interface for non-Twingate traffic resolution. Systems with multiple network interfaces, each with separate DNS servers, will experience DNS resolution failures for resources on secondary interfaces.
+The Twingate Windows Client resolves non-Twingate DNS queries using only the DNS servers of the system's default gateway interface. Systems where different interfaces rely on different, interface-specific DNS servers (e.g., frontend and backend) are not supported, and backend name resolution may fail. Workarounds are DNS forwarding or static hosts file entries.
 
 ## Key Information
-- Twingate acts as a transparent DNS proxy but only for a single interface
-- All non-Twingate DNS queries are forwarded exclusively to DNS servers on the **default gateway interface**
-- Secondary interface DNS servers are ignored for non-Twingate traffic
-- Backend hostnames/FQDNs resolvable only via a secondary interface's DNS will fail
+- Applies to: Windows Client on systems with multiple network interfaces, each with unique DNS servers reachable only via that interface.
+- Twingate acts as a transparent proxy for DNS on a single interface only.
+- Non-Twingate DNS queries go to the DNS servers assigned to the default gateway interface.
+- Multi-DNS setups (frontend DNS on one interface, backend DNS on another) are **not supported**.
+- Symptom: failed DNS resolution for backend hostnames/FQDNs whose records exist only on a secondary interface's DNS servers. Twingate will not forward requests to those servers.
+- Page last updated roughly 8 months before the scrape.
 
-## Prerequisites / Affected Environments
-- Windows Twingate Client
-- Systems with multiple network interfaces (e.g., separate frontend and backend NICs)
-- Each interface has unique DNS servers not accessible from the other interface
+## Prerequisites
+- None specific. Relevant only when the host has multiple interfaces with differing DNS servers.
 
-## Workarounds
-
-### Option 1: Consolidate DNS via Forwarding
-Configure internal DNS servers to forward queries between frontend and backend DNS zones, so a **single DNS server** (reachable via the default gateway interface) handles all name resolution.
-
-### Option 2: Static Hosts File Entries
-For backend resources with static IPs, manually add entries to the Windows hosts file:
-- **Path:** `C:\Windows\System32\drivers\etc\hosts`
-- Bypasses DNS entirely for those hostnames
+## Step-by-Step (Workarounds)
+1. **Preferred: consolidate DNS.** Configure internal DNS servers to forward queries between frontend and backend zones, so a single DNS server reachable from the default gateway interface resolves both.
+2. **Alternative: hosts file.** If backend resources have static IPs, add entries to the Windows hosts file so they resolve locally without the backend DNS servers.
 
 ## Configuration Values
-| Item | Value |
-|------|-------|
-| Hosts file path | `C:\Windows\System32\drivers\etc\hosts` |
+- Hosts file path: `C:\Windows\System32\drivers\etc\hosts`
+- No environment variables, CLI flags, or API parameters are mentioned.
 
 ## Gotchas
-- This is a **known limitation**, not a bug — no client-side setting overrides this behavior
-- DNS forwarding failures are silent from Twingate's perspective; troubleshoot by checking which interface holds the default gateway
-- Hosts file workaround requires manual updates if backend IPs change
+- Only the default gateway interface's DNS servers are used for non-Twingate traffic. Backend-only DNS servers are never queried.
+- Hosts file entries are static. They are only suitable for resources with fixed IP addresses and must be maintained manually if IPs change.
+- Failures appear as name resolution errors for backend FQDNs, not as connectivity errors, so diagnose DNS first.
 
 ## Related Docs
-- Twingate Windows Client documentation
-- Windows DNS configuration and interface binding
+- No related page links appear in the source material.

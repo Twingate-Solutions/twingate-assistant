@@ -1,43 +1,44 @@
 ---
 source: https://help.twingate.com/articles/6928700605-dns-avast-real-site-protection
 type: help
-fetched: 2026-11-01
-source_version: 54df3211825692e456d3cdb9ddb037f01719b49a49376d230745dfb3e2934998
+fetched: 2026-11-29
+source_version: 317027dfba6621477d71cabbd88c9123a069c0dbc9de9b5012394b5fb15f9596
 trust: official
 ---
 
-# DNS: Avast Real Site Protection Incompatibility
-
-## Page Title
-DNS: Avast Real Site Protection
+# DNS: Avast: Real Site Protection
 
 ## Summary
-Avast Premium Security's "Real Site" feature conflicts with Twingate's DNS resolution mechanism. When both are active simultaneously, the Twingate client cannot access protected resources by FQDN. Disabling Real Site Protection resolves the conflict.
+Avast Premium Security's Real Site feature is incompatible with the Twingate Client because both depend on controlling DNS resolution. With both active, the Client cannot reach protected Resources by FQDN. Disabling Real Site Protection resolves the conflict.
 
 ## Key Information
-- **Affected component:** Twingate Client
-- **Third-party product:** Avast Premium Security — Real Site Protection feature
-- **Conflict type:** DNS resolution — both products attempt to control DNS handling at the system level
-- **Real Site** routes DNS through Avast's encrypted DNS servers to prevent hijacking, which intercepts the DNS queries Twingate requires to route traffic to protected resources
-- Avast antivirus itself (without Real Site) is compatible with Twingate
+- Applies to the Twingate **Client** and the third-party **Avast: Real Site Protection**.
+- Real Site is part of Avast Premium Security. It protects against DNS hijacking by encrypting the connection between the browser and Avast's own DNS server.
+- Conflict cause: both products try to use the same system DNS functionality.
+- Symptom: Twingate Client cannot access protected Resources by FQDN when both are configured.
+- Avast itself is generally fine to use alongside Twingate. Only the Real Site setting needs to be turned off.
+- Last updated 8 months ago (per the page).
 
-## Symptoms
-- Twingate client is running but protected resources are unreachable via FQDN
-- Both Twingate and Avast Real Site Protection are installed and active
+## Prerequisites
+- Twingate Client installed.
+- Avast Premium Security installed, with access to its settings.
 
-## Resolution
-Disable **Real Site Protection** in Avast Premium Security:
-1. Open Avast Premium Security
-2. Navigate to **Protection** → **Real Site**
-3. Disable the feature
+## Step-by-Step
+1. Open Avast Premium Security settings.
+2. Locate the **Real Site** protection setting.
+3. Disable Real Site.
+4. Verify the Twingate Client can reach Resources by FQDN.
 
-Avast can remain installed and active; only the Real Site component needs to be turned off.
+The source does not give exact menu paths for Avast, so consult Avast's documentation for where the setting lives in your version.
+
+## Configuration Values
+- None. No environment variables, CLI flags, or API parameters are specified in the source.
 
 ## Gotchas
-- This is a known incompatibility with no current workaround that allows both features to run simultaneously
-- Accessing resources by IP address may still work when the conflict is present, but FQDN access will fail
-- Users may not immediately associate Avast as the cause since Avast itself (outside of Real Site) works fine alongside Twingate
+- Leaving Real Site enabled breaks FQDN-based Resource access, though the Twingate Client may otherwise appear connected.
+- Only Real Site needs disabling. There is no need to uninstall Avast.
+- Troubleshooting FQDN access failures on machines running Avast should include checking this setting first.
+- Because the page describes the incompatibility as current ("at this time"), re-check for updates before assuming it still applies.
 
 ## Related Docs
-- Twingate DNS troubleshooting (general)
-- Other third-party DNS compatibility issues in Twingate help center
+- No related page links appear in the source material.

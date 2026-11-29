@@ -1,75 +1,55 @@
 ---
 source: https://help.twingate.com/articles/8503680533-linux-client-unable-to-authenticate-on-ubuntu-24-04
 type: help
-fetched: 2026-11-08
-source_version: 250c0a601ba1c8fd1f7e7d2cf81135e5b32f55fcce218a1eec9f8aa3f6a503a1
+fetched: 2026-11-29
+source_version: 8add9fa9ecb7ab27ab73858096dacdb502a4a9791d41f536f0e3e0a4907e4c12
 trust: official
 ---
 
-# [Linux Client] Unable to Authenticate on Ubuntu 24.04
+# [Linux Client] Unable to authenticate on Ubuntu 24.04
 
 ## Summary
-Twingate Linux Client fails to authenticate on Ubuntu 24.04 due to NetworkManager failing to create a network path via D-Bus, causing `auth.sock` errors in the notifier service. This occurs most commonly after upgrading from older Ubuntu versions, but also on fresh installs and during sleep/wake network transitions.
+On Ubuntu 24.04, the Twingate Linux Client can fail to authenticate or connect to Resources, with the notifier reporting `auth.sock` errors. The cause is NetworkManager D-Bus network deletion calls failing. The workaround is to switch the netplan renderer from NetworkManager to networkd.
 
 ## Key Information
-- **Symptom**: `twingate-notifier status` shows `[ERROR] Error: auth.sock socket is not found`
-- **Root cause**: NetworkManager fails D-Bus network deletion calls, blocking Client network path creation
-- **Trigger scenarios**: Ubuntu upgrade to 24.04, fresh installs (rare), sleep on network1 / wake on network2
-- **Fix**: Switch netplan renderer from `NetworkManager` to `networkd`
+- **Applies to:** Twingate Client, Linux, Ubuntu 24.04.
+- **When it happens:** Mainly after upgrading from an older Ubuntu release. Also seen more rarely on fresh installs, and after network changes across sleep/wake (sleep on network1, wake on network2).
+- **Cause:** NetworkManager's D-Bus network deletion calls fail, so no network path can be created for the Client. The notifier then surfaces the `auth.sock` failures.
+- **Symptom check:** `twingate-notifier status` returns:
+  `[ERROR] Error: auth.sock socket is not found`
 
 ## Prerequisites
-- Ubuntu 24.04
-- Twingate Linux Client installed
-- `sudo` access
+- Ubuntu 24.04 with the Twingate Linux Client installed.
+- sudo access to edit files in `/etc/netplan`.
 
-## Step-by-Step
-
-1. **Identify your netplan config file:**
-   ```bash
-   ls /etc/netplan
-   ```
-
-2. **Edit the appropriate file** (`01-network-manager-all.yaml` or `50-cloud-init.yaml`):
-   ```bash
-   sudo nano /etc/netplan/<filename>.yaml
-   ```
-
-3. **Update the renderer** in the file:
+## Step-by-Step (Workaround)
+1. Run `ls /etc/netplan` and see which file exists.
+2. If `01-network-manager-all.yaml` exists, edit it: `sudo nano 01-network-manager-all.yaml`
+3. If `50-cloud-init.yaml` exists, edit it: `sudo nano 50-cloud-init.yaml`
+4. If neither exists, create `01-network-manager-all.yaml`.
+5. Set the contents to:
    ```yaml
    network:
      version: 2
      # renderer: NetworkManager
      renderer: networkd
    ```
-
-4. **If neither file exists**, create `/etc/netplan/01-network-manager-all.yaml` with the above contents.
-
-5. **Apply the change:**
-   ```bash
-   sudo netplan apply
-   ```
-   *(Warnings from this command are safe to ignore.)*
-
-6. **If auth prompt does not appear automatically:**
-   ```bash
-   twingate stop
-   twingate start
-   ```
-
-7. **If still no auth prompt**: reboot and verify the netplan change persisted.
+6. Apply: `sudo netplan apply` (a warning may appear; the source says it is safe to ignore).
+7. The notifier should prompt for authentication and open your default browser.
+8. If there is no prompt, run `twingate stop` and then `twingate start`.
+9. If there is still no prompt, reboot and verify the changes were applied.
 
 ## Configuration Values
-
-| File | Key | Old Value | New Value |
-|------|-----|-----------|-----------|
-| `/etc/netplan/*.yaml` | `renderer` | `NetworkManager` | `networkd` |
+- File: `/etc/netplan/01-network-manager-all.yaml` or `/etc/netplan/50-cloud-init.yaml`
+- Setting: `renderer: networkd` (replaces `NetworkManager`)
+- Diagnostic: `twingate-notifier status`
+- Client control: `twingate stop`, `twingate start`
 
 ## Gotchas
-- This issue affects both upgraded and (rarely) fresh Ubuntu 24.04 installs — don't assume it only applies to upgrades
-- Sleep/wake cycles across different networks can re-trigger the error even after initial setup
-- `sudo netplan apply` may emit warnings; these are non-fatal and can be ignored
-- Must restart Twingate client (`twingate stop && twingate start`) if the browser auth prompt doesn't appear automatically after applying netplan changes
+- Edit whichever netplan file already exists; only create `01-network-manager-all.yaml` if neither is present.
+- `netplan apply` may print a warning, which the source says to ignore.
+- Switching the renderer to networkd changes how the host's networking is managed, so check that the machine's connectivity still works afterward. This is a general consideration, not stated in the source.
+- If the prompt doesn't appear after restarting the Client, reboot and confirm the netplan change persisted.
 
 ## Related Docs
-- Twingate Linux Client documentation
-- Ubuntu Netplan documentation: https://netplan.io/
+- No related links were provided in the source.

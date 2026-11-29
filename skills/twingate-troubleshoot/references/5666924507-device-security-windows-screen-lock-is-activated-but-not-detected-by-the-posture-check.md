@@ -1,51 +1,53 @@
 ---
 source: https://help.twingate.com/articles/5666924507-device-security-windows-screen-lock-is-activated-but-not-detected-by-the-posture-check
 type: help
-fetched: 2026-11-01
-source_version: 98d7af9cbd9d99b771cb750d5e939d2aed36e61aac07cc93519a3a24bb38fc14
+fetched: 2026-11-29
+source_version: 09cf78d6b25cd73e1f63c83a6c075f8e05fb1833d794cb17e27a81bcca11dc8c
 trust: official
 ---
 
-# Device Security: Windows Screen Lock Not Detected by Posture Check
+# Page Title
+Device Security: Windows screen lock is activated but not detected by the posture check
 
 ## Summary
-When Screen Lock is required for resource access, Twingate's posture check may fail to detect it as active on Windows, blocking resource access. Twingate uses `user32.dll`'s `SystemParametersInfo` function to verify screen lock status via a specific registry value.
+On Windows, the Twingate Client posture check may report screen lock as inactive even though the device has it enabled. Users are then blocked from resources that require screen lock. The check reads a registry-backed value via the Windows API, so the fix is to make sure that value is set to 1.
 
 ## Key Information
-- **Component:** Twingate Client
-- **Platform:** Windows (all current releases)
-- **Root cause:** Registry value `ScreenSaverIsSecure` is not set to `1`
-- Twingate checks screen lock via `user32.dll` → `SystemParametersInfo`
+- **Applies to:** Twingate Client, Windows, all current Windows releases.
+- **Symptom:** Users can't access resources that require screen lock, even though it is enabled on the device.
+- **Log signature:** `[INFO][client]Client posture data collected. {"IsScreenSaverSecure":false}`
+- **Detection method:** Twingate calls `SystemParametersInfo` from `user32.dll` to check screen lock.
+- **Underlying setting:** the registry value `ScreenSaverISSecure` under `HKEY_CURRENT_USER\Control Panel\Desktop`.
+- **Pass condition:** the device passes the posture check as long as the value is `1`.
 
-## Symptoms
-- Cannot access resources requiring screen lock despite screen lock being enabled on device
-- Client log entry: `[INFO][client]Client posture data collected. {"IsScreenSaverSecure":false}`
+## Prerequisites
+- Screen Lock configured as a requirement in the resource's access policy or device posture settings.
+- Access to the affected user's Windows registry (the setting is per-user, under HKCU).
+- A registry backup taken before making any changes (recommended by the page).
 
-## Registry Fix
+## Step-by-Step
+1. Check the Twingate Client logs for `"IsScreenSaverSecure":false`.
+2. Back up the registry.
+3. Open the registry at `HKEY_CURRENT_USER\Control Panel\Desktop`.
+4. Check the `ScreenSaverISSecure` value and set it to `1` if it isn't already.
+5. Re-run the posture check (for example, by reconnecting the Client) and confirm the log shows `IsScreenSaverSecure` as true.
 
-**Key:** `HKEY_CURRENT_USER\Control Panel\Desktop`  
-**Value name:** `ScreenSaverIsSecure`  
-**Required value:** `1`
-
-### Steps
-1. Back up the registry before making changes
-2. Open Registry Editor (`regedit`)
-3. Navigate to `HKEY_CURRENT_USER\Control Panel\Desktop`
-4. Locate `ScreenSaverIsSecure`
-5. Set value to `1`
-6. Re-test resource access via Twingate client
+The source page refers to an example screenshot, which is not included in the scraped text. Step 5 is an inferred verification step, not stated on the page.
 
 ## Configuration Values
-
-| Registry Path | Value Name | Required Data |
-|---|---|---|
-| `HKCU\Control Panel\Desktop` | `ScreenSaverIsSecure` | `1` |
+| Item | Value |
+|---|---|
+| Registry path | `HKEY_CURRENT_USER\Control Panel\Desktop` |
+| Registry value | `ScreenSaverISSecure` |
+| Required data | `1` |
+| Windows API | `SystemParametersInfo` (`user32.dll`) |
+| Log field | `IsScreenSaverSecure` |
 
 ## Gotchas
-- Screen lock being visually active on Windows does **not** guarantee this registry key is set correctly
-- **Always back up the registry before editing** — even minor changes carry risk
-- This is a per-user registry key (`HKEY_CURRENT_USER`), not machine-wide; fix must be applied per user account
+- The setting lives under HKCU, so it applies per user profile. Check it while logged in as the affected user.
+- Screen lock can appear enabled in Windows settings while the registry value is not `1`, which causes the posture check to fail.
+- Back up the registry before editing, even for minor changes.
+- The page does not explain why the value may be unset or what Windows UI setting controls it. Group Policy or other management tooling may also affect it, but the page doesn't say.
 
 ## Related Docs
-- Twingate Device Security / Posture Checks documentation
-- Microsoft docs: [`SystemParametersInfo`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa)
+No related links are given in the source material.

@@ -1,57 +1,46 @@
 ---
 source: https://help.twingate.com/articles/8310367817-linux-nixos-twingate-not-detecting-firewall-on-nixos
 type: help
-fetched: 2026-11-01
-source_version: 230bba40b3d80fad95fffb3d9f012059a2c4c06c511a3200676bb10bb9416208
+fetched: 2026-11-29
+source_version: 30869eb14b1ab402d4f22abc714c932576d41524d961eb59ab53cb69e66f67de
 trust: official
 ---
 
-# [Linux - NixOS] Twingate Not Detecting Firewall on NixOS
+# [Linux - NixOS] Twingate not detecting firewall on NixOS
 
 ## Summary
-The Twingate Client cannot detect a firewall configured via NixOS's `networking.firewall`, even though it uses `iptables` as its backend. To satisfy Twingate's device posture firewall check on NixOS, you must disable `networking.firewall` and configure `iptables` directly.
+On NixOS, the Twingate Client does not detect a firewall when rules are configured through `networking.firewall`. Although that module uses `iptables` underneath, the Client can't detect it. The fix is to disable `networking.firewall` and manage `iptables` directly so that the device posture firewall requirements are met.
 
 ## Key Information
-- **Affected component:** Twingate Client
-- **Platform:** Linux (NixOS)
-- **Root cause:** Twingate detects `iptables` usage directly; it does not recognize NixOS's `networking.firewall` abstraction, even though that abstraction calls `iptables` internally
-- **Impact:** Device posture firewall check fails when `networking.firewall` is the only firewall configured
+- **Applies to:** Twingate Client on Linux (NixOS)
+- **Cause:** The NixOS `networking.firewall` module uses `iptables` as its backend (a firewall the Client supports), but the Client can't detect the rules it creates.
+- **Solution:** Meet the Client's `iptables` firewall requirements for device posture checks.
 
 ## Prerequisites
-- Access to NixOS system configuration
-- Understanding of your organization's security policies
-- Ability to test in a controlled/non-production environment before applying changes
+- NixOS with the Twingate Client installed
+- `iptables` installed
+- Ability to change the firewall configuration on the device
+- A controlled test environment, so that changes don't lock you out
 
-## Firewall Requirements (for Twingate Detection)
+## Step-by-Step
+The page lists requirements rather than detailed commands:
+1. Disable `networking.firewall`.
+2. Install `iptables`.
+3. Set the `INPUT` chain's default policy to `DROP`.
+4. Allow essential traffic (e.g., SSH, DNS) explicitly before applying the restrictive default policy.
 
-Three conditions must all be met:
+## Configuration Values
+| Setting | Required value |
+|---|---|
+| `networking.firewall` | Disabled |
+| `iptables` | Installed |
+| `INPUT` chain default policy | `DROP` |
 
-1. `networking.firewall` must be **disabled**
-2. `iptables` must be **installed**
-3. The `INPUT` chain's default policy must be set to **`DROP`**
-
-## Configuration Steps
-
-1. **Disable NixOS firewall abstraction** in your NixOS configuration:
-   ```nix
-   networking.firewall.enable = false;
-   ```
-
-2. **Ensure `iptables` is installed** (add to your NixOS packages or environment).
-
-3. **Set the INPUT chain default policy to DROP** using `iptables` directly:
-   ```bash
-   iptables -P INPUT DROP
-   ```
-   Refer to `man iptables` or [linux.die.net/man/8/iptables](https://linux.die.net/man/8/iptables) for full policy configuration details.
-
-## ⚠️ Gotchas
-
-- **SSH lockout risk:** Setting `INPUT` policy to `DROP` without explicitly allowing SSH traffic (`port 22`) will block SSH access. Ensure SSH is explicitly permitted before applying the DROP policy.
-- **DNS traffic:** DNS traffic may also be blocked. Explicitly allow required DNS ports.
-- **Test first:** Always validate changes in a controlled environment before applying to production.
-- **Not a drop-in replacement:** Disabling `networking.firewall` removes NixOS-managed rules; you must manually recreate all previously managed rules using `iptables`.
+## Gotchas
+- **Warning from the page:** Review your organization's security policies and test in a controlled environment before changing firewall rules.
+- A restrictive default policy can block legitimate traffic, including SSH and DNS. Explicitly allow essential traffic first.
+- Because `networking.firewall` must be disabled, any rules you currently manage through it need to be recreated directly in `iptables`. The page doesn't cover how to do this on NixOS.
 
 ## Related Docs
-- [iptables manual](https://linux.die.net/man/8/iptables)
-- Twingate Device Posture documentation (Twingate Help Center)
+- iptables documentation: https://linux.die.net/man/8/iptables
+- `man iptables` (local manual page)

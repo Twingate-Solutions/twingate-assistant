@@ -1,59 +1,48 @@
 ---
 source: https://help.twingate.com/articles/3556574910-potential-dns-or-resource-access-issues-on-devices-with-multiple-network-interfaces-connected
 type: help
-fetched: 2026-11-01
-source_version: 3305636d37e29fff6a48c72e581ee07bae5ca6d2ce11636c8d8281a4808ec3d9
+fetched: 2026-11-29
+source_version: 0b5cc5077f3cd6debe460fe0244c43b4e7021b038ac295162262ac7f39f8b0a3
 trust: official
 ---
 
-# Potential DNS or Resource Access Issues on Devices With Multiple Network Interfaces
-
-## Page Title
+# Page Title
 Potential DNS or Resource Access Issues on Devices With Multiple Network Interfaces Connected
 
 ## Summary
-Windows and Linux Twingate clients may experience resource access or DNS resolution failures when a device is connected to both wired and wireless interfaces on the same subnet simultaneously. Root cause is not definitively identified but is linked to network driver issues or traffic-shaping software. Workarounds and driver updates resolve most cases.
+Users with both wired and wireless interfaces active in the same subnet have reported problems with Twingate. On Windows this shows up as Resource accessibility failures; on Linux it shows up as system DNS resolution failures. The root cause is not identified and the issue has not been reproduced, so Twingate recommends interim fixes: driver updates, disabling traffic shapers, or using a single interface per subnet.
 
 ## Key Information
-- **Affected platforms:** Windows Client, Linux Client
-- **Trigger condition:** Wired + wireless interfaces active simultaneously on the **same subnet**
-- **Symptoms:**
-  - Windows: Twingate Resource inaccessible
-  - Linux: System-wide DNS resolution failures
-- **Common culprits:** Outdated Realtek NIC drivers; OEM-installed traffic shaping/network optimization software
+- Applies to: Windows Client and Linux Client.
+- Trigger: wired and wireless interfaces connected simultaneously in the same subnet.
+- Symptoms:
+  - Windows: Twingate Resources not accessible.
+  - Linux: system DNS resolution problems.
+- Most reported success came from updating NIC drivers, especially Realtek chipset drivers.
+- Traffic shaping or network optimizing software (often preinstalled on OEM images) can intercept traffic before it reaches the Twingate interface and interfere with system-defined routes.
+- Twingate engineering is investigating possible Twingate-level resolutions, but no permanent fix is stated.
 
 ## Prerequisites
-- Identify whether device has multiple active network interfaces on the same subnet
-- Check for OEM-installed traffic shaping or network optimizer software
+- Ability to update OS and network drivers.
+- Permission to disable or uninstall OEM networking software.
+- Ability to disconnect a network interface.
 
-## Step-by-Step Resolution
-
-### 1. Update Network Drivers (Primary Fix)
-**Windows:**
-1. Open **Windows Update**
-2. Navigate to **View all optional updates**
-3. Install any available NIC driver updates (especially Realtek chipset drivers)
-
-**Linux:**
-1. Check your NIC chipset (e.g., `lspci | grep -i network`)
-2. Source updated drivers from third-party or vendor sources for your chipset
-
-### 2. Disable Traffic Shaping / Network Optimization Software
-- Identify OEM-installed traffic shaper or network optimizer applications
-- Disable or uninstall them — they can intercept traffic before it reaches the Twingate interface, disrupting routing
-
-### 3. Workaround (If Above Steps Fail)
-- Disconnect from either the wired **or** wireless interface
-- Use **only one network interface per subnet** while Twingate is active
+## Step-by-Step
+1. **Update NIC drivers**
+   - Windows: go to Windows Update > View all optional updates and install the network driver updates.
+   - Linux: consider third-party sources or drivers for the NIC.
+2. **Disable traffic shaping or network optimizing software** if present, such as software bundled with OEM images.
+3. **Workaround if still unresolved:** disconnect either the wired or the wireless interface so only one interface per subnet is active while using Twingate.
 
 ## Configuration Values
-None — no CLI flags, env vars, or API parameters involved.
+None. No environment variables, CLI flags, or API parameters are documented on this page.
 
 ## Gotchas
-- Issue only occurs when **both interfaces are on the same subnet** — using different subnets may not trigger the problem
-- Traffic shaping software is often silently pre-installed on OEM system images and may not be obvious
-- Twingate engineering has not been able to reliably reproduce the issue; a permanent platform-level fix is not guaranteed
+- The root cause is unconfirmed, so driver updates may not fix every case.
+- Realtek chipsets are specifically called out as the most commonly affected.
+- OEM-installed optimizers may be present without the user knowing; check for them when troubleshooting.
+- On Linux, the page gives no specific driver source, only a suggestion to explore third-party options.
+- The workaround removes the simultaneous dual-interface setup, which may affect users who rely on it.
 
 ## Related Docs
-- Twingate Windows Client documentation
-- Twingate Linux Client documentation
+No related pages or URLs are listed in the source material.

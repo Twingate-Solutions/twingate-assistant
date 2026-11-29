@@ -1,67 +1,61 @@
 ---
 source: https://help.twingate.com/articles/5202917932-connector-upgrade-produces-gpg-error-in-apt
 type: help
-fetched: 2026-11-08
-source_version: bb2d5fa2c0d476f01e965d9d447b24ad00ce2f595ffea4f280de212fbf9dcf04
+fetched: 2026-11-29
+source_version: b162b75d5ecd552b7f829913d853a1715baf531638f8a0b7306adc0a23de0fc3
 trust: official
 ---
 
 # Connector Upgrade Produces GPG Error in APT
 
+**Source:** https://help.twingate.com/articles/5202917932-connector-upgrade-produces-gpg-error-in-apt
+
 ## Summary
-When upgrading a Twingate Connector on Ubuntu/Debian via APT, a `NO_PUBKEY` GPG error may appear during `sudo apt update`. This occurs because older installations lack the current Twingate signing key or use an outdated repo configuration without the `signed-by` option.
+Running `sudo apt update` on an Ubuntu or Debian host with a Twingate Connector installed via APT can fail with a `NO_PUBKEY` GPG error. The fix is to install the current Twingate signing key into a dedicated keyring and point the APT repository entry at it with `signed-by`. The older workaround of `trusted=true` is no longer needed.
 
 ## Key Information
-- Affected error: `NO_PUBKEY 5C363F09A9174A9E` from `https://packages.twingate.com/apt`
-- Root cause: Old repo configs may use `trusted=true` workaround instead of proper GPG keyring
-- Fix: Install current Twingate GPG key into a dedicated keyring and update the repo source entry
+- Error symptom: `W: GPG error: https://packages.twingate.com/apt InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 5C363F09A9174A9E`
+- Cause: an outdated repository configuration, or a missing current Twingate signing key.
+- Current configuration uses a dedicated keyring at `/usr/share/keyrings/twingate-client-keyring.gpg` plus the APT `signed-by` option.
+- Older guidance recommended adding `trusted=true` to the repo entry. This should not normally be required now.
 
 ## Prerequisites
-- Ubuntu or Debian system
-- `curl`, `gpg`, `ca-certificates` installed
-- Sudo access
+- Ubuntu or Debian host with the Twingate Connector installed via APT
+- `sudo` access
+- Packages: `curl`, `gpg`, `ca-certificates`
 
-## Step-by-Step Resolution
-
-1. **Install required utilities:**
-   ```bash
-   sudo apt install -y curl gpg ca-certificates
+## Step-by-Step
+1. Install the required utilities:
+   `sudo apt install -y curl gpg ca-certificates`
+2. Install the signing key (confirm replacement if prompted to overwrite an existing keyring):
    ```
-
-2. **Install the Twingate GPG signing key** (source: `packages.twingate.com`):
-   ```bash
    curl -fsSL https://packages.twingate.com/apt/gpg.key \
      | sudo gpg --dearmor -o /usr/share/keyrings/twingate-client-keyring.gpg
    ```
-   Confirm replacement if prompted.
-
-3. **Update the APT repository configuration:**
-   ```bash
+3. Update the repository configuration:
+   ```
    echo "deb [signed-by=/usr/share/keyrings/twingate-client-keyring.gpg] https://packages.twingate.com/apt/ * *" \
      | sudo tee /etc/apt/sources.list.d/twingate.list
    ```
-
-4. **Refresh APT:**
-   ```bash
-   sudo apt update
-   ```
+4. Optionally verify: `cat /etc/apt/sources.list.d/twingate.list`
+5. Refresh APT: `sudo apt update`. The `NO_PUBKEY` error should be gone.
 
 ## Configuration Values
-| Item | Value |
-|------|-------|
-| GPG key URL | `https://packages.twingate.com/apt/gpg.key` |
-| Keyring path | `/usr/share/keyrings/twingate-client-keyring.gpg` |
-| Sources list file | `/etc/apt/sources.list.d/twingate.list` |
-| Repo URL | `https://packages.twingate.com/apt/` |
+- Keyring file: `/usr/share/keyrings/twingate-client-keyring.gpg`
+- Repo file: `/etc/apt/sources.list.d/twingate.list`
+- Repo line: `deb [signed-by=/usr/share/keyrings/twingate-client-keyring.gpg] https://packages.twingate.com/apt/ * *`
+- Key URL: `https://packages.twingate.com/apt/gpg.key`
 
 ## Gotchas
-- **Do not use `trusted=true`** in the repo config — older guidance recommended this as a workaround; it is unnecessary and less secure with the current signed repo setup
-- Duplicate or conflicting repo entries can persist the error — check with:
-  ```bash
-  grep -R "packages.twingate.com" /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
+- Remove or avoid `trusted=true` from older configurations. Use `signed-by` instead.
+- If the error persists, duplicate or outdated Twingate repo entries may conflict. Find them with:
   ```
-  Remove or consolidate any duplicate entries found.
+  grep -R "packages.twingate.com" \
+    /etc/apt/sources.list \
+    /etc/apt/sources.list.d/ 2>/dev/null
+  ```
+  Review any multiple results for duplicate or conflicting entries.
+- The key-install step pipes `curl` output into `gpg --dearmor`, not into a shell. It only writes a keyring file.
 
 ## Related Docs
-- Twingate Linux Connector installation documentation
-- Official APT repository: `https://packages.twingate.com/apt`
+- None linked in the source.

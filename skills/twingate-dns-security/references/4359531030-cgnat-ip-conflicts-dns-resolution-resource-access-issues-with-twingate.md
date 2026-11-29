@@ -1,55 +1,57 @@
 ---
 source: https://help.twingate.com/articles/4359531030-cgnat-ip-conflicts-dns-resolution-resource-access-issues-with-twingate
 type: help
-fetched: 2026-10-25
-source_version: 6b94f77481178e74c0362dfa381bce9701a5726da2c2ea75622f2f5afd0ed99f
+fetched: 2026-11-29
+source_version: 23eb513ffabec1fcf7dc06b99d385896b4f54a6f0a021d458638ac689be9723e
 trust: official
 ---
 
 # CGNAT IP Conflicts: DNS Resolution & Resource Access Issues with Twingate
 
 ## Summary
-Twingate Client reserves the `100.96/12` CGNAT IP range exclusively for its encrypted tunneling infrastructure. Any DNS servers or network resources using IPs in this range will be blocked or misrouted when the Twingate Client is active.
+The Twingate Client uses IPs in the 100.96/12 CGNAT range for communication between the Client, Connector, and Resources. Any non-Twingate service using IPs in that range (including DNS servers) may have its traffic dropped or misrouted. The fix is to move DNS servers or resources to IPs outside the range.
 
 ## Key Information
-- Twingate intercepts **all traffic** in the `100.96/12` CGNAT range, treating it as internal tunnel traffic
-- Two failure modes: DNS resolution failures and blocked access to non-Twingate CGNAT resources
-- Applies to all Twingate Client operating systems
+- Applies to the Twingate Client on all operating systems.
+- Twingate assumes all traffic in 100.96/12 belongs to its own encrypted connections.
+- Two common failure scenarios:
+  - **DNS resolution failures:** system DNS servers inside 100.96/12 cause DNS routing conflicts and internet connectivity problems.
+  - **Non-Twingate CGNAT resources unreachable:** the Client may drop traffic to unrelated resources that use IPs in the range.
 
-## Identifying the Issue
+## Prerequisites
+- Access to the affected machine's network/DNS settings.
+- Ability to change the IP of the affected resource (if you manage it).
 
-**Check DNS servers for conflicting IPs:**
+## Step-by-Step
 
-| OS | Command |
-|----|---------|
-| Windows | `ipconfig` |
-| Linux | `ifconfig` |
-| macOS | `scutil --dns` |
+**Diagnose DNS conflicts**
+1. List DNS servers assigned to your network interface:
+   - Windows (Command Prompt): `ipconfig`
+   - Linux: `ifconfig`
+   - macOS: `scutil --dns`
+2. If any DNS server falls in 100.96/12, it is likely the cause.
 
-Look for any DNS server IPs falling within `100.96/12`. If found, they are the conflict source.
+**Diagnose resource conflicts**
+1. Confirm whether the non-Twingate resource uses an IP in 100.96/12.
+2. Disable the Twingate Client and test access.
+3. Re-enable Twingate and test again.
+4. If the resource is reachable only when Twingate is off, Twingate is dropping the CGNAT traffic.
 
-**Check if a resource uses CGNAT IPs:**
-1. Disable Twingate Client → test resource access
-2. Re-enable Twingate Client → test resource access again
-3. If resource is only inaccessible **with Twingate active**, CGNAT conflict is confirmed
+**Resolve**
+- DNS failure: set primary DNS servers to addresses outside the CGNAT range.
+- Resource conflict: if you manage the resource, assign it an IP outside 100.96/12.
+- If the IP can't be changed and you must use this range, contact Twingate Support.
 
 ## Configuration Values
-- **Conflicting range:** `100.96.0.0/12`
-
-## Resolution
-
-**DNS conflict fix** — change system DNS to servers outside the CGNAT range:
-- Google DNS: `8.8.8.8` / `8.8.4.4`
-- Quad9: `9.9.9.9` / `149.112.112.112`
-
-**Non-Twingate resource conflict fix:**
-- Reassign the resource an IP outside `100.96/12` if you control it
-- If IP cannot be changed, contact Twingate Support
+- Reserved range: `100.96/12` (CGNAT)
+- Suggested public DNS:
+  - Google: `8.8.8.8`, `8.8.4.4`
+  - Quad9: `9.9.9.9`, `149.112.112.112`
 
 ## Gotchas
-- CGNAT conflicts are not surfaced as obvious Twingate errors — they manifest as general DNS or connectivity failures
-- ISP-assigned CGNAT addresses (common in mobile or carrier-grade NAT environments) may also fall in this range
-- No Twingate-side configuration option exists to exempt specific CGNAT IPs from interception; IP reassignment or DNS change is required
+- The conflict applies to any service in the range, not only DNS. Symptoms look like general internet outages or a single unreachable internal resource.
+- The test for resource conflicts depends on toggling Twingate. Access that works only with the Client disabled points to this issue.
+- There is no documented client-side exclusion. The only options are changing IPs or contacting Support.
 
 ## Related Docs
-- Twingate Support contact for cases where resource IP cannot be changed
+- No related links were provided in the source. Contact Twingate Support for cases where the CGNAT range cannot be avoided.

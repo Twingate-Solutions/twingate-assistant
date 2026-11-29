@@ -1,44 +1,41 @@
 ---
 source: https://help.twingate.com/articles/3391673762-reset-totp-two-factor-authentication-2fa
 type: help
-fetched: 2026-11-08
-source_version: eb2b7155977b0283ec6651193eaa93c93d14983121ff8aa589dcbfdbe80a3bde
+fetched: 2026-11-29
+source_version: 5d682c18420b50c785e9640c56206708bd86e2288725ae97cc3044ce369e1b8c
 trust: official
 ---
 
 # Reset TOTP/Two-Factor Authentication (2FA)
 
-## Page Title
-Reset TOTP/Two-Factor Authentication (2FA)
-
 ## Summary
-Twingate Admins can reset a user's TOTP-based 2FA when the user loses access to their authenticator app. After reset, the user must reconfigure 2FA the next time they attempt to access a 2FA-protected resource.
+A Twingate Admin can reset 2FA for a user who has lost access to their authenticator app. After the reset, the user is prompted to configure 2FA again the next time they access a 2FA-protected resource. Without a reset, the user cannot reach those resources.
 
 ## Key Information
-- Reset is per-user and initiated from the Admin Console
-- After reset, the user is not locked out permanently — they re-enroll on next 2FA-protected resource access
-- Only applies to TOTP-based 2FA configured within Twingate
+- Applies to the Twingate component: Two-Factor Authentication (2FA).
+- The reset is done in the Admin Console, per user.
+- Once reset, the user re-enrolls 2FA when they next try to access a 2FA-protected resource.
+- The page was last updated 8 months before the scrape.
 
 ## Prerequisites
-- **Role:** Twingate Administrator
-- Access to the Twingate Admin Console (`https://<network>.twingate.com`)
+- Permissions: Twingate Admin.
+- Access to the Twingate Admin Console in a browser (the tenant URL is `https://<tenant>.twingate.com`).
 
 ## Step-by-Step
-
-1. Open the Admin Console at `https://<network>.twingate.com`
-2. Navigate to **Team → Users**
-3. Locate and click the target user's username
-4. On the user detail page, hover over the 2FA option on the left-hand side — a **Reset** icon appears on hover
-5. Click the Reset icon; confirm the action in the prompt by clicking **Reset**
-6. Notify the user they must reconfigure 2FA; they will be prompted to do so on next access to a 2FA-protected resource
+1. Open the Twingate Admin Console in a browser.
+2. Go to **Team** > **Users**.
+3. Find the affected user and click their username.
+4. On the left side of the user account, find the reset option. Hover the cursor over it for the Reset icon to appear.
+5. Click it, review the confirmation prompt, and click **Reset**.
+6. Tell the user they must set up 2FA again. They will be prompted to configure it when they next access a 2FA-protected resource.
 
 ## Configuration Values
-- None (UI-only operation; no API parameters, CLI flags, or env vars documented)
+None. This is a UI-only procedure, with no env vars, CLI flags, or API parameters in the source.
 
 ## Gotchas
-- The **Reset icon only appears on hover** — it is not visible by default; easy to miss in the UI
-- After reset, the user **will not be re-prompted until they attempt to access a 2FA-protected resource** — notify them proactively
-- This resets TOTP enrollment only; it does not disable 2FA requirements on the resources themselves
+- The Reset icon only appears when you hover over the option, so it's easy to miss.
+- The reset doesn't notify the user, so tell them yourself.
+- The user must re-enroll an authenticator app, and they can't reach 2FA-protected resources until they do.
 
 ## Related Docs
-- Twingate Two-Factor Authentication setup documentation (linked as "Two Factor Authentication" in the Admin Console help)
+- Two Factor Authentication (https://www.twingate.com/docs/two-factor-authentication-security-policies): user-side configuration details for 2FA.

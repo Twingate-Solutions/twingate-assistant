@@ -1,52 +1,46 @@
 ---
 source: https://help.twingate.com/articles/4838955865-netgear-router-blocking-twingate-connectivity
 type: help
-fetched: 2026-11-01
-source_version: 9e6c03140679082ee09dee2fed354f23a7c62e432e017b734380ed843d6aeba6
+fetched: 2026-11-29
+source_version: 52ea054edd49f289f2dae2cba4d15e71c1658f586017107e4d9256177f5b5818
 trust: official
 ---
 
-# Netgear Router Blocking Twingate Connectivity
+# Page Title
+Netgear Router Blocking Twingate Connectivity
 
 ## Summary
-NETGEAR routers with NETGEAR Armor enabled can block Twingate connections, causing the client to appear connected but fail to route traffic. The fix is either disabling NETGEAR Armor or adding a URL exception for Twingate.
+NETGEAR routers with NETGEAR Armor active can block connections to the Twingate network URL, so the Client appears to connect but does not. The fix is to disable NETGEAR Armor or add an exception for Twingate. Applies to the Client and the Connector on any platform.
 
 ## Key Information
-- Affects both Twingate Client and Connector components
-- NETGEAR Armor silently blocks Twingate URLs without clear error messaging
-- Client appears to connect successfully but traffic does not flow
-- Issue is router-level, not Twingate configuration
-
-## Symptoms
-- Network URL entered after successful installation
-- Client shows connected state but no traffic passes
-- No other VPN active that could interfere
-- Other non-Twingate connections work normally
+- **Applies to:** Twingate Client and Connector, any platform.
+- **Environment:** NETGEAR router with NETGEAR Armor enabled.
+- **Cause:** NETGEAR Armor blocks connections to Twingate URLs.
+- **Symptoms:**
+  - The install succeeds, but after entering the network URL the Client seems to connect and does not actually connect.
+  - No other VPN is active.
+  - Other connections work normally.
 
 ## Prerequisites
-- NETGEAR router with NETGEAR Armor feature active
-- Twingate Client or Connector already installed
+- Admin access to the NETGEAR router or its NETGEAR Armor settings.
+- The list of Twingate URLs to allow (see Related Docs).
 
-## Resolution Options
-
-### Option 1: Disable NETGEAR Armor
-Disable NETGEAR Armor entirely via the router admin interface.
-
-### Option 2: Add Twingate URL Exception (Preferred)
-Use NETGEAR's built-in exception/allowlist mechanism:
-1. Access NETGEAR Armor settings via router admin panel or NETGEAR app
-2. Locate the blocked URL list or exception configuration
-3. Add Twingate URLs as exceptions
-4. Refer to NETGEAR's KB article: *"NETGEAR Armor is blocking URLs that I want to access; what do I do?"* (available on NETGEAR support site)
+## Step-by-Step
+1. Confirm the symptoms above (no other VPN, other traffic works, a router with NETGEAR Armor).
+2. Choose a resolution:
+   - **Option A:** Disable NETGEAR Armor.
+   - **Option B:** If disabling is not possible or desired, configure an exception for Twingate in NETGEAR Armor by following NETGEAR's knowledge base article, "NETGEAR Armor is blocking URLs that I want to access; what do I do?" (https://kb.netgear.com/000061032/NETGEAR-Armor-is-blocking-URLs-that-I-want-to-access-what-do-I-do)
+3. Make sure all applicable Twingate URLs are covered by the exception, using the Twingate allowlist reference.
+4. Retry the Client connection.
 
 ## Configuration Values
-- Twingate URLs to allowlist: See [Twingate Allowlist for outbound connections](https://help.twingate.com) (covers all applicable Twingate infrastructure URLs)
+None specified. The page doesn't list individual URLs. Use the Twingate outbound allowlist for the full set.
 
 ## Gotchas
-- The client showing a "connected" state is misleading — NETGEAR Armor blocks at the network level after the connection handshake appears complete
-- Simply disabling/re-enabling the client will not resolve the issue; the block must be addressed at the router level
-- Exception configuration is managed through NETGEAR's app or router UI, not through Twingate settings
+- The Client can appear to connect while the connection is actually blocked, so this looks like a Twingate fault rather than a network one.
+- A successful install and working general internet access don't rule out router-level filtering.
+- An exception must cover all applicable Twingate URLs, not only the network URL.
 
 ## Related Docs
-- [Allowlist for outbound connections to Twingate infrastructure](https://help.twingate.com) — list of all Twingate URLs requiring outbound access
-- NETGEAR KB: *NETGEAR Armor is blocking URLs that I want to access; what do I do?*
+- Allowlist for outbound connections to Twingate infrastructure (https://help.twingate.com/hc/en-us/articles/14142225907485)
+- NETGEAR Armor is blocking URLs that I want to access; what do I do? (https://kb.netgear.com/000061032/NETGEAR-Armor-is-blocking-URLs-that-I-want-to-access-what-do-I-do)

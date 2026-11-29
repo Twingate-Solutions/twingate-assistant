@@ -1,8 +1,9 @@
 ---
 source: https://github.com/Twingate-Solutions/twingate-mdm-connector
 type: github
-fetched: 2026-09-13
-source_version: f85809a42981c518a563b64724764653ce1c786c
+fetched: 2026-11-29
+source_version: 836841a6815d5e25927af2052db33d5c84bbeb5b
+trust: official
 ---
 
 # Twingate MDM Connector

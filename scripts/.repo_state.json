@@ -160,8 +160,8 @@
   },
   "Twingate-Solutions/general-scripts": {
     "doc_path": "skills/twingate-api/references/gh-twingate-solutions-general-scripts.md",
-    "last_sha": "a9bc0f3314d2f132b1655592a8b2228fd53eefe0",
-    "pushed_at": "2026-09-12T00:27:30Z"
+    "last_sha": "a51e93afc71b2bc746d20240693e46a6b598d00f",
+    "pushed_at": "2026-11-25T07:29:47Z"
   },
   "Twingate-Solutions/gwops": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-solutions-gwops.md",
@@ -205,8 +205,8 @@
   },
   "Twingate-Solutions/twingate-assistant": {
     "doc_path": "skills/twingate-architect/references/gh-twingate-solutions-twingate-assistant.md",
-    "last_sha": "de80d45fa22206874fd7cbfd951c49f61c643d36",
-    "pushed_at": "2026-11-21T01:07:17Z"
+    "last_sha": "fb2225e6cbc382746567d3109cef5781a66f2107",
+    "pushed_at": "2026-11-23T17:51:24Z"
   },
   "Twingate-Solutions/twingate-client-userspace-spacelift": {
     "doc_path": "skills/twingate-connectors/references/gh-twingate-solutions-twingate-client-userspace-spacelift.md",
@@ -240,8 +240,8 @@
   },
   "Twingate-Solutions/twingate-mdm-connector": {
     "doc_path": "skills/twingate-identity/references/gh-twingate-solutions-twingate-mdm-connector.md",
-    "last_sha": "f85809a42981c518a563b64724764653ce1c786c",
-    "pushed_at": "2026-09-12T00:09:55Z"
+    "last_sha": "836841a6815d5e25927af2052db33d5c84bbeb5b",
+    "pushed_at": "2026-11-26T01:11:22Z"
   },
   "Twingate-Solutions/twingate-partner-api": {
     "doc_path": "skills/twingate-architect/references/gh-twingate-solutions-twingate-partner-api.md",
@@ -260,8 +260,8 @@
   },
   "Twingate/gateway": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-gateway.md",
-    "last_sha": "310f386896720342d6834af02eeef716b54d2323",
-    "pushed_at": "2026-11-21T22:30:13Z",
+    "last_sha": "3ac2b9e11da3291738c3a164b64146f37ddedaa6",
+    "pushed_at": "2026-11-27T23:38:51Z",
     "wiki_last_sha": "c133fe3095e3aac7e56c1b3a15c6e47cfff6e895"
   },
   "Twingate/github-action": {
@@ -276,18 +276,18 @@
   },
   "Twingate/kubernetes-operator": {
     "doc_path": "skills/twingate-kubernetes/references/gh-twingate-kubernetes-operator.md",
-    "last_sha": "c40e60e5b6eccd0688b3f94b611a57623ba13528",
-    "pushed_at": "2026-11-20T22:55:19Z",
+    "last_sha": "290758eec4671440a4b5bb4e96c2133f73ba9110",
+    "pushed_at": "2026-11-25T13:11:02Z",
     "wiki_last_sha": "fed6a5e92e87bc31004b922a88553fa9dfe33fa1"
   },
   "Twingate/pulumi-twingate": {
     "doc_path": "skills/twingate-pulumi/references/gh-twingate-pulumi-twingate.md",
-    "last_sha": "7c8efb6e82e920102b92fea88a63a3dd48a5fd35",
-    "pushed_at": "2026-11-18T16:44:37Z"
+    "last_sha": "ee3ef1f4b50dff5ebaa7fee25aae6eb9226f1826",
+    "pushed_at": "2026-11-22T08:06:25Z"
   },
   "Twingate/terraform-provider-twingate": {
     "doc_path": "skills/twingate-terraform/references/gh-twingate-terraform-provider-twingate.md",
-    "last_sha": "535765efb428435a5a65e9e5ea561ac1fffd90eb",
-    "pushed_at": "2026-11-20T22:04:24Z"
+    "last_sha": "92ba12112f4e803fe8a553ac16a1883f115d95a6",
+    "pushed_at": "2026-11-26T13:14:09Z"
   }
 }

@@ -1,51 +1,56 @@
 ---
 source: https://help.twingate.com/articles/2020664128-windows-client-system-service-is-not-running
 type: help
-fetched: 2026-11-08
-source_version: 963d9e0987e5b6c0e905222cd644cc8cd88ce484834d58a2784a25b9062230ce
+fetched: 2026-11-29
+source_version: e58ba86f845a099e89211852101dac1db12983744091432a4943584df89a3d8e
 trust: official
 ---
 
-# [Windows Client] System Service Is Not Running
+# Page Title
+[Windows Client] System Service Is Not Running
 
 ## Summary
-The Twingate Windows Client requires the **Twingate Windows Service** to be running to establish connectivity. If the service is stopped or missing, the client will display an error and fail to connect. Resolution involves starting the service and setting it to automatic startup.
+The Twingate Windows Client depends on the Twingate Windows Service. If that service is stopped, the client cannot connect and shows a "Twingate Could Not Connect" error. The fix is to start the service and set it to automatic startup via `services.msc`.
 
 ## Key Information
-- Error message: *"The Twingate system service is not running. To connect, restart the Twingate system service or contact your admin."*
-- Affects: Windows platform, Twingate Client component
-- Root cause: `Twingate Service rc` Windows service is stopped or not set to automatic
+- Applies to: Twingate Client, Windows platform.
+- Symptoms:
+  - The client does not connect.
+  - A popup reads: "Twingate Could Not Connect. The Twingate system service is not running. To connect, restart the Twingate system service or contact your admin."
+- Root cause: the Twingate Windows Service is not started or running.
 
 ## Prerequisites
-- Windows OS with Twingate Client installed
-- Access to `services.msc` (may require local admin privileges to start services)
+- Access to the Windows machine, with rights to start services and change their properties (typically local admin).
 
 ## Step-by-Step
 
-### Diagnose
-1. Press `Win + R`, type `services.msc`, press Enter
-2. Scroll to **Twingate Service**
-3. Check status — if null/not running, proceed to resolution
+**Troubleshooting**
+1. Press Windows Key + R, type `services.msc`, press Enter.
+2. Scroll to **Twingate Service**.
+3. If the status is blank or not running, go to Resolution.
+4. If the service is running and set to Automatic:
+   - Restart the service and confirm it starts.
+   - Restart the Twingate Client application.
+   - Try connecting again.
+5. If the service fails to start:
+   - Check that the Twingate TAP network adapter is present and not disabled.
+   - Collect detailed logs (https://help.twingate.com/hc/en-us/articles/4417960077073) and open a ticket with Twingate Support.
 
-### Resolve
-1. Press `Win + R`, type `services.msc`, press Enter
-2. Scroll to **Twingate Service rc**
-3. Right-click → **Start**
-4. Right-click → **Properties** → set **Startup Type** to `Automatic`
-5. Restart the Twingate Client application and attempt reconnection
-
-## Gotchas
-- If the service is already running but connection still fails: restart the service, restart the client app, then retry
-- If the service **fails to start**: check that the **Twingate TAP network adapter** is present and not disabled in Device Manager
-- If TAP adapter check doesn't resolve the issue: collect detailed logs and open a support ticket — do not attempt further self-service
+**Resolution**
+1. Press Windows Key + R, type `services.msc`, press Enter.
+2. Scroll to **Twingate Service rc**.
+3. Right-click it and choose **Start**.
+4. Right-click it, choose **Properties**, and set **Startup Type** to **Automatic**.
 
 ## Configuration Values
-| Setting | Value |
-|---|---|
-| Service name | `Twingate Service rc` |
-| Startup Type | `Automatic` |
-| Services console | `services.msc` |
+- Windows service name shown in the list: `Twingate Service` (the resolution steps refer to `Twingate Service rc`)
+- Startup Type: `Automatic`
+- Tool: `services.msc`
+
+## Gotchas
+- The page names the service both "Twingate Service" and "Twingate Service rc"; look for either in the list.
+- A service set to Automatic can still be stopped, so restart it and then restart the client app.
+- If the service won't start, a missing or disabled Twingate TAP adapter is a likely cause.
 
 ## Related Docs
-- Twingate detailed logs collection (referenced in source, link not provided)
-- Twingate Support ticket submission
+- Collect detailed logs (https://help.twingate.com/hc/en-us/articles/4417960077073)

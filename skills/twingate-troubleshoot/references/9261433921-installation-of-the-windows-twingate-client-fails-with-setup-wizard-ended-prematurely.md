@@ -1,73 +1,55 @@
 ---
 source: https://help.twingate.com/articles/9261433921-installation-of-the-windows-twingate-client-fails-with-setup-wizard-ended-prematurely
 type: help
-fetched: 2026-11-01
-source_version: 7d4134631ed480d14f4071fe54ba39fc55d596a5e7a977cb39284927d3ce9c74
+fetched: 2026-11-29
+source_version: 2f57744c477e343b8bfea9df42acb877d343bc547b6d18daa39f551b94baad4a
 trust: official
 ---
 
-# Windows Twingate Client: "Setup Wizard Ended Prematurely" Error
-
-## Page Title
-Installation of the Windows Twingate Client fails with: "Setup wizard ended prematurely."
+# Installation of the Windows Twingate Client fails with: "Setup wizard ended prematurely."
 
 ## Summary
-The Windows Twingate Client installer may fail and roll back with a "Setup wizard ended prematurely" error, caused by several possible issues including missing .NET runtime, WMI corruption, MSI rollback interference, or OS corruption. Reviewing install logs narrows down the root cause. Solutions escalate from runtime checks to registry cleanup.
+The Windows Twingate Client installer can fail or roll back with "Setup wizard ended prematurely" for several reasons. The page gives an escalating series of fixes: generate a verbose install log, verify the .NET Desktop Runtime, repair WMI, disable MSI rollback, clean up stale network profile registry entries, and check for OS corruption.
 
 ## Key Information
-- Affects: All supported Windows OS versions, Twingate Windows Client component
-- EXE installer auto-installs the required .NET Desktop Runtime; MSI does not
-- Silent installs require a specific argument order (see Configuration Values)
+- Applies to supported Windows operating systems and the Windows Client.
+- Symptom: the install fails or rolls back, usually with "Setup wizard ended prematurely."
+- The EXE installer automatically installs its matching .NET Desktop Runtime. The MSI does not, so the runtime must be installed first.
+- .NET requirements by client version:
+  - 2024.311 and newer: .NET 8.X Desktop Runtime (https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
+  - 2024.297 and older: .NET 6.X Desktop Runtime (https://dotnet.microsoft.com/en-us/download/dotnet/6.0)
 
 ## Prerequisites
-- Administrative (elevated CMD) access for most repair steps
-- Correct .NET Desktop Runtime for MSI installs:
-  - Version **2024.311+** → **.NET 8.x Desktop Runtime**
-  - Version **2024.297 and older** → **.NET 6.x Desktop Runtime**
+- Administrator access to the Windows machine (CMD as Administrator).
+- The correct .NET Desktop Runtime if installing via MSI.
 
-## Step-by-Step Troubleshooting (in order)
-
-1. **Generate verbose install log** to identify root cause:
-   ```
-   '[path]\TwingateWindowsInstaller.exe' /L*V "TGinstall.log"
-   ```
-
-2. **Verify .NET Desktop Runtime** version matches client version (MSI installs only).
-
-3. **Repair WMI** — open CMD as Administrator:
-   ```
-   mofcomp %windir%\system32\wbem\cimwin32.mof
-   ```
-   Retry installation after.
-
-4. **Disable MSI rollback** — follow Microsoft docs at `https://learn.microsoft.com/en-us/windows/win32/msi/disablerollback`, then restart and reinstall.
-
-5. **Remove errant registry NetworkProfile entries:**
-   - Open `regedit`
-   - Navigate to: `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles`
-   - Click each GUID key; delete any where `ProfileName` = `Twingate`
-   - Restart and reinstall
-
-6. **Check for OS corruption** — open CMD as Administrator:
-   ```
-   sfc /scannow
-   ```
-   Restart and retry. Use CCleaner for severe corruption cases.
+## Step-by-Step (troubleshooting, in order)
+1. **Generate an install log** to narrow the cause:
+   `'[path]\TwingateWindowsInstaller.exe' /L*V "TGinstall.log"`
+2. **MSI installs:** confirm the correct .NET Desktop Runtime is installed (see versions above).
+3. **Repair WMI.** In an administrator CMD run:
+   `mofcomp %windir%\system32\wbem\cimwin32.mof`
+   Then retry the install.
+4. **Disable MSI rollback** following Microsoft's instructions (https://learn.microsoft.com/en-us/windows/win32/msi/disablerollback). Restart, then reinstall.
+5. **Remove stale network profile entries:**
+   - Uninstall Twingate.
+   - Open regedit and browse to `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList\Profiles`.
+   - Check each GUID key for a `ProfileName` of `Twingate`, and delete every GUID key where it appears.
+   - Restart and reinstall.
+6. **Check for OS corruption.** In an administrator CMD run `sfc /scannow`, restart, and retry. Microsoft's guide: Use the System File Checker tool to repair missing or corrupted system files (https://support.microsoft.com/en-us/topic/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files-79aa86cb-ca52-166a-92a3-966e85d4094e)
 
 ## Configuration Values
-
-| Scenario | Command/Value |
-|---|---|
-| Verbose install log | `TwingateWindowsInstaller.exe /L*V "TGinstall.log"` |
-| Silent install with prerequisites | `TwingateWindowsInstaller.exe preq_share=true /quiet` |
-
-> **Note:** For silent installs, `preq_share=true` **must precede** `/quiet` — argument order matters.
+- `/L*V "TGinstall.log"`: verbose install logging.
+- `preq_share=true` and `/quiet`: silent EXE install including prerequisites.
+- Silent install command: `TwingateWindowsInstaller.exe preq_share=true /quiet`
 
 ## Gotchas
-- MSI installer does **not** auto-install .NET; EXE installer does
-- Argument order for silent EXE install is mandatory; reversing order will cause issues
-- Registry cleanup requires prior Twingate uninstall before reinstalling
+- Silent installs with prerequisites require the EXE installer with these specific args in this order.
+- Only delete registry GUID keys whose `ProfileName` is `Twingate`.
+- Disabling MSI rollback is a diagnostic step. Follow Microsoft's instructions carefully.
+- In extreme suspected-corruption cases, the page also suggests CCleaner (https://www.ccleaner.com/ccleaner/download).
+- Restart after each remediation before retrying.
 
 ## Related Docs
-- [Microsoft: DisableRollback](https://learn.microsoft.com/en-us/windows/win32/msi/disablerollback)
-- [Microsoft: System File Checker (sfc /scannow)](https://support.microsoft.com/en-us/topic/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files)
+- Microsoft: DisableRollback (https://learn.microsoft.com/en-us/windows/win32/msi/disablerollback)
+- Microsoft: System File Checker (link above)

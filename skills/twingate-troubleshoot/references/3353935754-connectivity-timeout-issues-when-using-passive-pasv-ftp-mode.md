@@ -1,54 +1,52 @@
 ---
 source: https://help.twingate.com/articles/3353935754-connectivity-timeout-issues-when-using-passive-pasv-ftp-mode
 type: help
-fetched: 2026-11-01
-source_version: 473823b256f5948e59295609d3491a3a484f3c5fd9723f73e60a88e315af1f60
+fetched: 2026-11-29
+source_version: 9bce9a5a1c75f30affb449a1f4d97d98d5a9887f6aff93686a1ab12df3e78d77
 trust: official
 ---
 
-# Connectivity/Timeout Issues with PASSIVE (PASV) FTP Mode
+# Connectivity/Timeout Issues when using PASSIVE/PASV FTP Mode
 
 ## Summary
-PASV FTP connections fail through Twingate when the resource is defined by hostname only. The FTP server returns its real IP in the PASV response, and Twingate does not intercept traffic to that IP — only to the resolved hostname — causing the data connection to fail.
+FTP servers defined in Twingate by FQDN only will authenticate but time out on data transfers in passive (PASV) mode. The server hands back its real IP in the PASV response, and the client connects to that IP directly, bypassing Twingate. The fix is to add the server's IP as a Twingate Resource or disable passive mode.
 
 ## Key Information
-- Affects PASV/passive FTP mode only; initial authentication (control channel) succeeds
-- Twingate intercepts traffic by resolving the hostname to a CGNAT IP; it does not automatically cover the server's raw IP
-- The FTP `227 Entering Passive Mode` response embeds the server's actual IP (e.g., `1,2,3,4,24,123`), which the FTP client then tries to reach directly, bypassing Twingate
-
-## Symptoms
-- FTP resource defined by FQDN only
-- Authentication completes, but file transfers or directory listings time out
-- Error messages:
-  - `TLS/SSL connection refused, turning off session resuming and retrying.`
-  - `425: Failed to establish connection.`
+- **Component:** Resource (connection via Client). **Platform:** Any. **Protocol:** FTP.
+- **Symptoms:**
+  - The FTP server is a Twingate Resource defined by FQDN only (no IP).
+  - Initial authentication succeeds, but any further transfer times out.
+  - Error messages seen:
+    - `TLS/SSL connection refused, turning off session resuming and retrying.`
+    - `425: Failed to establish connection.`
+- **Root cause:**
+  - Twingate answers DNS lookups for the Resource FQDN (e.g. `ftp.hostname.com`) with a CGNAT IP and relays traffic through the Connector to the real host.
+  - In PASV mode, the server replies with its real IP and port, e.g. `227: Entering Passive Mode (1,2,3,4,24,123)`, which maps to IP 1.2.3.4.
+  - The client opens the data connection straight to that real IP. Twingate only handles the hostname, not that IP, so the traffic bypasses it.
+  - The real IP is likely unreachable from the client device, so the connection fails.
 
 ## Prerequisites
-- FTP server already added as a Twingate Resource (by hostname)
-- Access to Twingate Admin Console to add/modify Resources
+- An FTP server already configured as a Twingate Resource by FQDN.
+- Knowledge of the FTP server's real IP address (as shown in the PASV response).
+- Admin access to add Resources in the Twingate network.
 
-## Resolution (Two Options)
+## Step-by-Step (Resolution)
+Choose one:
+1. **Add the IP as a Resource:** Create a Twingate Resource for the FTP server's IP address. When the PASV data connection is attempted, Twingate intercepts it and routes it through the Connector.
+2. **Disable passive mode:** Configure the FTP client or server to use active mode instead.
 
-**Option 1 — Add the FTP server's IP as a Twingate Resource (recommended)**
-1. Identify the actual IP address of the FTP server (e.g., `1.2.3.4`)
-2. In the Twingate Admin Console, add the IP address as an additional Resource on the same network/Connector
-3. Ensure the Resource covers the IP and relevant port range used for PASV data connections
-4. Test PASV FTP — Twingate will now intercept the data channel connection to the raw IP
-
-**Option 2 — Disable passive mode on the FTP client**
-- Switch the FTP client to active (PORT) mode, which does not redirect the client to a separate IP/port returned by the server
+To find the IP, decode the PASV response: `(h1,h2,h3,h4,p1,p2)` gives IP `h1.h2.h3.h4`. The data port is `p1*256 + p2`.
 
 ## Configuration Values
-| Parameter | Value |
-|---|---|
-| Resource type to add | IP address of FTP server |
-| Ports to cover | Control: `21`; PASV data ports (range defined by FTP server config, commonly `1024–65535` or a restricted range) |
+- No env vars or CLI flags are given.
+- PASV response format: `227: Entering Passive Mode (h1,h2,h3,h4,p1,p2)`.
+- Port decoding (standard FTP arithmetic): for `24,123`, the port is 24*256 + 123 = 6267.
 
 ## Gotchas
-- Defining the FTP server by hostname alone is insufficient for PASV mode — the IP **must** be separately added
-- If the FTP server's PASV port range is not included in the Resource definition, data connections may still fail
-- Active (PORT) mode FTP has its own NAT/firewall considerations and may not work in all environments
+- Authentication succeeding does not mean the setup works. The failure appears only when the data channel opens (directory listings, transfers).
+- A Resource defined only by FQDN is not enough for PASV mode.
+- The PASV data port may differ from the control port, so make sure the IP Resource's port restrictions allow the passive port range used by the server.
+- The real IP must be reachable from the Connector's network.
 
 ## Related Docs
-- Twingate Resource configuration (Admin Console)
-- Twingate CGNAT IP behavior and DNS interception
+- No related page URLs appear in the source material.
