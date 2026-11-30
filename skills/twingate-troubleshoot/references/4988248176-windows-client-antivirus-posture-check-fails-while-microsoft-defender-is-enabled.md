@@ -1,58 +1,58 @@
 ---
 source: https://help.twingate.com/articles/4988248176-windows-client-antivirus-posture-check-fails-while-microsoft-defender-is-enabled
 type: help
-fetched: 2026-11-22
-source_version: 67fd356f83cd43f61a1d8d6d28ed6bd5b38a8a242fe431eaf238169772d798bd
+fetched: 2026-11-29
+source_version: 4db691756a3d97ce97bd2811435b4fe6435a258c78b651dd9ed1d6a66ec053cc
 trust: official
 ---
 
 # Page Title
 [Windows Client] Antivirus Posture Check Fails While Microsoft Defender Is Enabled
 
-# Summary
-The Twingate Antivirus device posture check can report antivirus as not enabled even though Microsoft Defender is running normally. This was a Microsoft Windows Security Center (WSC) issue, fixed in Defender platform version 4.18.26080.4. The resolution is to update Defender; no Twingate change or Client upgrade is needed.
+## Summary
+The Twingate Antivirus device posture check can report antivirus as not enabled even though Microsoft Defender is running normally. The cause is a Microsoft issue in which Windows Security Center (WSC) misreports antivirus status. Microsoft fixed it in Defender platform version 4.18.26080.4, so updating Defender resolves it. No Twingate change or Client upgrade is needed.
 
-# Key Information
-- Applies to: Twingate Client on Windows 10, Windows 11 (all supported versions), and Windows Server.
-- Affected Defender platform versions: between 4.18.26070.9 (released Aug 5, 2026) and 4.18.26080.4.
-- Fix: platform 4.18.26080.4 or later (released Sept 17, 2026). Microsoft marked the advisory Resolved Sept 30, 2026.
-- Not caused by a Windows security update or a specific Windows build.
-- Cause: WSC misreports AV status when the Security Center service starts and keeps the wrong value until the service restarts or the state is changed. Twingate reads the value WSC publishes.
+## Key Information
+- Applies to the Twingate Client on Windows 10, Windows 11 (all supported versions), and Windows Server.
+- Affected Defender platform versions are those between 4.18.26070.9 (released Aug 5, 2026) and 4.18.26080.4.
+- The fix shipped in 4.18.26080.4 on Sep 17, 2026. Microsoft marked the advisory Resolved on Sep 30, 2026.
+- It is not caused by a Windows security update or a specific Windows build.
+- The posture check reads the antivirus state that WSC publishes. WSC samples a wrong value at service start and keeps it until the service restarts or the state is changed manually.
+- The problem looks intermittent because the wrong value is sampled at each service start. The set of affected devices can change from day to day.
 - Symptoms:
   - Posture check fails.
   - Users see "Device security not met" or "Block reason: Verified device" in Resource access events.
-  - Defender is enabled with real-time protection on and signatures current.
-  - Windows may show "Defender Antivirus is turned off" notifications.
-  - Failure survives sign-out and Client reinstall.
-  - Affected devices can vary day to day, so the problem looks intermittent.
-- `Get-MpComputerStatus`, the `root\SecurityCenter2` WMI class, and the Windows Security app read a different source and often show healthy. This disagreement is expected and does not indicate a Client problem.
+  - Windows may show "Microsoft Defender Antivirus is turned off" notifications.
+  - The failure persists across sign-outs and Client reinstalls.
+- `Get-MpComputerStatus`, the `root\SecurityCenter2` WMI class, and the Windows Security app read a different source and often show Defender as healthy. This disagreement is expected on affected devices.
 
-# Prerequisites
-- Ability to update Microsoft Defender through the normal update channel or endpoint management.
-- PowerShell access to check the version.
+## Prerequisites
+- Devices must be able to receive Microsoft Defender platform updates through their normal update channel.
+- PowerShell is needed to check the version.
 
-# Step-by-Step
-1. Check the version:
-   `Get-MpComputerStatus | Select-Object AMProductVersion, AMEngineVersion`
-2. Compare `AMProductVersion` to 4.18.26080.4. Below it, the device can still be affected.
-3. Update Defender to 4.18.26080.4 or later.
+## Step-by-Step
+**Permanent fix**
+1. On the device, run: `Get-MpComputerStatus | Select-Object AMProductVersion, AMEngineVersion`
+2. Compare `AMProductVersion` to `4.18.26080.4`. Anything below that can still be affected.
+3. Update Defender to 4.18.26080.4 or later through the normal Defender update channel.
 
-**Stopgap if the device can't be updated yet:**
+**Stopgap (device cannot update yet)**
 1. Open Windows Security > Virus & threat protection > Manage settings.
-2. Turn Real-time protection off, then on. Protection is briefly disabled.
+2. Switch Real-time protection off, then on again.
+3. Real-time protection is briefly disabled while you do this.
 
-**Fleet-wide:** roll out the Defender platform update through your Defender or endpoint management channel instead of toggling per device.
+## Configuration Values
+- `AMProductVersion`: must be ≥ 4.18.26080.4
+- `AMEngineVersion`: returned for reference only
 
-# Configuration Values
-- Target `AMProductVersion`: ≥ 4.18.26080.4
-- Known problematic version: 4.18.26070.9 up to, but not including, 4.18.26080.4
-
-# Gotchas
+## Gotchas
 - Updating the Twingate Client does not help.
-- The Real-time protection toggle is per-device, gives mixed results, and may not survive a reboot (the check can fail again once the Security Center service restarts).
-- Removing the Antivirus requirement from a Device Security Policy restores access immediately but drops the check for all devices on that policy. Use it only as a last resort and re-enable it once devices are on the fixed version.
-- Earlier guidance said updating Defender was not a fix. That is outdated; updating is now correct.
+- The Real-time protection toggle is a stopgap. Results are mixed, and it does not survive a reboot, because the state reverts when the Security Center service next starts.
+- For many devices, deploy the Defender update through your endpoint management channel instead of toggling per device.
+- Removing the Antivirus requirement from the Device Security Policy restores access immediately, but it drops the check for every device on that policy. Use it only as a last resort, and re-enable it once devices are on 4.18.26080.4 or later.
+- Earlier guidance said updating Defender was not a fix. That is outdated. Updating is now the correct action.
 
-# Related Docs
-- Windows release health: Incorrect notifications that "Microsoft Defender Antivirus is turned off" (https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-25H2#4956msgdesc)
+## Related Docs
+- Incorrect notifications that "Microsoft Defender Antivirus is turned off" (https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-25H2#4956msgdesc)
 - Microsoft Defender for Endpoint release notes (https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-releases)
+- Twingate Device Security Policy documentation (no URL in source)

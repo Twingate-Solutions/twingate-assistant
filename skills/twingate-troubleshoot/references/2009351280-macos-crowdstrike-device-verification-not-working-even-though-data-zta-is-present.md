@@ -1,54 +1,50 @@
 ---
 source: https://help.twingate.com/articles/2009351280-macos-crowdstrike-device-verification-not-working-even-though-data-zta-is-present
 type: help
-fetched: 2026-11-08
-source_version: e87fa499ae25b799490ea16181892b1fd57d1f43012002d205781ae39f8359bc
+fetched: 2026-11-29
+source_version: b3624972f83820788b41634427a2d0605b03e34d490c794ab766c85a9622b833
 trust: official
 ---
 
-# [macOS] CrowdStrike Device Verification Not Working Despite data.zta Present
+# [macOS] Crowdstrike Device Verification not working even though data.zta is present
 
 ## Summary
-When CrowdStrike Device Verification fails on macOS even though `data.zta` exists and is populated, the root cause is typically incorrect file/directory ownership or group membership. The Twingate client requires the CrowdStrike directories and `data.zta` to be owned by `root:wheel`; having `root:admin` instead will block verification.
+On macOS, Twingate's CrowdStrike device verification can fail even when `data.zta` exists and is populated. The usual cause is wrong ownership or permissions on the CrowdStrike directories or the file. The Twingate client must be able to read `data.zta`, which requires `root:wheel` ownership.
 
 ## Key Information
-- Twingate client cannot read `data.zta` unless ownership is `root` user + `wheel` group
-- Common misconfiguration: directories/files are `root:admin` instead of `root:wheel`
-- Affects macOS only
+- The CrowdStrike directories and `data.zta` must be owned by user `root` and group `wheel`.
+- Twingate has seen cases where the group was `admin` instead of `wheel`. This blocks the client from reading and verifying the file, so the device fails verification.
+- Resetting ownership and permissions with the commands below fixes it.
+- Last updated 8 months before the page was scraped.
 
 ## Prerequisites
-- Terminal access with `sudo` privileges
-- CrowdStrike installed and `data.zta` already present and populated
-- Confirm `data.zta` exists before proceeding (see related article on verifying data.zta)
+- `data.zta` already exists and is populated. The page refers to a separate article, "Crowdstrike is not detected" (https://help.twingate.com/hc/en-us/articles/7689887858205-Crowdstrike-is-not-detected), for confirming this.
+- Terminal access on the Mac with `sudo` privileges.
 
-## Step-by-Step: Fix Permissions
+## Step-by-Step
+Run in Terminal:
 
-Run the following commands in Terminal to reset ownership and permissions:
-
-```bash
+```
 sudo chown root:wheel /Library/Application\ Support/CrowdStrike
 sudo chmod 755 /Library/Application\ Support/CrowdStrike
-
 sudo chown root:wheel /Library/Application\ Support/CrowdStrike/ZeroTrustAssessment
 sudo chmod 744 /Library/Application\ Support/CrowdStrike/ZeroTrustAssessment
-
 sudo chown root:wheel /Library/Application\ Support/CrowdStrike/ZeroTrustAssessment/data.zta
 sudo chmod 644 /Library/Application\ Support/CrowdStrike/ZeroTrustAssessment/data.zta
 ```
 
 ## Configuration Values
-
-| Path | Owner | Group | Permissions |
-|------|-------|-------|-------------|
-| `/Library/Application Support/CrowdStrike` | root | wheel | 755 |
-| `/Library/Application Support/CrowdStrike/ZeroTrustAssessment` | root | wheel | 744 |
-| `/Library/Application Support/CrowdStrike/ZeroTrustAssessment/data.zta` | root | wheel | 644 |
+| Path | Owner:Group | Mode |
+|---|---|---|
+| `/Library/Application Support/CrowdStrike` | root:wheel | 755 |
+| `/Library/Application Support/CrowdStrike/ZeroTrustAssessment` | root:wheel | 744 |
+| `/Library/Application Support/CrowdStrike/ZeroTrustAssessment/data.zta` | root:wheel | 644 |
 
 ## Gotchas
-- **Do not skip the parent directory fix** — incorrect permissions on the parent directory alone will block access even if `data.zta` itself is correct
-- Verify current ownership first with `ls -la "/Library/Application Support/CrowdStrike/"` before applying changes
-- Changes take effect immediately; no restart of Twingate client documented as required, but re-testing verification after applying is recommended
+- Escape the space in `Application Support` with a backslash, or quote the path.
+- The `ZeroTrustAssessment` directory is mode 744, per the source. Only the owner has execute/search permission on it, so non-root users can't traverse into it. The page doesn't explain how the client reads the file under this mode, so use the values as published.
+- Check the group first (`ls -l`). A `root:admin` mismatch is the known failure pattern.
+- The page does not say whether the Twingate client needs a restart or re-check after the permissions change.
 
 ## Related Docs
-- Twingate article on verifying `data.zta` exists and is populated (linked as "this article" in source)
-- CrowdStrike Zero Trust Assessment documentation
+- Crowdstrike is not detected (https://help.twingate.com/hc/en-us/articles/7689887858205-Crowdstrike-is-not-detected)

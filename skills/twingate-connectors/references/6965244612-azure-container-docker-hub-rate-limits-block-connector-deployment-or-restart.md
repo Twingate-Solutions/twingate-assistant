@@ -1,56 +1,43 @@
 ---
 source: https://help.twingate.com/articles/6965244612-azure-container-docker-hub-rate-limits-block-connector-deployment-or-restart
 type: help
-fetched: 2026-11-01
-source_version: 84096097ea0d46b11e97d6618f49295f7f5318ccd462ba534abfc6d9528a7676
+fetched: 2026-11-29
+source_version: d707cc35c641b4bb7173c2d43ba0c7d1a637b343ab70b5b66a68d5825488db57
 trust: official
 ---
 
-# Azure Container: Docker Hub Rate Limits Block Connector Deployment
+# Page Title
+[Azure Container] Docker Hub rate limits block Connector deployment or restart
 
 ## Summary
-Docker Hub rate limiting causes failures when deploying or restarting Twingate Connectors via Azure Container Instances. Authenticated Docker Hub requests receive higher rate limit thresholds, resolving the issue.
+Deploying or restarting Twingate Connectors on Azure Container Instances can fail because Docker Hub rate-limits unauthenticated image pulls. The fix is to authenticate the image pull with Docker Hub credentials, which have higher rate limits.
 
 ## Key Information
-- Affects Connector deployments and restarts on Azure Container Instances (ACI)
-- Error originates from `index.docker.io` (Docker Hub)
-- Authenticated and paid Docker Hub users receive higher pull rate limits
-
-## Error Signatures
-```
-(RegistryErrorResponse) An error response is received from the docker registry 'index.docker.io'. Please retry later.
-```
-```
-Failed to restart the container group ''. Error: An error response is received from the docker registry 'index.docker.io'. Please retry later.
-```
-
-## Resolution: Add Docker Hub Credentials to Deployment Command
-
-Append the following flags to your `az container` deployment command:
-
-```
---registry-username [dockerhub username] \
---registry-password [dockerhub password] \
---registry-login-server index.docker.io
-```
-
-## Configuration Values
-
-| CLI Flag | Value |
-|---|---|
-| `--registry-username` | Your Docker Hub username |
-| `--registry-password` | Your Docker Hub password |
-| `--registry-login-server` | `index.docker.io` (literal) |
+- Applies to: Twingate Connector, Azure Cloud Services (Azure Container Instances).
+- Deployment error: `(RegistryErrorResponse) An error response is received from the docker registry 'index.docker.io'. Please retry later.` (Code: `RegistryErrorResponse`)
+- Update/restart error: `Failed to restart the container group ''. Error: An error response is received from the docker registry 'index.docker.io'. Please retry later.`
+- Cause: Docker Hub rate-limiting (https://docs.docker.com/docker-hub/download-rate-limit/).
+- Authenticated and paid Docker Hub users get higher thresholds than anonymous pulls.
 
 ## Prerequisites
-- An authenticated Docker Hub account (free tier gets higher limits than unauthenticated; paid tier gets highest)
-- Azure CLI with `az container` command access
+- A Docker Hub account (username and password).
+- Azure CLI with the `az container` command available.
+
+## Step-by-Step
+1. Add Docker Hub credentials to your `az container` deployment command using the parameters below.
+2. Redeploy or restart the Connector container group.
+
+## Configuration Values
+`az container` parameters:
+- `--registry-username [dockerhub username]`
+- `--registry-password [dockerhub password]`
+- `--registry-login-server index.docker.io`
 
 ## Gotchas
-- Unauthenticated pulls share rate limits by source IP — shared Azure egress IPs exhaust limits quickly
-- This affects both initial deployments and container group restarts/updates
-- Free Docker Hub accounts still benefit over unauthenticated pulls
+- The error message says "Please retry later", but retrying alone may not help if the rate limit is persistently hit. Authenticating is the documented resolution.
+- The same issue can occur on restarts and updates, not just initial deployments.
+- Passing the password on the command line can expose it in shell history or logs. Handle the credential carefully (the page does not address this).
 
 ## Related Docs
-- [Docker Hub Rate Limiting Documentation](https://docs.docker.com/docker-hub/download-rate-limit/)
-- [Azure `az container` CLI Reference](https://learn.microsoft.com/en-us/cli/azure/container)
+- Docker Hub download rate limit (https://docs.docker.com/docker-hub/download-rate-limit/)
+- Azure `az container` command reference (https://learn.microsoft.com/en-us/cli/azure/container)

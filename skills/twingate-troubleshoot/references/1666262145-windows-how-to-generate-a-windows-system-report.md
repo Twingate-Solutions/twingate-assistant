@@ -1,37 +1,41 @@
 ---
 source: https://help.twingate.com/articles/1666262145-windows-how-to-generate-a-windows-system-report
 type: help
-fetched: 2026-11-01
-source_version: e05c29fbc5c014e008f446338f8223351c41f2463ed8f773d551501b2e57e33b
+fetched: 2026-11-29
+source_version: e9f687e9bcf53bda0c3bea435d18ef25d5450fb1502cae4b8b4d469b088cc09b
 trust: official
 ---
 
-# [Windows] How To Generate a Windows System Report
+# Page Title
+[Windows] How To Generate a Windows System Report
 
 ## Summary
-Instructions for capturing a Windows System Information report using the built-in `msinfo32` tool. Used to collect system diagnostics when requested by Twingate support.
+Explains how to export the output of the built-in Microsoft Windows System Information tool to a file. The file is typically collected alongside other logs when troubleshooting a Twingate issue with support.
 
 ## Key Information
-- Uses the native Windows System Information utility (`msinfo32`)
-- Output is a `.nfo` file containing hardware, OS, and driver details
-- Typically requested alongside other Twingate diagnostic logs
+- Applies to the Windows platform only.
+- Uses the built-in System Information app (no install needed).
+- Output is saved as a file via File > Save.
+- The saved file can be compressed together with any other requested logs.
+- Page last updated 8 months before the scrape.
 
 ## Prerequisites
-- Windows OS
-- No admin rights required
+- A Windows machine with access to the System Information app.
 
 ## Step-by-Step
+1. Press the Windows key and type `sys`.
+2. Click the **System Information** app when it appears.
+3. Click **File**, then **Save**, which opens the Save As dialog.
+4. Choose a file name and location (usually the desktop).
+5. Compress the saved file together with any other requested logs, if applicable.
 
-1. Press the **Windows key** and type `sys`
-2. Click **System Information** from the search results
-3. Click **File** → **Save**
-4. Choose a filename and save location (desktop recommended)
-5. Compress the `.nfo` file with any other requested logs before sending to support
+## Configuration Values
+None. The page documents no environment variables, CLI flags, or API parameters.
 
 ## Gotchas
-- The file can be large; compress it (zip) before sharing
-- Combine with other requested logs (e.g., Twingate client logs) into a single archive for support tickets
+- The page does not specify the saved file format or extension; use the default offered by the Save As dialog.
+- Typing `sys` is only a search shortcut; the app to select is "System Information".
+- Bundle the file with any other logs support requested rather than sending separately.
 
 ## Related Docs
-- Twingate client log collection (Windows)
-- Twingate support ticket submission
+No related pages or URLs are listed in the source material.

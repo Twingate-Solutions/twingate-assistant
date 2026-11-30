@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/terraform-provider-twingate
 type: github
-fetched: 2026-11-19
-source_version: 535765efb428435a5a65e9e5ea561ac1fffd90eb
+fetched: 2026-11-29
+source_version: 92ba12112f4e803fe8a553ac16a1883f115d95a6
 trust: official
 ---
 

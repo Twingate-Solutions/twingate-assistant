@@ -1,47 +1,43 @@
 ---
 source: https://help.twingate.com/articles/9841905042-unsupported-regions
 type: help
-fetched: 2026-11-08
-source_version: 311c3090d2f04a92aaffcd8fbfddef56375589f52d98ac3f10c417064f8bc18a
+fetched: 2026-11-29
+source_version: 2c7f3fd193d9acb87ed81d190d45d8b8011cfc6d7be6672e539a165a89b2e1e2
 trust: official
 ---
 
 # Unsupported Regions
 
-## Page Title
-Unsupported Regions
-
 ## Summary
-Twingate does not explicitly block regions, but some countries block traffic required for Twingate to function, and upstream provider GCP independently blocks certain regions. Connectivity issues may occur at the DNS, IP, or port level, even if `.twingate.com` loads in a browser.
+Twingate does not explicitly block any country or region, but some countries filter traffic Twingate depends on, and Google Cloud Platform (Twingate's upstream provider) blocks certain regions. Connectivity to the Controller or Relays may fail even when `*.twingate.com` loads in a browser. Applies to Client, Connector, Controller, and Relays.
 
 ## Key Information
-- Twingate itself does not block regions; restrictions come from local governments or GCP
-- Browser access to `.twingate.com` may succeed even when Connector/Relay/Controller connectivity fails
-- Most common failure mode: Connector loses connectivity to Twingate Relays
-- Applies to all Twingate components: Client, Connector, Controller, Relays
+- Blocking can occur at the DNS, IP, or port level.
+- Browser access to `.twingate.com` working does not guarantee Controller or Relay services are reachable.
+- GCP's region/country restrictions are documented by Google: [block some regions or countries](https://support.google.com/a/answer/2891389).
+- The list below is not exhaustive. Other areas may also restrict traffic.
 
-## Unsupported/Blocked Regions
-| Region | Notes |
-|--------|-------|
-| China | Great Firewall interferes with Connector↔Relay connectivity; causes instability or full disconnection |
-| Crimea, Donetsk & Luhansk (Ukraine) | Blocked via GCP |
-| Cuba | Blocked via GCP |
-| Iran | Blocked via GCP |
-| North Korea | Blocked via GCP |
-| Syria | Blocked via GCP |
+### Regions known to block Twingate connectivity or be blocked via GCP
+- **China**: The Great Firewall has been observed to interfere with Connector and Relay connectivity, causing instability or a complete loss of connection. The most common symptom is the Connector losing connectivity to Relays.
+- **Crimea, Donetsk & Luhansk** (regions of Ukraine)
+- **Cuba**
+- **Iran**
+- **North Korea**
+- **Syria**
 
-> **Note:** This list is not exhaustive; other regions with heavy internet filtering may also be affected.
+## Prerequisites
+None. This is a reference page.
 
-## Workarounds
-- **No supported workarounds** from Twingate for end-users in these regions
-- **Deploy Connectors outside** of affected regions when possible — this is the only recommended mitigation
-- Security and legal constraints may apply beyond technical filtering
+## Configuration Values
+None.
 
 ## Gotchas
-- DNS, IP, or port-level blocking can affect Twingate even when basic HTTPS to `.twingate.com` works — do not use browser access as a connectivity proxy
-- GCP-level blocking is outside Twingate's control and cannot be overridden by Twingate configuration
-- The list of affected regions can change based on geopolitical developments; treat it as non-exhaustive
+- A successful browser load of the Twingate domain can be misleading when diagnosing connectivity.
+- Security, legal, and geopolitical restrictions are outside Twingate's control.
+- Twingate offers no workarounds for these cases.
+
+## Recommendation
+- Deploy Connectors outside regions affected by regional filtering whenever possible.
 
 ## Related Docs
-- [GCP blocked regions](https://cloud.google.com/terms/restricted-countries) (referenced upstream provider policy)
-- Twingate Connector deployment documentation
+No related pages are linked in the source.

@@ -1,50 +1,40 @@
 ---
 source: https://help.twingate.com/articles/4139538626-microsoft-social-logins-fail-with-an-entraid-account-there-is-no-matching-user-in-this-tenant
 type: help
-fetched: 2026-11-08
-source_version: 291232bd4e277aadce9868253e58a7fcf4bb998e5820c221567a583705d9b672
+fetched: 2026-11-29
+source_version: 577f2b5528c27d14c0b78ae644f0b6464f132719fc6802441941c53e5075e099
 trust: official
 ---
 
-# Microsoft Social Logins Fail: "There is no matching user in this tenant"
+# Microsoft social logins fail with an Entra ID account: "There is no matching user in this tenant"
 
 ## Summary
-Microsoft social logins via Entra ID fail when the user's `Mail` attribute is not populated in Entra ID. Twingate requires an email address for all social logins, but Entra ID permits accounts without an associated email. This does not affect logins through a configured Entra ID IdP.
+Microsoft social login to Twingate fails with "There is no matching user in this tenant" when the Entra ID account has no `Mail` attribute populated. Entra ID allows accounts with only a UPN (user@domain.tld) and no email. Twingate requires an email for all social logins, including Microsoft. The fix is to populate the `Mail` attribute in Entra ID.
 
 ## Key Information
-- **Affected component:** Identity Provider — Microsoft (social login) via Entra ID account
-- Entra ID allows accounts (admin/service accounts) with a UPN-format username but no `Mail` attribute set
-- Twingate **requires** the `Mail` attribute for Microsoft social logins
-- Logging in via a tenant's configured Entra ID IdP does **not** require the `Mail` attribute
-
-## Symptoms
-- User attempts Microsoft social login from an Entra ID account
-- Error returned: `There is no matching user in this tenant`
+- Applies to: Twingate Identity Provider - Microsoft (social) using an Entra ID account.
+- Entra ID accounts, such as admin or service accounts, may have a UPN that looks like an email address without having an email inbox or a populated `Mail` attribute.
+- Email is required for all social logins, but not when logging in through the tenant's configured Entra ID IdP. This difference is why the failure can seem unexpected.
+- Symptom: the error "There is no matching user in this tenant" appears when signing in via Microsoft social login with an Entra ID account.
 
 ## Prerequisites
-- User must be invited to the Twingate network before login can succeed
-- Login URL must be the correct network: `https://<network-name>.twingate.com`
+- Admin access to Entra ID to edit user attributes.
+- The user has been invited to the Twingate network.
 
-## Troubleshooting Steps
+## Step-by-Step (Resolution)
+1. Confirm the user was invited to the Twingate network (admin check).
+2. Confirm the user is signing in to the correct Twingate network (`https://<network>.twingate.com`).
+3. Confirm the login email matches the email registered with Twingate.
+4. In Entra ID, check the user's `Mail` attribute. If empty, set it to the same email address used for the Twingate invitation.
+5. Retry the Microsoft social login.
 
-**For Twingate Admins:**
-1. Confirm the user has been invited to the Twingate network
-
-**For Twingate Users:**
-1. Confirm you are logging into the correct Twingate network URL
-2. Confirm the email used for login matches the one registered with Twingate
-
-## Resolution
-1. In Entra ID, locate the user account
-2. Set the **`Mail`** attribute to a valid email address
-3. Ensure this email matches the address the user was invited with in Twingate
-4. Retry Microsoft social login
+## Configuration Values
+- Entra ID attribute: `Mail` (must be populated and match the invited Twingate email).
 
 ## Gotchas
-- An account may appear to have an email (via UPN format) but the `Mail` attribute can still be empty — these are distinct fields in Entra ID
-- This issue only affects **social logins**; Entra ID IdP-based logins are unaffected
-- Service/admin accounts without email inboxes are common sources of this issue
+- A UPN in email format does not mean the `Mail` attribute is set. The user may appear to have an email when the attribute is empty.
+- Logging in through the configured Entra ID IdP works without an email, so the same account may succeed there and fail via social login.
+- The invited Twingate email must match the `Mail` attribute value.
 
 ## Related Docs
-- Twingate Identity Provider configuration (Entra ID / Azure AD)
-- Microsoft social login setup
+- No related links were provided in the source.

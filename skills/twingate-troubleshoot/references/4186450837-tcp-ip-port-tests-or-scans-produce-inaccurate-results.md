@@ -1,58 +1,56 @@
 ---
 source: https://help.twingate.com/articles/4186450837-tcp-ip-port-tests-or-scans-produce-inaccurate-results
 type: help
-fetched: 2026-11-08
-source_version: 77c17deaf86d10349794f6b190410ef3263f8d4c8ca6ed10c367c37344e7ef53
+fetched: 2026-11-29
+source_version: d13a98d39e4fdd05e84adfe0b8437c45d46583c221c07e265c3f18e150a4b2eb
 trust: official
 ---
 
-# TCP/IP Port Tests or Scans Produce Inaccurate Results
+# TCP/IP port tests or scans produce inaccurate results
 
 ## Summary
-Port scanning tools (Nmap, telnet, netcat, curl) produce inaccurate results when used against Twingate Resources from a Twingate Client. Traffic is intercepted and proxied by the Client/Connector architecture, causing both false positives and false negatives depending on port restriction configuration.
+Port scanners and connectivity tools (Nmap, telnet, netcat, curl) run from a Twingate Client report misleading results, usually showing ports as open when they are not. The Client intercepts traffic, and the Connector terminates the initial TCP handshake. Validate connectivity with real application sessions instead.
 
 ## Key Information
-- **Affected components:** Twingate Client, Twingate Connector
-- **Affected tools:** Nmap, telnet, netcat, curl telnet mode, any raw TCP/IP port scanner
-- Two distinct failure modes depending on whether Twingate port restrictions are applied to the Resource
+- **Applies to:** Twingate Client and Connector, with any port testing/scanning tool (Nmap, telnet, netcat).
+- **Restricted ports:** The Client intercepts traffic to the Resource and decides what to forward based on the Resource's rules. Nmap shows many ports as open even though the Client does not forward the disallowed flows.
+- **Unrestricted ports:** The Client uses the Connector to proxy the connection. The initial TCP connection completes against the Connector, so the test returns a false positive. This happens even if:
+  - A firewall on the Resource blocks the port.
+  - The Resource itself is powered off.
+- With a single Connector for the Resource, the connection test fails only after the Connector is powered down.
 
-## Behavior by Configuration
+## Prerequisites
+- Twingate Client installed and connected.
+- A Resource to test against.
+- Debug-level Client logs, if you want to confirm the behavior.
 
-### Restricted Ports (port-specific Resource rules defined)
-- Nmap/scanners report ports as **open when they are not**
-- Client intercepts traffic, evaluates against policy, and silently drops non-matching flows (no forwarding occurs)
-- Log entry confirms drop: `is_protocol_port_allowed: protocol TCP, port X is not allowed`
+## Step-by-Step: Confirming the behavior (restricted-port example)
+1. Use a Resource (e.g. `stor`) restricted to TCP/UDP 8001 and ICMP.
+2. Enable debug logging on the Twingate Client.
+3. Run an Nmap scan against the Resource.
+4. Observe that several ports appear open.
+5. Check the Client logs. Disallowed flows are not forwarded, with messages such as `no matching rule` and `is_protocol_port_allowed: protocol TCP, port 7 is not allowed`.
+6. Optionally confirm with a packet capture.
 
-### Unrestricted Ports (no Twingate port restrictions on Resource)
-- TCP connection reports **connected even if destination firewall blocks the port**
-- Connection is established against the Connector, not the actual target — Connector handshake succeeds regardless of target availability
-- False positive persists even if the target host is powered off
-- Connection only fails if **all Connectors for the Resource are offline**
+## Step-by-Step: Unrestricted-port example
+1. Use a Resource (e.g. `10.168.0.6`) with no Twingate port restrictions, where a firewall blocks port 5656.
+2. From the Client, run `curl -v telnet://10.168.0.6:5656`.
+3. A false "Connected to..." result is returned, and it persists even with the Resource powered off.
 
-## Root Cause
-Twingate Client intercepts matching traffic at the network layer. For restricted resources, it enforces policy locally without forwarding. For unrestricted resources, the TCP handshake completes against the Connector (proxy), masking the real target's port/firewall state.
-
-## Recommended Testing Approach
-Do **not** use port scanners or raw TCP tests to validate Twingate Resource connectivity. Instead:
-
-| Use Case | Correct Test Method |
-|----------|-------------------|
-| SSH access | Interactive SSH client session |
-| RDP access | Interactive RDP client connection |
-| Web services | HTTPS request returning HTTP 200 |
-| General app | Application-layer session establishment |
-
-## Debugging Tips
-- Enable **debug-level logs** on the Twingate Client to observe flow authorization decisions
-- Look for log entries containing `authorize_hydra_viper_flow` and `is_protocol_port_allowed`
-- Use packet captures to confirm whether traffic is actually forwarded
+## Configuration Values
+- No env vars or API parameters.
+- Debug-level Client logging is the only setting involved.
+- Example log rule format: `stor:TCP[[8001]]:UDP[[8001]]:ICMP`.
 
 ## Gotchas
-- A `Connected to <host>` response from curl/telnet does **not** confirm the target port is open — it may only reflect Connector reachability
-- Powering down the target resource does not break existing curl/telnet "connections" if the Connector remains up
-- Port scan results showing open ports may be entirely an artifact of Client-side interception, not real open ports
+- A successful TCP connect from the Client does not prove the Resource or port is reachable.
+- Don't use port scans to validate firewall rules or Resource availability through Twingate.
+- Log lines like "does not match any policy, use bypass" refer to flows not matching a rule, and are not proof that the traffic reached the Resource.
+
+## Recommended Testing
+Test at the application layer:
+- Establish an interactive SSH or RDP session.
+- Make an HTTPS request and confirm a 200 response.
 
 ## Related Docs
-- Twingate Resource port restrictions configuration
-- Twingate Client debug logging
-- Twingate Connector deployment
+No related pages are linked in the source material.

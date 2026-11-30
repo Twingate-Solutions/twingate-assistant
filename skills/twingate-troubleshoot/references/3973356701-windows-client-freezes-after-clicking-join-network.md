@@ -1,60 +1,49 @@
 ---
 source: https://help.twingate.com/articles/3973356701-windows-client-freezes-after-clicking-join-network
 type: help
-fetched: 2026-11-08
-source_version: 6b3871992cc704e1740e38796ce703bceea8ec6721b69842bbc59a76da17076c
+fetched: 2026-11-29
+source_version: 61786734af9ad431e0e4e15fface97083cd7b99a071dacd29065389e226b335a
 trust: official
 ---
 
-# [Windows Client] Freezes After Clicking Join Network
+# [Windows Client] Freezes after clicking join network
 
 ## Summary
-The Twingate Windows client freezes at the "Join Network" step when the WMI (Windows Management Instrumentation) win32 repository is corrupt. The service cannot complete device posture checks required before authentication. Recompiling the WMI MOF file resolves the issue.
+The Twingate Windows Client appears to freeze after the user clicks "Join Network" because the Twingate service can't complete device posture data collection. The cause is a corrupt WMI win32 repository. Recompiling the win32 MOF file restores WMI and fixes the issue.
 
 ## Key Information
-- **Affected component**: Twingate Windows Client — device posture check during network join
-- **Root cause**: Corrupt WMI win32 repository (caused by improper shutdowns, BSODs, or application crashes)
-- **Log file location**: `%LOCALAPPDATA%\Twingate\logs\Twingate.Service.log`
-- **Error indicator in logs**: `CommunicationObjectFaultedException` during `RunPreconnectionChecks`
-- **WMI failure stage**: `DevicePostureDataProvider.GenerateClientData`
+- **Symptoms:**
+  - The client freezes after clicking join network.
+  - `%LOCALAPPDATA%\Twingate\logs\Twingate.Service.log` shows the sequence: join network validation `Ok`, then state `Authenticating`, then `RunPreconnectionChecks`, then `DevicePostureDataProvider.GenerateClientData`, then an `[ERROR]` of `System.ServiceModel.CommunicationObjectFaultedException` (the ServiceChannel is in the Faulted state).
+  - Twingate errors appear in Windows Event Viewer under Application.
+  - PowerShell can't return system info, e.g. `gwmi Win32_DISKDRIVE | select *` fails.
+- **Cause:**
+  - The Twingate service fails to start because it can't complete the posture checks that verify the OS and hardware.
+  - It pulls this data from the win32 repository in WMI (Windows Management Instrumentation).
+  - The WMI repository can become corrupt after improper shutdowns, bluescreens, or application crashes.
 
-## Symptoms
-- Client UI freezes after clicking "Join Network"
-- Errors appear in **Windows Event Viewer → Application**
-- PowerShell WMI queries hang or return no data:
-  ```powershell
-  gwmi Win32_DISKDRIVE | select *
-  ```
+## Prerequisites
+- Administrator access to Windows (elevated command prompt).
 
-## Diagnostic Log Signature
-Look for this sequence in `Twingate.Service.log`:
-```
-[DEBUG] DevicePostureDataProvider.GenerateClientData Start client posture data collection.
-[ERROR] ServiceCommunication.RunPreconnectionChecks Communication faulted. System.ServiceModel.CommunicationObjectFaultedException
-```
+## Step-by-Step
+1. Confirm the symptom: run `gwmi Win32_DISKDRIVE | select *` in PowerShell. Failure to return data points to WMI corruption.
+2. Open an administrative command prompt.
+3. Recompile the win32 MOF (Managed Object Format) file:
+   ```
+   mofcomp %windir%\system32\wbem\cimwin32.mof
+   ```
+4. Re-test the PowerShell command, then retry joining the network in the Twingate Client.
 
-## Resolution
-
-**Prerequisite**: Administrative command prompt (run as Administrator)
-
-**Step 1** — Recompile the WMI win32 MOF file:
-```cmd
-mofcomp %windir%\system32\wbem\cimwin32.mof
-```
-
-**Step 2** — Verify WMI is working by running in PowerShell:
-```powershell
-gwmi Win32_DISKDRIVE | select *
-```
-If data returns, WMI is healthy.
-
-**Step 3** — Retry joining the Twingate network.
+## Configuration Values
+- Log file: `%LOCALAPPDATA%\Twingate\logs\Twingate.Service.log`
+- MOF file: `%windir%\system32\wbem\cimwin32.mof`
+- Command: `mofcomp`
 
 ## Gotchas
-- Must run `mofcomp` from an **elevated** (Administrator) command prompt — it will silently fail or have no effect otherwise.
-- WMI corruption can recur if underlying system stability issues (frequent BSODs, forced shutdowns) are not addressed.
-- Errors in Windows Event Viewer → Application may point to WMI issues even if the Twingate log alone is ambiguous.
+- The command must run from an **administrative** prompt.
+- The freeze is a symptom of the service failing, not a network or auth problem. The log shows validation succeeding before the fault.
+- The source doesn't say whether a Twingate service or client restart is needed after the fix. Retry the join, and restart the client if the problem persists.
 
 ## Related Docs
-- [Twingate Windows Client documentation](https://help.twingate.com)
-- Microsoft: [WMI Troubleshooting](https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-troubleshooting)
+- WMI overview (https://docs.microsoft.com/en-us/windows/win32/wmisdk/about-wmi)
+- Managed Object Format (MOF) (https://docs.microsoft.com/en-us/windows/win32/wmisdk/managed-object-format--mof-)

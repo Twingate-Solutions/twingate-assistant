@@ -1,45 +1,44 @@
 ---
 source: https://help.twingate.com/articles/6334957429-windows-how-to-export-windows-event-logs
 type: help
-fetched: 2026-11-01
-source_version: 978856bc178db4bb8958b62caa06141778157063b0242fcfe8ae17aa9f840a42
+fetched: 2026-11-29
+source_version: 274be30124f32525153fe702618bb58302b9a236315206aacfc68b2124505e0f
 trust: official
 ---
 
-# [Windows] How To Export Windows Event Logs
+# Page Title
+[Windows] How To Export Windows Event Logs
 
 ## Summary
-Describes how to view and export Windows Event Logs for troubleshooting Twingate Client startup or runtime issues. Both Application and System logs are needed. Files are exported in `.evtx` format via the Event Viewer GUI.
+Describes how to export the Windows Application and System event logs using Event Viewer. These logs help troubleshoot issues that prevent the Twingate Client from starting or running as expected. Last updated 8 months before the page was scraped.
 
 ## Key Information
-- Two logs required: **Application** and **System** event logs
-- Export format: `.evtx` (Event files)
-- Access may be restricted by IT/Security teams in managed environments
-- Large logs should be compressed (zip) before sharing
+- Applies to the Windows platform.
+- Logs are exported as `.evtx` (Event files) via Event Viewer.
+- Two logs are exported: **Application** and **System**.
+- Exported files can be large; zipping them is recommended before sending (e.g., to support).
 
 ## Prerequisites
-- Windows OS with Event Viewer access
-- Permissions to read and export event logs (may require IT approval)
+- Access to the Event Viewer application and the underlying event logs.
+- Some environments restrict this access through IT or Security teams, so you may need their approval or assistance.
 
 ## Step-by-Step
-
-1. Press **Windows key**, type `Event`, select **Event Viewer**
-2. Double-click **Windows Logs** to expand the section
-3. Highlight **Application** log
-4. In the right-hand **Actions** panel, click **Save All Events As...**
-5. Enter a filename; confirm **Save as type** is set to `Event files (*.evtx)`
-6. Click Save
-7. Repeat steps 3–6 for the **System** log
+1. Press the Windows key, type `Event`, and select the **Event Viewer** app.
+2. Double-click **Windows Logs** to expand it.
+3. Highlight the **Application** log.
+4. In the **Actions** pane on the right, select **Save All Events As...**
+5. In the Save As dialog, enter a file name and confirm **Event files (*.evtx)** is selected under *Save as type*.
+6. Highlight the **System** log and repeat steps 4 and 5.
+7. Optionally zip/compress the exported files for easier transfer.
 
 ## Configuration Values
-- Save as type: `Event files (*.evtx)`
-- Logs to export: `Application`, `System`
+- None (no env vars, CLI flags, or API parameters).
+- Save as type: `Event files (*.evtx)`.
 
 ## Gotchas
-- Access to Event Viewer logs may be restricted in enterprise/managed environments — check with IT before attempting
-- Log files can be large; zip before sending to Twingate support
-- Both Application and System logs are typically needed — exporting only one may be insufficient for diagnosis
+- Event Viewer access may be blocked by organizational policy.
+- Both the Application and System logs should be exported; the process must be repeated for System.
+- Large log files may be difficult to send without compression.
 
 ## Related Docs
-- Twingate Client troubleshooting (Windows)
-- Twingate support ticket submission
+- No related pages or URLs are listed in the source material.

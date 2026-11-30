@@ -1,45 +1,38 @@
 ---
 source: https://help.twingate.com/articles/5872386799-using-sse-kms-s3-realtime-connector-logs-sync-results-in-your-s3-sync-is-experiencing-issues
 type: help
-fetched: 2026-11-08
-source_version: 6a0f75a0ffd9289e9a3bec82dd8fa4921d793113d156c03c32bc77afb1683577
+fetched: 2026-11-29
+source_version: bbfa2fd990d215caa12749da9d730f4a18242a7d0e411217a95a4ee50c6aa4d3
 trust: official
 ---
 
-# Using SSE-KMS S3 Real-Time Connector Logs Sync Issues
-
-## Page Title
-Using SSE-KMS S3 Realtime Connector logs sync results in "Your S3 sync is experiencing issues"
+# Using SSE-KMS with S3 Realtime Connector Logs: "Your S3 sync is experiencing issues"
 
 ## Summary
-When configuring Twingate real-time connection logs to sync to AWS S3 buckets using SSE-KMS encryption, users encounter empty files and repeated "Your S3 sync is experiencing issues" errors. This is caused by missing KMS permissions required for S3 `PutObject` and multipart upload operations.
+When Twingate real-time connection logs are sent to an S3 bucket encrypted with SSE-KMS, the sync can produce empty files and repeated "Your S3 sync is experiencing issues" alerts. The cause is missing KMS permissions on the IAM role or policy used for the sync. Granting `kms:GenerateDataKey` and `kms:Decrypt` on the key, or switching to SSE-S3, resolves it.
 
 ## Key Information
-- Affects: AWS S3 real-time connection logs connector with SSE-KMS encryption
-- Symptom: Empty log files in S3 and repeated sync error notifications
-- Root cause: Missing `kms:GenerateDataKey` and `kms:Decrypt` permissions on the KMS key
+- **Applies to:** the AWS S3 real-time connection logs connector, and Terraform-based configurations.
+- **Symptoms:** empty log files in the bucket and repeated "Your S3 sync is experiencing issues" notifications.
+- **Cause:** per AWS documentation, SSE-KMS requires specific KMS permissions:
+  - `PutObject` with a KMS-encrypted object needs `kms:GenerateDataKey`.
+  - Downloading a KMS-encrypted object needs `kms:Decrypt`.
+  - Multipart uploads need both `kms:GenerateDataKey` and `kms:Decrypt`.
+- Multipart upload is why both permissions are needed for the sync.
 
 ## Prerequisites
-- Twingate Connector configured for AWS S3 real-time connection logs
-- S3 bucket using SSE-KMS encryption
-- IAM/KMS policy management access
+- An S3 bucket configured with SSE-KMS.
+- Access to modify the IAM policy or role used by the Twingate S3 connector.
+- The ARN of the KMS key used by the bucket.
 
-## Workarounds
+## Step-by-Step (Workaround)
+Choose one:
+1. **Switch to SSE-S3** for the bucket's default encryption, or
+2. **Keep SSE-KMS** and grant the permissions on the key in the IAM policy used by the connector.
 
-### Option 1: Switch to SSE-S3
-Use SSE-S3 instead of SSE-KMS to avoid KMS permission requirements entirely.
-
-### Option 2: Add Required KMS Permissions
-Grant `kms:GenerateDataKey` and `kms:Decrypt` on the KMS key used by the S3 bucket.
-
-## Configuration Values
-
-**Required KMS actions:**
-- `kms:GenerateDataKey` — needed for `PutObject` and multipart uploads
-- `kms:Decrypt` — needed for downloading/reading encrypted objects
-
-**Terraform example:**
+Terraform example from the source:
 ```hcl
+# apply kms:GenerateDataKey and kms:Decrypt
 statement {
   actions = [
     "kms:GenerateDataKey",
@@ -50,12 +43,18 @@ statement {
   ]
 }
 ```
+Replace the `resources` value with the ARN of your KMS key (the source example uses `aws_kms_key_this.arn` as a placeholder reference).
+
+## Configuration Values
+- IAM actions: `kms:GenerateDataKey`, `kms:Decrypt`
+- Resource: the KMS key ARN
+- Encryption modes: SSE-KMS (needs the permissions above) or SSE-S3 (no extra KMS permissions)
 
 ## Gotchas
-- Both permissions are required even if the connector is only writing logs (multipart uploads require both `GenerateDataKey` and `Decrypt`)
-- Missing either permission causes silent failures — files are created but remain empty
-- Error message ("Your S3 sync is experiencing issues") is generic and does not indicate KMS as the root cause
+- The failure is not obvious: files are created but empty, and the only signal is the repeated sync-issue notification.
+- Granting only `kms:GenerateDataKey` is insufficient because multipart uploads also require `kms:Decrypt`.
+- The permissions must be on the KMS key resource, not only on the S3 bucket.
 
 ## Related Docs
-- [AWS: Using server-side encryption with AWS KMS (SSE-KMS)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)
-- Twingate: AWS S3 real-time connection logs connector configuration
+- AWS: Using server-side encryption with AWS KMS keys (SSE-KMS) (https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html#:~:text=To%20perform%20a%20multipart%20upload%20to%20encrypt%20an%20object%20with%20an%20AWS%20KMS%20key%2C%20you%20must%20have%20the%20kms%3AGenerateDataKey%20and%20kms%3ADecrypt%20permissions%20for%20the%20key)
+- AWS: Multipart upload permissions (https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html#mpuAndPermissions)

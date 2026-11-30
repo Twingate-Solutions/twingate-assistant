@@ -1,50 +1,46 @@
 ---
 source: https://help.twingate.com/articles/4707021810-entra-id-all-users-are-able-to-log-into-twingate-even-though-they-are-not-assigned
 type: help
-fetched: 2026-11-01
-source_version: 083c283f00689a38da45ea4ea41281338b99145663e95864b08fd51c4bf8f4d0
+fetched: 2026-11-29
+source_version: 5479b91db7b72abd56e3a6f835a360089123e178e7b4d902eaf220d7baffd798
 trust: official
 ---
 
-# [Entra ID] All Users Able to Log Into Twingate Despite Not Being Assigned
+# Page Title
+[Entra ID] All users are able to log into Twingate even though they are not assigned
 
 ## Summary
-When Entra ID's "Assignment required" option is set to "No," any user in the tenant can authenticate to Twingate regardless of group sync or provisioning status. This creates orphaned users in Twingate that cannot be easily removed.
+Any user in an Entra ID tenant can log in to Twingate when the Twingate enterprise application does not require assignment. These users are not part of a synced group, and can end up "stuck" in Twingate with no obvious way to remove them. The fix is to require assignment in Entra ID and re-run provisioning scoped to assigned users and groups only.
 
 ## Key Information
-- Setting "Assignment required" to "No" bypasses group-based access controls entirely
-- Affected users become "stuck" in Twingate with no automatic removal path
-- This issue occurs independently of whether SCIM provisioning has been configured
+- Cause: the Entra ID enterprise application setting **Assignment required** is set to **No**.
+- With it set to No, any user in the tenant can log in to Twingate. This is true even if the user is not in a synced group, or if provisioning (Entra's name for syncing) was never set up.
+- Users who get in this way are not removed by normal sync, so they persist in Twingate.
+- Last updated 8 months ago, per the source page.
 
-## Cause
-Entra ID enterprise application setting `Assignment required = No` allows all tenant users to authenticate to Twingate, ignoring group sync membership.
+## Prerequisites
+- Admin access to the Twingate enterprise application in Entra ID.
+- Provisioning configured for the Twingate application (needed to run the provisioning task).
 
-## Resolution Steps
+## Step-by-Step
+**Fix the root cause and remove unwanted users**
+1. In Entra ID, open the Twingate enterprise application.
+2. Set **Assignment required** to **Yes**.
+3. In Provisioning, set **Scope** to **Sync only assigned users/groups**.
+4. Run a Provisioning task to remove the unwanted users.
 
-1. In Entra ID, navigate to the Twingate enterprise application
-2. Set **Assignment required** → **Yes**
-3. Run a Provisioning task
-4. Under **Scope**, select **"Sync only assigned users/groups"**
-5. Execute the provisioning cycle to remove unassigned users
-
-## Removing Manually-Added Stuck Users
-If users were added outside of provisioning and are stuck in Twingate:
-1. Manually assign the stuck user to the Twingate enterprise application in Entra ID
-2. Then remove them from the application
-3. This triggers the deprovisioning event and removes them from Twingate
+**Remove users who were added manually through this path**
+1. Assign those users to the Twingate enterprise application.
+2. Remove them from the application again. This triggers their removal from Twingate.
 
 ## Configuration Values
-
-| Setting | Location | Correct Value |
-|---|---|---|
-| Assignment required | Entra ID → Enterprise Apps → Twingate → Properties | **Yes** |
-| Provisioning Scope | Entra ID → Enterprise Apps → Twingate → Provisioning | **Sync only assigned users and groups** |
+- Entra ID setting: `Assignment required` = `Yes`
+- Entra ID Provisioning > Scope: `Sync only assigned users/groups`
 
 ## Gotchas
-- Simply enabling "Assignment required" does not retroactively remove already-authenticated users — a provisioning sync must be triggered
-- Users added without provisioning cannot be removed by just deleting them from Twingate; the remove-then-add workaround via Entra ID is required
-- This misconfiguration can occur even before provisioning/SCIM is set up at all
+- Setting `Assignment required` to Yes alone may not remove existing unwanted users. A Provisioning task with the correct scope is also needed.
+- Users who were added via the open-login path must be assigned and then unassigned to trigger removal.
+- Not being in a synced group does not prevent login while `Assignment required` is No.
 
 ## Related Docs
-- Twingate Entra ID integration setup
-- Entra ID SCIM provisioning configuration
+No related page links are given in the source material.

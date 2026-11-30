@@ -1,53 +1,48 @@
 ---
 source: https://help.twingate.com/articles/2024206011-crowdstrike-is-not-detected
 type: help
-fetched: 2026-11-08
-source_version: 9b73f8ea0cbebb062b7d21c921fc1b53ae56d2952f49920636971b23044e40f4
+fetched: 2026-11-29
+source_version: 752d8e17e8598b55f880ba5837c04ff5e889b6c8d541fe0fd41fcc482e9dfdf5
 trust: official
 ---
 
-# CrowdStrike Not Detected by Twingate
-
-## Page Title
-CrowdStrike is Not Detected
+# Page Title
+CrowdStrike is not detected (Twingate Help Center)
 
 ## Summary
-CrowdStrike may be installed and reporting correctly to its own dashboard while still showing "CrowdStrike not detected" in Twingate. The root cause is typically that CrowdStrike's Zero Trust Assessment (ZTA) feature for third parties is not enabled or configured, preventing the required `data.zta` file from being deployed on devices.
+Twingate may report "CrowdStrike not detected" for a device even though CrowdStrike is installed and reporting to the CrowdStrike dashboard. The usual cause is that the CrowdStrike Falcon Zero Trust Assessment (ZTA) feature for third parties is not fully enabled, so the `data.zta` file is never deployed to the device (or is 0 KB).
 
 ## Key Information
-- Applies to: Twingate Client, Device Security, CrowdStrike integration
-- Platforms: macOS, Windows
-- CrowdStrike Falcon Zero Trust Assessment must be enabled **and** configured to allow third-party access
-- Without ZTA enabled, the `data.zta` file will be missing or 0 KB on endpoints
-- Twingate reads the `data.zta` file to validate CrowdStrike status
+- Applies to: Twingate Client, Device Security, CrowdStrike; macOS and Windows.
+- Symptom: CrowdStrike is installed and visible in the CrowdStrike dashboard, but Twingate shows "CrowdStrike not detected" for the same device.
+- Cause: The ZTA feature for third parties is not enabled or configured. It requires both:
+  - Falcon Zero Trust Assessment enabled.
+  - Third parties allowed directly with CrowdStrike, which means giving CrowdStrike the CID for the third party being enabled (here, the Twingate integration).
+- Without these, the ZTA file is not deployed or stays empty (0 KB).
 
 ## Prerequisites
-- CrowdStrike Falcon installed and reporting to CrowdStrike dashboard
-- CrowdStrike Zero Trust Assessment feature license/entitlement
-- CrowdStrike CID (Customer ID) shared with Twingate for the third-party integration
+- CrowdStrike Falcon installed on the host and reporting to the CrowdStrike dashboard.
+- A CrowdStrike customer account with the ability to contact CrowdStrike support.
 
-## Troubleshooting Steps
-
-1. **Check for the `data.zta` file** in the appropriate directory:
-   - **macOS:** `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/`
-   - **Windows:** `%ProgramData%\CrowdStrike\ZeroTrustAsssessment\`
-
-2. **Verify file is not missing or empty (0 KB).** A missing or empty file confirms ZTA is not configured.
-
-3. **If file is missing/empty:** Contact CrowdStrike customer support to enable ZTA for third parties and provide them your Twingate CID.
+## Step-by-Step (Troubleshooting and Resolution)
+1. On the affected device, check that `data.zta` exists and is not empty:
+   - macOS: `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/`
+   - Windows: `%ProgramData%\CrowdStrike\ZeroTrustAsssessment\` (spelling as written in the source; verify the actual directory name on the host, since the source's spelling may contain a typo)
+2. If the file is missing or 0 KB, contact CrowdStrike customer support.
+3. Ask them to enable the Zero Trust Assessment feature and share the CID with CrowdStrike for the Twingate integration.
+4. After enablement, confirm the file is populated and that Twingate detects CrowdStrike.
 
 ## Configuration Values
-
-| Item | Value |
-|------|-------|
-| macOS ZTA file path | `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/data.zta` |
-| Windows ZTA file path | `%ProgramData%\CrowdStrike\ZeroTrustAsssessment\data.zta` |
-| Required CrowdStrike feature | Falcon Zero Trust Assessment (Third Party) |
+- File: `data.zta`
+- macOS path: `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/`
+- Windows path: `%ProgramData%\CrowdStrike\ZeroTrustAsssessment\`
+- Required CrowdStrike setting: Falcon Zero Trust Assessment with third-party access enabled, using the CID.
 
 ## Gotchas
-- Note the double `s` typo in the Windows path (`ZeroTrustAsssessment`) — this appears in the official documentation and may reflect the actual directory name on disk
-- CrowdStrike, not Twingate, controls ZTA enablement; resolution requires contacting CrowdStrike support directly
-- CrowdStrike can appear fully functional from its own perspective while ZTA remains disabled
+- A healthy CrowdStrike install and dashboard presence does not mean Twingate can detect it; detection depends on the ZTA file.
+- A `data.zta` file with 0 KB indicates the feature is not fully enabled.
+- The fix is made on the CrowdStrike side (via CrowdStrike support), not in Twingate.
+- The Windows path in the source spells "ZeroTrustAsssessment" with three s's, which may be a typo; check the real folder name on the device.
 
 ## Related Docs
-- CrowdStrike Configuration (referenced in source)
+- CrowdStrike Configuration (https://www.twingate.com/docs/crowdstrike-configuration/)

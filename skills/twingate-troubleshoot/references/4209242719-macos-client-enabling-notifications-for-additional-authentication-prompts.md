@@ -1,40 +1,47 @@
 ---
 source: https://help.twingate.com/articles/4209242719-macos-client-enabling-notifications-for-additional-authentication-prompts
 type: help
-fetched: 2026-11-01
-source_version: 5fb13efb4845da87ce33ba9c4d57167c1c5d6e9271b82d4ed9db996feccdb666
+fetched: 2026-11-29
+source_version: 4c632e7a21fb447627c15e6cff348b35c1ad0f16dcf0e2263a516d3028122301
 trust: official
 ---
 
-# macOS Client: Enabling Notifications for Additional Authentication Prompts
+# Page Title
+macOS Client: Enabling Notifications for Additional Authentication Prompts
 
 ## Summary
-The Twingate macOS Client uses system notifications to prompt users for additional authentication (2FA) required by Security Policies. Notifications must be explicitly enabled in macOS System Preferences, and the alert style must be set to **Alerts** (not Banners) to ensure prompts appear correctly.
+The Twingate macOS Client uses system notifications to prompt users for additional authentication (2FA) when a Security Policy requires it. If notifications are disabled for Twingate, those prompts may not appear. This page explains how to enable them in macOS settings.
 
 ## Key Information
-- Affects: 2FA/MFA prompts triggered by Twingate Security Policies
-- Alert style must be **Alerts** (not Banners) — Banners auto-dismiss and may cause missed prompts
-- macOS Focus modes (e.g., Do Not Disturb) can suppress prompts even if notifications are enabled
+- Applies to: Twingate Client, macOS.
+- Additional authentication prompts defined by Security Policies are delivered via macOS notifications.
+- Focus modes (e.g., Do Not Disturb) can block these prompts, even when notifications are otherwise enabled.
+- The recommended alert style is **Alerts**.
+- Page last updated roughly 8 months before scraping.
 
 ## Prerequisites
-- Twingate macOS Client installed and signed in
-- macOS user must be logged in as the desktop user (not via remote/admin session)
+- Signed in as the macOS desktop user.
+- Twingate macOS Client installed (it must appear in the Notifications list).
 
 ## Step-by-Step
+1. While signed in as the macOS desktop user, click the **Apple icon** at the top left of the screen.
+2. Click **System Preferences**.
+3. Click **Notifications & Focus**.
+4. Scroll down and click **Twingate**.
+5. Enable the **Allow Notifications** toggle.
+6. Set the Twingate alert style to **Alerts**.
+7. Configure optional alerts as desired.
 
-1. Click the **Apple icon** (top-left of screen)
-2. Select **System Preferences** from the dropdown
-3. Click **Notifications & Focus**
-4. Scroll down and select **Twingate** in the app list
-5. Enable the **Allow Notifications** toggle
-6. Set alert style to **Alerts**
-7. Configure any optional notification settings as desired
+## Configuration Values
+- No env vars, CLI flags, or API parameters.
+- macOS settings:
+  - Allow Notifications: **On**
+  - Alert style: **Alerts**
 
 ## Gotchas
-- **Do Not Disturb / Focus modes** will suppress Twingate notifications — users must ensure Focus settings allow Twingate notifications or disable Focus when authentication prompts are expected
-- Using **Banners** instead of **Alerts** as the alert style may cause prompts to disappear before the user can respond, blocking resource access
-- This must be configured per macOS user account; system-wide MDM configuration may be required in managed environments
+- Focus settings such as Do Not Disturb can suppress the authentication prompt. Check Focus configuration if users report missing prompts.
+- The menu names reflect the source page's wording ("System Preferences", "Notifications & Focus"). Newer macOS versions may label these differently (e.g., System Settings), so the path may vary.
+- Without the **Alerts** style, a notification may disappear automatically and the user could miss the prompt (the page recommends Alerts).
 
 ## Related Docs
-- Twingate Security Policies (2FA configuration)
-- Twingate macOS Client documentation
+- Twingate Security Policies (2FA / additional authentication), no URL given in the source.

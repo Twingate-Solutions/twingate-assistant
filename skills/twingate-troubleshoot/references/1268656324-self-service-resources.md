@@ -1,47 +1,54 @@
 ---
 source: https://help.twingate.com/articles/1268656324-self-service-resources
 type: help
-fetched: 2026-10-25
-source_version: 6956fd1bd5161dc2485b3aaedaab2e83f04cd84d6a5ad1cff80ae86cfe7aebc5
+fetched: 2026-11-29
+source_version: da523f36025bb9481385af6325334f0ab31278c910d3955d623f0f944070cf1e
 trust: official
 ---
 
 # Self-Service Resources
 
-## Page Title
-Self-Service Resources
-
 ## Summary
-A reference page listing Twingate's self-service support resources organized by category. Provides quick links to documentation, troubleshooting, community, billing, status, and changelog resources.
+This page is an index of Twingate's self-service support channels. It points to documentation, the knowledge base, community support, billing, service status, and the changelog. It has no configuration or procedural content.
 
 ## Key Information
-- **Documentation:** [Twingate Docs](https://docs.twingate.com) — official configuration and setup documentation
-- **Troubleshooting:** Twingate Help Center — knowledge base for issue resolution
-- **Self-Service Troubleshooting Guide** — structured guide for diagnosing common problems
-- **Known Incompatibilities** — list of software/environments with known conflicts
-- **Community Support:** Twingate Subreddit — peer community support
-- **Billing:** Subscription Management portal — manage plans and billing
-- **Service Status:** Twingate Status page — check for outages or incidents
-- **Release Notes:** Twingate Changelog — track new features and bug fixes
+- **Documentation (configuration):** Twingate Docs (https://www.twingate.com/docs)
+- **Knowledge Base (troubleshooting):**
+  - Twingate Help Center (https://help.twingate.com/hc/en-us)
+  - Self Service Troubleshooting Guide (https://help.twingate.com/hc/en-us/articles/9370365449757)
+  - Known Incompatibilities (https://help.twingate.com/hc/en-us/categories/7139734706717)
+- **Community support:** Twingate Subreddit (https://www.reddit.com/r/twingate/)
+- **Billing:** Subscription Management (https://www.twingate.com/docs/subscription-management)
+- **Service status:** Twingate Service Status (https://status.twingate.com/)
+- **New features or fixes:** Twingate Changelog (https://www.twingate.com/changelog)
+- Page last updated about 7 months before the scrape.
 
-## Resource Index
+## Prerequisites
+None.
 
-| Category | Resource |
-|---|---|
-| Configuration | Twingate Docs |
-| Troubleshooting | Help Center / Troubleshooting Guide |
-| Compatibility | Known Incompatibilities list |
-| Community | Twingate Subreddit |
-| Billing | Subscription Management |
-| Uptime | Service Status page |
-| Updates | Twingate Changelog |
+## Step-by-Step
+Not applicable. Suggested routing when helping a user:
+1. Configuration questions: go to Twingate Docs.
+2. Errors or unexpected behavior: check the Self Service Troubleshooting Guide, then Known Incompatibilities.
+3. Suspected outage: check the Service Status page.
+4. Behavior change after an update: check the Changelog.
+5. Billing or plan questions: see Subscription Management.
+6. Peer help: use the Twingate Subreddit.
+
+## Configuration Values
+None (no env vars, CLI flags, or API parameters).
 
 ## Gotchas
-- This page is a directory, not a how-to guide; no configuration steps or code are provided
-- Check **Known Incompatibilities** before deploying in environments with third-party VPNs, firewalls, or security software
-- Check **Service Status** before escalating support tickets to rule out platform-wide incidents
+- This is a link index only. It contains no technical details, so fetch the linked pages for actual guidance.
+- Check Known Incompatibilities before deep troubleshooting, since the issue may be a documented limitation.
+- Check the Status page first when connectivity issues appear widespread.
 
 ## Related Docs
-- Twingate Docs (primary configuration reference)
-- Twingate Help Center (troubleshooting KB)
-- Twingate Changelog (feature/fix tracking)
+- Twingate Docs (https://www.twingate.com/docs)
+- Twingate Help Center (https://help.twingate.com/hc/en-us)
+- Self Service Troubleshooting Guide (https://help.twingate.com/hc/en-us/articles/9370365449757)
+- Known Incompatibilities (https://help.twingate.com/hc/en-us/categories/7139734706717)
+- Subscription Management (https://www.twingate.com/docs/subscription-management)
+- Twingate Service Status (https://status.twingate.com/)
+- Twingate Changelog (https://www.twingate.com/changelog)
+- Twingate Subreddit (https://www.reddit.com/r/twingate/)

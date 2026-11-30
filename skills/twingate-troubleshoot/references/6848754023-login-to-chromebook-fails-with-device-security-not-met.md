@@ -1,30 +1,42 @@
 ---
 source: https://help.twingate.com/articles/6848754023-login-to-chromebook-fails-with-device-security-not-met
 type: help
-fetched: 2026-11-01
-source_version: 1281dd2bda36246ea1a5f85195fa309e9c7bd0697d12c8bd3608d68089ba2db3
+fetched: 2026-11-29
+source_version: ca864c0792f5a1bf7aa8ba78ecf0a591cc444ed63c88468ff01191c7c80b5755
 trust: official
 ---
 
-# Login to Chromebook Fails with "Device Security not met"
+# Page Title
+Login to Chromebook fails with "Device Security not met"
+(Source: https://help.twingate.com/articles/6848754023-login-to-chromebook-fails-with-device-security-not-met)
 
 ## Summary
-Chromebook devices fail Twingate Device Security Posture Checks when biometric configuration is set as a criteria. This is a platform-level limitation with ChromeOS APIs, not a Twingate bug. No workaround exists.
+Chromebook logins fail with "Device Security not met" when a Device Security Posture Check includes a Biometric configuration criterion. ChromeOS APIs limit biometric reporting, so Twingate cannot reliably validate biometrics on ChromeOS. No supported workaround exists.
 
 ## Key Information
-- **Affected component:** Twingate Client
-- **Affected platform:** Google Chromebook, all models and all ChromeOS versions
-- **Root cause:** ChromeOS APIs do not reliably report biometric configuration data to Twingate
-- **Status:** No supported workaround; no fix timeline indicated
+- **Applies to:** Twingate Client component; all Google Chromebook models; all Chrome OS versions.
+- **Symptom:** Posture check fails with the message "Device Security not met".
+- **Trigger:** Biometric configuration is enabled as a criterion in a Device Security posture check that applies to Chromebooks.
+- **Root cause:** Limitation in ChromeOS APIs for biometric reporting, not a misconfiguration on the device.
+- **Workaround:** None supported for using the biometric posture check on ChromeOS.
+- **Page last updated:** about 8 months before the scrape.
+
+## Prerequisites
+- Admin access to the Twingate Admin Console to review the device posture/security settings (inferred from context; the page does not state this explicitly).
+
+## Step-by-Step
+The page gives no remediation steps. Practical implications (inferred, not stated in the source):
+1. Identify the Device Security posture check affecting Chromebook users.
+2. Avoid applying a biometric-required check to ChromeOS devices.
+3. Consider keeping biometric checks scoped to other platforms only, since ChromeOS cannot satisfy them.
+
+## Configuration Values
+None specified in the source.
 
 ## Gotchas
-- Adding biometric posture check criteria will block **all** ChromeOS users from connecting — avoid this configuration if your org uses Chromebooks
-- Other device posture check criteria are unaffected; only **biometric configuration** is broken on ChromeOS
-- Error message ("Device Security not met") is generic and does not indicate ChromeOS-specific cause — requires manual investigation to identify biometric check as the culprit
-
-## Resolution
-Remove or exclude biometric configuration from Device Security Posture Check policies that apply to ChromeOS devices. Use non-biometric posture criteria for Chromebook users.
+- The failure is expected behavior, so troubleshooting the device itself will not resolve it.
+- Any policy or resource that requires the biometric check will block all Chromebook users.
+- The error message does not mention biometrics, so it is easy to miss the cause. Check whether the posture check includes the biometric criterion.
 
 ## Related Docs
-- Twingate Device Security Posture Checks (general configuration)
-- Twingate Client troubleshooting
+No related pages or URLs are listed in the source. Relevant topics to look up in Twingate docs: Device Security Posture Checks, Twingate Client for ChromeOS.

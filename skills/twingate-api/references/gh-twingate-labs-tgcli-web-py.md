@@ -1,96 +1,75 @@
 ---
 source: https://github.com/Twingate-Labs/tgcli-web-py
 type: github
-fetched: 2026-08-09
+fetched: 2026-11-29
 source_version: 663036bc90de254cb071194c99da373bf3ba27ef
+trust: official
 ---
 
 # tgcli-web-py
 
 ## Summary
-Browser-based API explorer for Twingate tenants built as a single-file FastAPI app with an embedded SPA frontend. Imports directly from the `tgcli` Python library (does not shell out to a binary). Supports tenant-to-tenant export/import, entity browsing, diff review, health dashboard, and global search.
-
----
+Browser-based explorer for Twingate, built on the Twingate CLI (tgcli) Python library. It is a single-file FastAPI app with an embedded SPA frontend that lets you browse, export, and import tenant configurations through a local web interface. All API logic (queries, pagination, rate limiting, retry) stays in the CLI, which the web app imports directly rather than shelling out to.
 
 ## Key Information
-- Single `app.py` file; FastAPI backend + embedded HTML/CSS/JS frontend
-- Delegates all API logic (queries, pagination, rate limiting, retry) to the upstream `tgcli` Python library
-- Supports 15 entity types; Browse/Export available for all, Import available for a subset
-- Concurrent offset-based pagination (4x faster than sequential) with 429 rate-limit handling
-- Multi-tenant session management with keychain storage
-- Self-updating via Settings panel in the UI
-- Three UI themes: dark, light, WCAG AAA accessible
-
----
+- Features: entity browsing with search/filter/sort, bulk Fetch All with 429 handling, ZIP export, ZIP import with diff review and conflict resolution, health dashboard (7 categories), saved sessions for multiple tenants, self-update from Settings, three themes (dark, light, WCAG AAA).
+- Browse and export are supported for all listed entity types (Remote Networks, Connectors, Groups, Resources, Service Accounts, Service Account Keys, Users, Certificate Authorities, Gateways, Webhooks, DNS Security, Access Requests, Devices, Security Policies, Serial Numbers).
+- Import is supported for Remote Networks, Connectors, Groups, Resources, Service Accounts, Users, Gateways, and Webhooks. It is not supported for Service Account Keys, Certificate Authorities, DNS Security, Access Requests, Devices, Security Policies, or Serial Numbers.
+- New entity types added to the CLI appear in the web UI automatically.
+- Session credentials are stored via the system keyring.
 
 ## Prerequisites
-- **Docker** (recommended), **or** Python 3.9+
-- Twingate API key — generate at `https://docs.twingate.com/docs/api-overview`
-- Tenant subdomain (e.g., `acme` from `acme.twingate.com`)
-
----
+- Docker, or Python 3.9+ for pip install.
+- A Twingate API key (the README links to the Twingate API overview docs).
+- Tenant name: the subdomain of your Twingate URL (`acme` for `acme.twingate.com`).
 
 ## Usage / Step-by-Step
-
-### Docker (recommended)
+**Docker**
 ```bash
 docker run -p 8080:8080 \
-  -e TWINGATE_API_KEY=tgp_xxxx \
+  -e TWINGATE_API_KEY=tgp_xxxxxxxxxxxxxxxxxxxx \
   -e TWINGATE_TENANT=acme \
   ghcr.io/twingate-labs/tgcli-web
 ```
-Open `http://localhost:8080`.
+Open http://localhost:8080.
 
-### Docker Compose
-1. Create `.env` with `TWINGATE_API_KEY` and `TWINGATE_TENANT`
-2. `docker compose up -d`
-3. Sessions persist in `tgcli-data` volume; clear with `docker compose down -v`
+**Docker Compose**: put `TWINGATE_API_KEY` and `TWINGATE_TENANT` in a `.env` file, then run `docker compose up -d`. The `tgcli-data` volume persists sessions; `docker compose down -v` resets them.
 
-### Kubernetes
+**Kubernetes**
 ```bash
 kubectl create namespace tgcli-web
 kubectl -n tgcli-web create secret generic tgcli-web-secret \
-  --from-literal=TWINGATE_API_KEY=tgp_xxxx \
+  --from-literal=TWINGATE_API_KEY=tgp_xxxxxxxxxxxxxxxxxxxx \
   --from-literal=TWINGATE_TENANT=acme
 kubectl apply -k k8s/
 kubectl -n tgcli-web port-forward svc/tgcli-web 8080:80
 ```
+Update after a new image: `kubectl -n tgcli-web rollout restart deployment/tgcli-web`.
 
-### pip install
+**pip**
 ```bash
 pip install git+https://github.com/Twingate-Labs/tgcli-web-py.git
-tgcli-web serve                        # default: localhost:8080
-tgcli-web serve --port 3000 --host 0.0.0.0
+tgcli-web serve
 ```
-Credentials entered via the UI when not set as env vars.
+Then enter tenant name and API key in the UI. The CLI is installed as a dependency.
 
----
+**Update**: Settings → Check for Updates → Update Now → Restart Server, or `pip install --upgrade git+https://github.com/Twingate-Labs/tgcli-web-py.git`.
 
 ## Configuration Values
-
-| Variable | Required | Default | Description |
+| Name | Required | Default | Purpose |
 |---|---|---|---|
-| `TWINGATE_API_KEY` | No | — | API key; auto-creates session on startup when combined with `TWINGATE_TENANT` |
-| `TWINGATE_TENANT` | No | — | Tenant subdomain (e.g., `acme`) |
-| `TWINGATE_HOSTNAME` | No | `twingate.com` | Override for staging/dev environments |
+| `TWINGATE_API_KEY` | No | none | API key; with `TWINGATE_TENANT`, auto-creates a session on startup |
+| `TWINGATE_TENANT` | No | none | Tenant subdomain |
+| `TWINGATE_HOSTNAME` | No | `twingate.com` | Custom hostname for staging/dev |
 
-**CLI flags (`tgcli-web serve`):**
-- `--port` — listening port (default `8080`)
-- `--host` — bind address (default `localhost`)
-
----
+CLI flags: `tgcli-web serve --port 3000 --host 0.0.0.0` (default port 8080).
 
 ## Gotchas
-- **Linux/CI keyring**: Headless environments require a keyring backend:
-  ```bash
-  pip install keyrings.alt
-  export PYTHON_KEYRING_BACKEND=keyrings.alt.file.PlaintextKeyring
-  ```
-- Import is not supported for: Service Account Keys, Certificate Authorities, DNS Security, Access Requests, Devices, Security Policies, Serial Numbers
-- If `TWINGATE_API_KEY` is set without `TWINGATE_TENANT` (or vice versa), auto-session creation does not occur
-- New entity types added upstream to `tgcli` appear automatically in the UI without changes to this repo
-
----
+- Linux headless/CI environments may need a keyring backend: `pip install keyrings.alt` and `export PYTHON_KEYRING_BACKEND=keyrings.alt.file.PlaintextKeyring`. This stores credentials in plaintext.
+- Binding to `0.0.0.0` exposes the UI on the network; the README describes it as a local interface.
+- Importing is limited to the entity types listed above.
 
 ## Related Docs
-- Upstream CLI: [Twingate-
+- Twingate CLI (https://github.com/Twingate-Labs/Twingate-CLI), the upstream library
+- Twingate API overview (https://docs.twingate.com/docs/api-overview), for generating an API key
+- Docker install docs (https://docs.docker.com/get-docker/)

@@ -1,36 +1,38 @@
 ---
 source: https://help.twingate.com/articles/1364033881-repeating-token-is-expired-error-in-connector-logs
 type: help
-fetched: 2026-11-08
-source_version: d2d2c729e6f1aed4935526930cd281e1749a972a0d599e07b24e66943089f42d
+fetched: 2026-11-29
+source_version: f91c21a62e9c83248d1e70494400552983453e31b8e7540e06940ee2b1419837
 trust: official
 ---
 
 # Repeating 'Token is expired' Error in Connector Logs
 
 ## Summary
-Twingate connectors periodically log a `Token is expired` 403 error from the Access Manager service. This is expected behavior — the connector automatically renews its token and resumes normal operation without any manual intervention.
+The Twingate Connector may log a 403 "Token is expired." error from the Access Manager service. This is expected behavior: the connector automatically requests a new token when the current one expires, so no manual action is needed.
 
 ## Key Information
-- Error originates from PubNub subscription token expiration (HTTP 403 from Access Manager)
-- Connector self-heals by automatically requesting a new token
-- No service disruption occurs during token renewal
-- Error is especially visible when detailed logging is disabled, making it appear more significant than it is
+- Applies to: Twingate Connector.
+- The error appears in connector logs as a PubNub-related response (`parsing response for transaction type #4 returned error 36`) with `{"error":true,"status":403,"service":"Access Manager","message":"Token is expired."}`.
+- Also logged: `pbcc_parse_subscribe_v2_response ... AccessDenied: response from server`.
+- Cause: a token used by the connector expires naturally; the connector then regenerates it automatically.
+- This does not indicate a failure.
+- With detailed logging disabled, this may be one of the few messages visible, which can make it look like a problem.
 
-## Sample Log Output
-```
-connector_hostname twingate-connector[6479]: Response was: {"error":true,"status":403,"service":"Access Manager","message":"Token is expired."}
-connector_hostname twingate-connector[6479]: pbcc_parse_subscribe_v2_response - AccessDenied: response from server
-```
+## Prerequisites
+None. No action is required.
 
-## Resolution
-**No action required.** The connector handles token renewal automatically.
+## Step-by-Step
+1. Confirm the log message matches the "Token is expired." 403 from "Access Manager".
+2. Take no action; the connector obtains a new token on its own.
+
+## Configuration Values
+None specified in the source.
 
 ## Gotchas
-- With minimal/non-detailed logging enabled, this 403 error may be one of the only log messages visible, creating a false impression of a persistent failure
-- The error references `pubnub_netcore.c` — this is Twingate's internal use of PubNub for real-time communication, not a customer-facing configuration item
-- If the error appears continuously without recovery (connector stays offline), that would indicate a separate underlying issue beyond normal token expiration
+- Don't treat this message as an outage indicator on its own. Judge connector health by other signals (for example, whether the connector shows as online and resources remain reachable).
+- The message may recur repeatedly; repetition is part of normal token renewal.
+- The source does not describe a threshold at which repetition becomes a real problem. If connectivity issues occur alongside these logs, investigate those separately.
 
 ## Related Docs
-- Twingate Connector troubleshooting (Twingate Help Center)
-- Connector logging configuration
+No related pages or URLs are listed in the source material.
