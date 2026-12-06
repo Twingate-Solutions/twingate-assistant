@@ -1,69 +1,71 @@
 ---
 source: https://help.twingate.com/articles/8458642629-twingate-client-logs
 type: help
-fetched: 2026-11-29
-source_version: cb605021e0a79fe214f8eedc1388ec4cf0c3284aa3d68eeb746bf357f153e543
+fetched: 2026-12-06
+source_version: 4cf2c977535b22aecb4bba0c955b2a955361d06294bd7857ce8b0f5f13b8f83d
 trust: official
 ---
 
 # Twingate Client Logs
 
+**Source:** https://help.twingate.com/articles/8458642629-twingate-client-logs
+
 ## Summary
-Explains how to collect Twingate Client logs on Android, iOS, Linux, macOS, and Windows for support cases. Windows and macOS can upload logs directly from the Client (preferred) or collect them manually. Linux uses the `twingate` CLI, and mobile uses in-app share options.
+Explains how to collect Twingate Client logs on Android/ChromeOS, iOS, Linux, macOS, and Windows for support cases. Detailed logging must be enabled first and the issue reproduced afterward. Windows and macOS support in-client upload (preferred) or manual retrieval.
 
 ## Key Information
-- Enable detailed/debug logging **before** reproducing the issue. It is not retroactive, so reproduce the issue again after enabling it.
-- Windows/macOS upload is the preferred method: **More > Troubleshoot > Upload Logs...**
-- The upload page feeds an unmonitored ticket queue, so you need an active support ticket ID.
-- Linux runs as a systemd service. Logs are readable via `journalctl`.
+- Enable detailed logs before collecting. It is **not retroactive**, so reproduce the issue afterward.
+- Windows/macOS: in-client upload is the preferred method.
+- The upload ticket queue is unmonitored. An active support ticket ID is required to link logs.
+- Admins without a ticket: open one via help.twingate.com (https://help.twingate.com) with **Open a Support Request**.
 
 ## Prerequisites
-- An existing support request ID (admins without one can open a request at help.twingate.com (https://help.twingate.com) with the **Open a Support Request** button).
-- Detailed logging enabled (see below).
+- An existing support ticket ID (for upload).
+- Detailed/debug logging enabled, and the issue reproduced afterward.
+- Linux: `sudo` access.
+
+## Enabling Detailed Logs
+- **macOS/Windows:** tray icon > More > Troubleshoot > confirm checkmark on **Collect Detailed Logs**.
+- **iOS:** gear icon / user initials > enable **Collect Detailed Logs**.
+- **Android:** Settings "burger" icon > Advanced > enable **Collect Detailed Logs**.
 
 ## Step-by-Step
 
-**Enable detailed logs**
-- macOS/Windows: tray icon > **More > Troubleshoot**, confirm a checkmark next to **Collect Detailed Logs**.
-- iOS: gear icon / user initials > enable **Collect Detailed Logs**.
-- Android: burger icon (top left) > **Advanced** > enable **Collect Detailed Logs**.
+**Method 1: Upload (Windows/Mac)**
+1. More > Troubleshoot > Upload Logs...
+2. At the Upload Diagnostic Logs prompt, click **Create Ticket**.
+3. In the browser page, enter the existing ticket ID and a description.
+4. Click **Upload Logs**.
 
-**Windows/macOS upload**
-1. **More > Troubleshoot > Upload Logs...**
-2. Click **Create Ticket** at the Upload Diagnostic Logs prompt.
-3. In the browser, enter the ticket ID in **Existing Support Request ID**, add a description, and click **Upload Logs**.
-
-**Manual retrieval (Windows/macOS)**
-- Use **More > Troubleshoot > View Logs** (on Mac, choose Finder).
-- Compress the logs and attach them to the support request.
+**Method 2: Manual (Windows/Mac)**
+- Windows: More > Troubleshoot > View Logs. Two Explorer windows open. Compress the contents and attach them to the ticket.
+- Mac: More > Troubleshoot > View Logs > Finder.
 
 **Linux**
-1. `sudo twingate config` and check `log-level`.
-2. If it is not `debug`: `sudo twingate config log-level debug`
+1. Check the level: `sudo twingate config` (look at `log-level`).
+2. Set debug: `sudo twingate config log-level debug`
 3. Restart: `twingate stop`, then `twingate start`.
 4. Reproduce the issue.
-5. `sudo twingate report` creates a ZIP in the current working directory. Send it to support.
+5. Generate the bundle: `sudo twingate report` (ZIP saved in the current directory).
 
 **iOS**
-- Not logged in: gear icon > **Share with Developer > Save to Files**, then attach each file to the ticket.
-- Logged in: profile image > **Share with Developer > Save to Files**, then attach each file to the ticket.
+- Not logged in: gear icon > Share with Developer > Save to Files > attach files to the ticket.
+- Logged in: Profile image > Share with Developer > Save to Files > attach files to the ticket.
 
-**Android/ChromeOS**
-- Burger icon > **Advanced** > **Share Logs with developer**.
+**Android/ChromeOS:** Settings "burger" icon > Advanced > **Share Logs with developer**.
 
-## Configuration Values
-- Linux config key: `log-level` (set to `debug`)
-- Windows log paths: `%LOCALAPPDATA%\Twingate\logs\` and `%PROGRAMDATA%\Twingate\logs\`
-- macOS App Store: `~/Library/Group Containers/group.com.twingate/Logs/`
-- macOS standalone: `~/Library/Group Containers/6GX8KVTR9H.com.twingate.com/Logs/` and `/private/var/log/twingate/`
-- Linux without journalctl (container/headless): `/var/log/twingated.log`
-- Live Linux review: `sudo journalctl -u twingate --since "1 hour ago"`
+## Configuration Values / Paths
+- Windows logs: `%LOCALAPPDATA%\Twingate\logs\` and `%PROGRAMDATA%\Twingate\logs\`
+- macOS logs: `~/Library/Group Containers/6GX8KVTR9H.com.twingate.com/Logs/` and `/private/var/log/twingate/`
+- Linux fallback log (no journalctl, e.g. container/headless): `/var/log/twingated.log`
+- Linux live view: `sudo journalctl -u twingate --since "1 hour ago"`
+- Linux setting: `log-level` (set to `debug`)
 
 ## Gotchas
-- Logs captured before detailed/debug logging was enabled will lack the needed detail.
-- On Linux, the Client must be restarted for the log level change to take effect.
-- On Linux, `sudo twingate report` writes the ZIP to the current directory.
-- Uploads without a valid ticket ID go to an unmonitored queue.
+- Debug and detailed logging aren't retroactive. Logs captured before enabling won't include detail.
+- Linux requires a Client restart (`twingate stop` / `twingate start`) after changing the log level.
+- On Linux without `journalctl`, retrieve `/var/log/twingated.log` instead.
+- The upload queue is unmonitored. Without a valid ticket ID, nobody will see the logs.
 
 ## Related Docs
-- None linked in the source beyond help.twingate.com (https://help.twingate.com).
+- Twingate Help Center (https://help.twingate.com), for opening a support request.

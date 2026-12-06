@@ -1,63 +1,56 @@
 ---
 source: https://www.twingate.com/docs/onelogin-configuration-scim
 type: docs
-fetched: 2026-08-14
-source_version: 935b4010633769baffa7bddf35500a5e5d71057d7a8f6ed22aa0e88cfdb758de
+fetched: 2026-12-06
+source_version: ab598bc1b5055c8ca1b22faa70d416fed840a44465b063e704275c08bacc2c3f
+trust: official
 ---
 
 # Configure SCIM User & Group Sync (OneLogin)
 
 ## Summary
-Configures SCIM-based provisioning between OneLogin and Twingate to sync users and groups. Requires the OneLogin Twingate application to be set up first. Supports user creation, updates, deactivation, and group membership sync.
+Explains how to sync users and groups from OneLogin to Twingate via SCIM. It covers entering the SCIM endpoint and token in the OneLogin Twingate app, verifying the username mapping, enabling provisioning, and mapping OneLogin Roles to SCIM Groups.
 
 ## Key Information
-- Supported operations: create users, update attributes, deactivate users, provision groups/membership
-- Requires Twingate **Business or Enterprise** plan
-- SCIM sync is unidirectional: OneLogin → Twingate
+- Supported SCIM features:
+  - Create users in Twingate from OneLogin
+  - Update user attributes
+  - Deactivate users deactivated in OneLogin or removed from the OneLogin Twingate app
+  - Provision groups and group membership
+- Twingate uses the **SCIM Username** field to uniquely identify synced users.
+- Any user attribute can be mapped to "SCIM Group", but the **Role** attribute is recommended (OneLogin's default for group-based assignment).
+- Available on Twingate **Business** and **Enterprise** plans only.
 
 ## Prerequisites
-- OneLogin Twingate application configured (separate setup step)
-- Twingate Business or Enterprise plan
-- SCIM Endpoint and SCIM Token from Twingate Admin Console
+- The OneLogin Twingate application set up from OneLogin's app catalog (see the OneLogin configuration page, https://www.twingate.com/docs/onelogin-configuration).
+- Twingate Business or Enterprise plan.
+- Access to the Twingate Admin Console (for SCIM Endpoint and Token).
 
-## User Sync Configuration
+## Step-by-Step
 
-1. Copy **SCIM Endpoint** and **SCIM Token** from Twingate Admin Console
-2. In OneLogin Twingate app → **Configuration** tab: paste into **SCIM Base URL** and **SCIM Bearer Token** fields → click **Enable**
-3. In **Parameters** tab: verify **SCIM Username** mapping
-   - Default: maps `Username` → `SCIM Username`
-   - If not using Username field: change mapping to `Email`
-4. In **Provisioning** tab:
-   - Check **Enable provisioning**
-   - Set "When users are deleted in OneLogin…" → **Delete**
-   - Click **Save**
-5. In **Users** tab: click **Apply to all** → **Reapply Mappings**
+### User sync
+1. Copy the **SCIM Endpoint** and **SCIM Token** from the Twingate Admin Console.
+2. In the OneLogin Twingate app, **Configuration** tab: paste them into **SCIM Base URL** and **SCIM Bearer Token**, then click **Enable**.
+3. **Parameters** tab: verify the **SCIM Username** mapping. The default maps "Username" to "SCIM Username". If you don't use Username for users, map **Email** instead.
+4. **Provisioning** tab: check **Enable provisioning**, set "When users are deleted in OneLogin…" to **Delete**, and click **Save**.
+5. **Users** tab: **Apply to all** (top right) > **Reapply Mappings**.
 
-## Group Sync Configuration
-
-1. **Parameters** tab → **Optional Parameters** → click **Groups** → check **Include in User Provisioning** → **Save**
-2. **Rules** tab → **Add Rule**:
-   - Actions: **Set Groups in Twingate**
-   - For each: `role`
-   - With value matching: `.*` (all roles) or specific pattern
-   - Save
-3. **Users** tab → **Apply to all** → **Reapply Mappings**
+### Group sync
+1. **Parameters** tab > **Optional Parameters** > **Groups**: check **Include in User Provisioning** and **Save**. Status should show **Enabled**.
+2. **Rules** tab > **Add Rule**: name it (e.g. "Synced groups"). Under Actions choose **Set Groups in Twingate**, For each: **role**, with value that matches: `.*` (all roles), or a specific role or regex. **Save**.
+3. **Users** tab > **Apply to all** > **Reapply Mappings**.
 
 ## Configuration Values
-
-| Field | Source | Destination |
-|-------|--------|-------------|
-| SCIM Base URL | Twingate Admin Console (SCIM Endpoint) | OneLogin Configuration tab |
-| SCIM Bearer Token | Twingate Admin Console (SCIM Token) | OneLogin Configuration tab |
+- SCIM Base URL ← Twingate SCIM Endpoint
+- SCIM Bearer Token ← Twingate SCIM Token
+- SCIM Username ← Username (default) or Email
+- Delete behavior: **Delete**
+- Group rule action: **Set Groups in Twingate**, for each `role`, matching `.*`
 
 ## Gotchas
-- **Admin approval**: By default enabled — requires manual approval per user before sync. Uncheck "Require admin approval" for create/delete/update to enable automatic sync.
-- **Deletion behavior**: Must explicitly set deletion action to **Delete** (not default); otherwise deactivated users won't be removed from Twingate.
-- **SCIM Username field**: Must match the field actually used for usernames in your OneLogin config — use `Email` if `Username` is not populated.
-- **Group sync**: Uses OneLogin Roles as the recommended mapping mechanism; any attribute can technically be used but Roles is default.
-- Users show as **Pending** state until manually approved if admin approval is enabled.
+- If **Require admin approval** is enabled for create, delete, or update, changes stay in **Pending** state until manually approved in the Users tab. The page suggests unchecking it for all three actions if you want immediate syncing.
+- You must **Reapply Mappings** after changing user or group mappings, or they won't sync.
+- Using the wrong attribute for SCIM Username can break user identification in Twingate.
 
 ## Related Docs
-- OneLogin Twingate application setup (prerequisite)
-- Twingate SCIM overview
-- OneLogin provisioning documentation
+- OneLogin configuration (Twingate application setup): https://www.twingate.com/docs/onelogin-configuration

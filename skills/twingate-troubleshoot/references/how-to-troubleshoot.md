@@ -1,75 +1,67 @@
 ---
 source: https://www.twingate.com/docs/how-to-troubleshoot
 type: docs
-fetched: 2026-08-14
-source_version: e4bb2e7eb42819a4ae28bce2e9cb5d8f9cbe6f3c3624b1419ce95cf40557fafe
+fetched: 2026-12-06
+source_version: 8fb11c43e5a5f2f467ddafe6334b066954d8a0d8bc56f688604b0c110103035b
+trust: official
 ---
 
 # Twingate Troubleshooting Guide
 
-## Page Title
-How to Troubleshoot User Issues with the Twingate Service
-
 ## Summary
-Structured methodology for diagnosing Twingate ZTNA connection failures by tracing the logical connection path across five stages: authentication, device/client, DNS resolution, routing/connection, and connector-to-resource. Troubleshooting requires interrogating components rather than probing perimeters since infrastructure is intentionally invisible. Issues stem from either control plane (policy) or data plane (network connectivity) failures.
+This page gives a structured method for diagnosing Twingate user issues. It explains the architecture (control plane vs. data plane), lists diagnostic tools, and defines a four-step methodology. A symptom-to-cause table links to detailed failure pages.
 
 ## Key Information
-- **Connection path stages**: Identity/Auth → Device/Client ACL → DNS Resolution → Routing/P2P tunnel → Connector-to-Resource forwarding
-- **Control plane vs data plane**: Controller decides *if* access is allowed; Client/Connector/Relays handle *how* connection is made
-- **Relay fallback**: Direct P2P preferred via NAT traversal; Relays serve as backup if P2P fails
-- **Connectors**: Outbound-only connections—no inbound firewall ports required
-- **Resource Activity Events**: Primary diagnostic tool located at `Network > Overview`
+- **Components:** Client (user device), Connector (inside private network, outbound-only connections), Controller (control plane: config, auth, authorization), Relays (assist P2P via NAT traversal; fallback relayed path).
+- **Control vs. data plane:** The Controller decides *if* access is allowed. The Client, Connectors, and Relays handle *how* the connection is made. A failure is either a policy issue or a connectivity issue.
+- **Connection path:** IdP authentication → Client receives signed ACL (with routing info) → Client intercepts DNS → encrypted tunnel to Connector (ideally P2P) → Connector forwards to Resource.
+- **Policy can deny at any stage** (e.g., untrusted device, blocked geography).
+- `ping`/`tracert` from outside are often ineffective because there are no open inbound ports.
+- **Admin Console locations:**
+  - Resource Activity Events: Network > Overview
+  - Connector Details (status, P2P vs. relayed, clock drift): Network > Connectors
+  - Audit Logs: Settings > Reports > Audit Logs
+- **Connector logs:** `docker logs` (container) or `journalctl` (systemd).
+- **Other tools:** nslookup/dig, ipconfig/ifconfig, nmap (e.g., `nmap -p 30001 resource.internal`), curl, browser dev tools (Network tab), Wireshark.
 
 ## Prerequisites
-- Access to Twingate Admin Console
-- Access to Identity Provider admin console (Okta, Entra ID, Google Workspace)
-- Ability to retrieve Client and/or Connector logs
+- Admin Console access
+- Ability to collect Client and Connector logs
+- IdP access for group/user checks
 
-## Step-by-Step Troubleshooting Methodology
+## Step-by-Step Methodology
+1. **Define scope:** One user vs. all? One Resource vs. all? One location vs. all? When did it start?
+2. **Check known states/changes:** Check the Twingate status page (https://status.twingate.com/) and recent config changes.
+3. **Verify identity and device posture:** Confirm Group membership (and IdP sync). Check whether the Security Policy requires a Trusted Device and whether the device meets it.
+4. **Trace the connection:** Go to Network > Resources > [Resource] > Activity.
+   - *No events:* traffic never reached the Connector, so check the Client, local network, or local DNS.
+   - *"DNS lookup error":* the Connector host can't resolve the hostname.
+   - *"Unable to connect":* the Connector can't reach the destination (firewall, security group, or the destination blocking the Connector).
+   - *Success events but user still fails:* the data path works, so check destination app permissions.
+   - *Success but web/SaaS app partially breaks:* dependent domains (CDNs, auth, APIs) are likely not defined as Resources. Use browser dev tools to find them and add them.
 
-1. **Define scope**: One user vs. all users? One resource vs. all resources? One location vs. all?
-2. **Check Twingate status page** for ongoing incidents
-3. **Verify identity/device posture**: Group membership in Admin Console + IdP sync; Trusted Device policy status
-4. **Trace connection attempt** via Resource Activity Report (`Network > Resources > [Resource] > Activity`)
+Escalate via Admin Console: Help > Support.
 
-## Diagnostic Quick Reference
-
-| Symptom | Tool | First Check |
-|---|---|---|
-| Can't log in | IdP Console | User active + assigned to Twingate app? |
-| App won't connect | Client Logs / OS Services | Twingate service/daemon running? |
-| Can't reach internal hostname | `nslookup`/`dig` + Activity | DNS error at connector or client? |
-| No one can access resource | Admin Console Connector Status | Connectors online? Clock in sync? |
-| Slow performance | Admin Console Connector Details | P2P or Relayed connection? UDP ports open? |
-| Local printer broken | `ipconfig`/`ifconfig` | Resource CIDR overlapping local network? |
-| SaaS app partially loads | Browser DevTools Network tab | All dependent domains defined as Resources? |
-
-## Activity Event Interpretations
-- **No events logged**: Traffic never reached Connector—problem is Client-side (DNS blocker, local network)
-- **"DNS lookup error"**: Connector cannot resolve hostname—check Connector host DNS config
-- **"Unable to connect"**: Connector can't route to destination—check firewall/security group between Connector and Resource
-- **Successful events + user still fails**: Application-layer issue (permissions, app config)
-- **Successful events + web app partially loads**: Missing Resource definitions for dependent domains (CDNs, auth endpoints)
-
-## Configuration Values / Log Access
-- **Connector logs (Docker)**: `docker logs <container>`
-- **Connector logs (systemd)**: `journalctl -u twingate-connector`
-- **Admin Console paths**: `Network > Overview` (Activity), `Network > Connectors` (status/clock drift), `Settings > Reports > Audit Logs`
-- **Support tickets**: Admin Console `Help > Support`
+## Configuration Values
+None; this page is diagnostic only.
 
 ## Gotchas
-- `ping`/`tracert` from external networks won't work—no open inbound ports by design
-- Split tunnel architecture means undefined domains bypass the tunnel; web apps depending on external CDNs/subdomains must have those added as Resources
-- Resource CIDR ranges overlapping user's local subnet cause local device access failures (printers, NAS, etc.)
-- Clock drift on Connector host causes authentication failures—check in Connector Details
+- Split tunneling means undefined domains bypass the tunnel and may be blocked by the destination.
+- Resource definitions (e.g., 192.168.1.0/24) can overlap with a user's local network and break local access such as printers.
+- Slow performance may mean a relayed connection or blocked outbound UDP.
+- Connector clock drift can cause issues.
+- Technical support is ticketed and limited to eligible plans. Gather scope, affected users/Resources, and full log bundles first.
 
 ## Related Docs
-- How Twingate Works (architecture overview)
-- Identity Providers configuration
-- Device/Client Failures
-- DNS Resolution Problems
-- Connector Issues
-- Firewall Issues
-- Split Tunneling Issues
-- Engaging Technical Support
-- Self-Serve Troubleshooting Guide
+- Identity Providers (https://www.twingate.com/docs/identity-providers)
+- Device or Client Failures (https://www.twingate.com/docs/device-failures)
+- DNS Resolution Problems (https://www.twingate.com/docs/dns-failures)
+- Connector Issues (https://www.twingate.com/docs/connector-failures)
+- Firewall Issues (https://www.twingate.com/docs/firewall-failures)
+- Split Tunneling Issues (https://www.twingate.com/docs/split-tunnel-failures)
+- How Twingate Works (https://www.twingate.com/docs/how-twingate-works)
+- Client logs guide (https://help.twingate.com/articles/8458642629-twingate-client-logs)
+- Connector logs guide (https://help.twingate.com/articles/2906603735-twingate-connector-logs)
+- Packet capture guide (https://help.twingate.com/articles/9900337970-collecting-and-exporting-a-packet-capture)
+- Self-Serve Troubleshooting Guide (https://help.twingate.com/articles/9287595551-self-serve-troubleshooting-guide)
+- Engaging Technical Support (https://help.twingate.com/articles/2672568245-engaging-technical-support)

@@ -1,8 +1,9 @@
 ---
 source: https://github.com/Twingate/helm-charts
 type: github
-fetched: 2026-08-06
-source_version: afc9ffacb45dd18f8ef3e3c90a1bf993824dd446
+fetched: 2026-12-06
+source_version: d5765de659afeba090b6feb0353091b180ffdfb2
+trust: official
 ---
 
 # Twingate Helm Charts

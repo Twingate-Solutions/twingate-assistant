@@ -1,37 +1,32 @@
 ---
 source: https://www.twingate.com/docs/scim-provisioning-api
 type: docs
-fetched: 2026-08-14
-source_version: 241437697866c8479de3a14921c1fe82148b5a91a191aa1d5dd376f361833476
+fetched: 2026-12-06
+source_version: be076a6b0aa9ed5012ad824c78c446e521bf442ca6bbddd1eb53e43150cbf8d9
+trust: official
 ---
 
-# Twingate SCIM Provisioning API
+# SCIM Provisioning API
+
+**Source:** https://www.twingate.com/docs/scim-provisioning-api
 
 ## Summary
-Twingate implements SCIM 2.0 for automated user provisioning via identity provider integrations. The API supports standard CRUD operations for Users and Groups. This is not intended for self-serve use—it backs supported IdP integrations only.
+Twingate supports automatic user and group provisioning via SCIM 2.0. The page documents the endpoints that back Twingate's existing identity provider integrations. These endpoints are **not intended for self-serve use**.
 
 ## Key Information
-- Base URL: `https://{network}.twingate.com/api/scim/v2/`
-- SCIM version: 2.0
-- Rate limit: 25 requests/second per account
-- Only most recently generated bearer token is valid
-- Supports `application/scim+json` and `application/json` content types
-- Errors follow RFC-7644 section 3.12
+- Base URL: `https://{network}.twingate.com/api/scim/v2/` (e.g. `https://autoco.twingate.com/api/scim/v2/`).
+- Auth: long-lived bearer token in the `Authorization: Bearer <token>` header.
+- Content types: `application/scim+json` and `application/json`.
+- Errors follow RFC-7644 section 3.12.
+- Rate limit: 25 requests/second per Twingate account.
+- Only the most recently generated token is valid.
 
-## Prerequisites
-- Twingate network name
-- Bearer token generated from Twingate Admin console
+### Users
+- Operations: `GET /Users` (search/filter, paginated), `POST /Users`, `GET|PUT|PATCH|DELETE /Users/{id}`.
+- `{id}` is the Twingate user ID returned in the SCIM `id` field.
+- `DELETE` removes the user in Twingate.
 
-## Configuration Values
-
-**Authorization Header:**
-```
-Authorization: Bearer <token>
-```
-
-**User Attributes:**
-
-| Twingate Field | SCIM Attribute | Required | Unique |
+| Twingate field | SCIM attribute | Required | Unique |
 |---|---|---|---|
 | Twingate ID | `id` | Yes | Yes |
 | Origin ID | `externalId` | Yes | Yes |
@@ -41,47 +36,45 @@ Authorization: Bearer <token>
 | Last name | `name.lastName` | No | No |
 | Active | `active` | No | No |
 
-**Group Attributes:**
+### Groups
+- Operations: `GET /Groups` (paginated), `POST /Groups`, `GET|PUT|PATCH|DELETE /Groups/{id}`.
+- `DELETE` removes the group in Twingate.
+- Attributes: `displayName` (required), `members` (multi-valued, optional), `id` (required, unique).
 
-| Twingate Field | SCIM Attribute | Required | Unique |
-|---|---|---|---|
-| Group name | `displayName` | Yes | No |
-| Members | `members` | No | No |
-| Twingate ID | `id` | Yes | Yes |
+## Prerequisites
+- A Twingate network name.
+- A SCIM bearer token generated in the Twingate Admin Console.
 
-## API Endpoints
+## Step-by-Step (token usage)
+1. Generate a token in the Admin Console. This invalidates any earlier token.
+2. Send requests to the base URL with `Authorization: Bearer <token>`.
+3. Example: `GET /Users?count=100` with `Accept: application/scim+json`.
 
-**Users:**
-- `GET /Users` — list/filter (paginated)
-- `POST /Users` — create
-- `GET /Users/{id}` — retrieve
-- `PUT /Users/{id}` — replace
-- `PATCH /Users/{id}` — modify
-- `DELETE /Users/{id}` — delete (permanent)
-
-**Groups:**
-- `GET /Groups` — list/filter (paginated)
-- `POST /Groups` — create
-- `GET /Groups/{group-id}` — retrieve
-- `PUT /Groups/{group-id}` — replace
-- `PATCH /Groups/{group-id}` — modify
-- `DELETE /Groups/{group-id}` — delete (permanent)
+## Configuration Values
+- `{network}`: Twingate network name.
+- Header: `Authorization: Bearer <token>`.
+- Query param: `count` (pagination, per the example).
 
 ## Gotchas
-- `{id}` in user/group endpoints is the Twingate-internal ID returned in the `id` field of responses, not `externalId`
-- Only one email is stored: prefers `primary=true`, falls back to `type="work"`
-- Only the most recently generated token is valid—regenerating invalidates the previous token
-- DELETE operations permanently delete the user/group in Twingate
-- `name.lastName` is the SCIM attribute (not standard `name.familyName`)
-
-## Unsupported Features
-- `/.search` (POST-based queries)
-- `/Bulk` operations
-- `/Me` endpoint
-- Sorting in filter queries
-- `attributes` and `excludedAttributes` query params
-- `/ServiceProviderConfig` (listed as "coming soon")
+- Twingate stores only one email from the multi-valued `emails`. It picks the one with `primary=true` or `type="work"`.
+- Regenerating the token breaks any integration using the old one.
+- Service Provider Configuration endpoint is "coming soon".
+- Unsupported:
+  - `POST /.search`
+  - `/Bulk`
+  - `/Me`
+  - Sorting on filter queries
+  - `attributes` and `excludedAttributes` query params
+- Deleting via SCIM is destructive in Twingate.
 
 ## Related Docs
-- [Supported IdP Integrations](https://www.twingate.com/docs/scim-provisioning-api) (see "here" link in source)
-- RFC-7644 (SCIM protocol specification)
+- Identity providers (https://www.twingate.com/docs/identity-providers): supported self-serve integrations
+- SCIM 2.0 (http://www.simplecloud.info)
+- RFC-7644 section 8.1 (https://tools.ietf.org/html/rfc7644#section-8.1)
+- RFC-7644 section 3.12 (https://tools.ietf.org/html/rfc7644#section-3.12)
+- RFC-7644 section 3.4.3 (https://tools.ietf.org/html/rfc7644#section-3.4.3)
+- RFC-7644 section 3.7 (https://tools.ietf.org/html/rfc7644#section-3.7)
+- RFC-7644 section 3.11 (https://tools.ietf.org/html/rfc7644#section-3.11)
+- RFC-7644 section 3.4.2.3 (https://tools.ietf.org/html/rfc7644#section-3.4.2.3)
+- RFC-7644 section 3.4.2.5 (https://tools.ietf.org/html/rfc7644#section-3.4.2.5)
+- RFC-7644 section 3.9 (https://tools.ietf.org/html/rfc7644#section-3.9)

@@ -1,49 +1,48 @@
 ---
 source: https://www.twingate.com/docs/admin-console-export
 type: docs
-fetched: 2026-08-14
-source_version: 9a9783ca917de39463c1e0b9fb6f2b3dede453f8ea16f8183b788649cb8d5919
+fetched: 2026-12-06
+source_version: 4007971d7a21b8405f9cb64fa1924c1238ab13dfdcf781ba11e3397ce1d54d86
+trust: official
 ---
 
 # Admin Console Export
 
-## Page Title
-Admin Console Export (Audit Logs Report)
-
 ## Summary
-Twingate allows admins to export audit logs from the Admin Console Reports page. Exports are generated asynchronously, delivered via email notification, and output as GZIP-compressed JSON files.
+Twingate lets admins export Audit Logs reports from the Admin Console. Exports run in the background, produce GZIP-compressed JSON, and are downloaded from the Reports page when ready.
 
 ## Key Information
-- Exports accessible via: **Settings → Reports → Generate Audit Logs Report**
-- Filter options: time range and category
-- Time range UI displays in **local timezone**; exported timestamps are in **UTC**
-- Output format: **GZIP-compressed JSON** (one JSON object per line)
-- Each log entry contains: timestamp, actor, action, final state (with before-state if applicable)
-- Full JSON schema available in Twingate documentation (linked from source page)
+- Export is generated from **Settings > Reports**.
+- Time range selection is displayed in your local timezone, but timestamps in the export are in **UTC**.
+- Exports run in the background. An email is sent when the report is ready.
+- Most exports finish in a few minutes. Very large ones can take a few hours.
+- Output format: **GZIP**-compressed **JSON**. Each admin action is a single line (JSON Lines style).
+- Each line records:
+  - When the event happened
+  - The actor of the event
+  - What action happened
+  - The final state (including the before state, if applicable)
 
 ## Prerequisites
-- Admin Console access with permissions to view Settings/Reports
-- Email access to receive completion notification
+- Access to the Twingate Admin Console with permission to view Settings > Reports (specific role requirements are not stated in the source).
 
 ## Step-by-Step
-
-1. Navigate to **Settings → Reports**
-2. Click **Generate Audit Logs Report**
-3. Select desired **time range** and **category**
-4. Wait for background processing (minutes to hours depending on size); completion notification sent via email
-5. Return to **Reports page** to download completed report
+1. Go to **Settings > Reports**.
+2. Click **Generate Audit Logs Report**.
+3. Select the time range and category to export.
+4. Wait for the email notification that the export is ready.
+5. Return to the Reports page and download the completed report.
+6. Decompress the GZIP file with a standard compression tool.
 
 ## Configuration Values
-- **Export format:** GZIP (`.gz`)
-- **Data format:** JSON (newline-delimited)
-- **Timestamp format:** UTC (in export file)
+- No env vars, CLI flags, or API parameters are documented on this page.
+- UI inputs: time range, category.
 
 ## Gotchas
-- **Safari issue:** Safari's "Open Safe files after downloading" feature can cause GZIP files to appear empty. Fix: go to **Safari → Preferences → General** and **uncheck** "Open 'Safe' files after downloading"
-- Large exports can take **several hours** — do not expect immediate availability
-- UI time range selector shows local timezone, but **do not assume export timestamps match** — they are UTC
-- Most standard compression tools (7-Zip, gunzip, etc.) can decompress GZIP output
+- Time range in the UI is local time, but exported timestamps are UTC. Account for the offset when correlating events.
+- **Safari**: the downloaded file may appear empty because of automatic unpacking. Fix: Safari > Preferences > General, and uncheck **"Open 'Safe' files after downloading"**.
+- Large exports can take hours, so don't expect immediate availability.
+- Since each event is one line, process the file line by line rather than as a single JSON document.
 
 ## Related Docs
-- Twingate Audit Log JSON Schema (linked from source page)
-- Twingate Reports/Settings documentation
+- Audit Logs Schema (https://www.twingate.com/docs/audit-logs-schema): detailed JSON schema for exported events.

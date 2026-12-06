@@ -1,46 +1,36 @@
 ---
 source: https://www.twingate.com/docs/administration
 type: docs
-fetched: 2026-08-14
-source_version: 5c01b17cbbff6e580e4bfa6d1428074329755b653faf356a93c70d34e664cd64
+fetched: 2026-12-06
+source_version: b82cbddbf87326d950f9f4fa44e3e612c1abcf4de3c9002b270576d1df340aa5
+trust: official
 ---
 
-# Twingate Administration
+# Administration
 
 ## Summary
-The Administration section covers Admin Console security configuration, subscription management, and reporting options. It provides access to authentication policies for admin users and billing/licensing management.
+Landing page for Twingate account administration. It points to three areas: reporting, Admin Console security, and subscription management. It contains no configuration details itself and works as an index to the sub-pages.
 
 ## Key Information
-- Admin Console access is governed by a **special authentication policy** separate from standard user policies
-- 2FA enforcement for Admin Console access is configurable
-- Reporting covers both network-level and user activity
-- Subscription/billing management is available within the Admin Console
-
-## Core Administration Areas
-
-### Admin Console Security
-- Controls authentication requirements for admins accessing the Admin Console
-- 2FA can be set as required or optional for Admin Console access
-- Separate from standard user authentication policies
-
-### Reporting
-- Network-level activity reporting available
-- User activity reporting available
-- Multiple reporting options/formats supported
-
-### Subscription Management
-- Billing and licensing FAQ available
-- Plan changes managed through Admin Console
+- **Reporting**: Offers network-level and user-activity reporting options for the account.
+- **Admin Console Security**: Admins with Admin Console access are governed by a special authentication policy. You can choose whether 2FA is required for Admin Console access.
+- **Subscription Management**: Covers plan changes, billing, and frequently asked questions about licensing.
+- The page was last updated 1 day ago, per the source.
 
 ## Prerequisites
-- Must have Admin role to access Admin Console settings
-- Account must be active on Twingate
+None stated on this page. Admin Console access is presumably required for the linked tasks, though the page doesn't say so explicitly.
+
+## Step-by-Step
+Not applicable. The page contains no procedures. Follow the links below for each task.
+
+## Configuration Values
+None on this page. The 2FA requirement for Admin Console access is configured per the Admin Console Security page, but no setting names or values are given here.
 
 ## Gotchas
-- Admin Console security policy is **distinct** from user-facing resource access policies — changes here only affect admin login, not end-user access
-- 2FA configuration for admins is managed separately from 2FA settings for regular users
+- The page has no implementation details. Use the linked pages for actual settings.
+- The Admin Console authentication policy is separate from the policies governing regular users, per the page's wording ("special authentication policy").
 
 ## Related Docs
-- Reporting
-- [Admin Console Security](https://www.twingate.com/docs/admin-console-security)
-- [Subscription Management](https://www.twingate.com/docs/subscription-management)
+- Reporting (https://www.twingate.com/docs/analytics)
+- Admin Console Security (https://www.twingate.com/docs/admin-console-security)
+- Subscription Management (https://www.twingate.com/docs/subscription-management)

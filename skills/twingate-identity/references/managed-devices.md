@@ -1,43 +1,43 @@
 ---
 source: https://www.twingate.com/docs/managed-devices
 type: docs
-fetched: 2026-08-14
-source_version: 34153b41f9e0649f205d4fa37c91da3996cc9c72817ccca63bb16481922ce857
+fetched: 2026-12-06
+source_version: 226f31935cae23af59822fcf4da587e6275e0d6d4ff389272e093c0388789a90
+trust: official
 ---
 
 # Managed Devices
 
 ## Summary
-Twingate supports deployment on managed devices via MDM solutions including AirWatch, Intune, Jamf, and Kandji (formerly Iru). Platform-specific installation packages are available for Windows, macOS, and iOS with silent/pre-configuration options.
+Twingate Clients can be deployed on managed devices through most MDM solutions, including AirWatch, Intune, Jamf, and Iru (formerly Kandji). Platform-specific instructions live in sub-articles for Windows and for macOS/iOS. The client needs no special device privileges, but it must create a VPN profile to operate.
 
 ## Key Information
-- Compatible MDMs: AirWatch, Intune, Jamf, Kandji (formerly Iru)
-- Windows: EXE or MSI installer with silent install and pre-configuration support
-- macOS/iOS: Available via Apple App Store or standalone PKG
-- Mac/iOS MDM deployment requires apps allocated through **Apple Business Manager**
-- Client requires no special device privileges
-- Client creates a local VPN profile to operate (VPN server address: `127.0.0.1`)
-- No VPN traffic leaves the device — local VPN is used only for Twingate's internal routing
+- Compatible MDM solutions: AirWatch, Intune, Jamf, Iru (previously Kandji). Omnissa Workspace ONE is also named for macOS/iOS deployment.
+- **Windows:** An EXE or MSI install package is available, with silent-install and pre-configuration options.
+- **macOS:** The Client is distributed as a standalone PKG. MDMs such as Iru, Jamf, and Omnissa Workspace ONE can deploy it.
+- **iOS:** The Client is available on the Apple App Store. MDMs can deploy it once it has been allocated through Apple Business Manager.
+- The client requires no special privileges on the device.
+- The client creates a VPN profile. The VPN server address is `127.0.0.1`, and no VPN traffic leaves the device. Twingate uses the VPN connection only to connect to its own application.
 
 ## Prerequisites
-- For macOS/iOS MDM deployment: Apple Business Manager account with Twingate allocated
-- MDM solution already configured and managing target devices
-- Windows: Access to EXE or MSI package
+- An MDM solution that supports the target platform.
+- For iOS: the app allocated via Apple Business Manager (https://business.apple.com).
+
+## Step-by-Step
+The page itself gives no detailed steps. Follow the platform sub-articles:
+1. Windows: see Windows managed devices (https://www.twingate.com/docs/windows-managed-devices) for the EXE/MSI package, silent install, and pre-configuration.
+2. macOS and iOS: see macOS and iOS (https://www.twingate.com/docs/macos-and-ios) for PKG deployment and App Store/ABM distribution.
 
 ## Configuration Values
-| Platform | Package Type | Notes |
-|----------|-------------|-------|
-| Windows | EXE, MSI | Supports silent install, pre-configuration |
-| macOS | PKG, App Store | MDM requires Apple Business Manager |
-| iOS | App Store | MDM requires Apple Business Manager |
+- VPN server address shown in the created profile: `127.0.0.1`
+- Specific silent-install and pre-configuration parameters are not listed on this page. Refer to the Windows sub-article.
 
 ## Gotchas
-- VPN profile creation is required for operation — ensure MDM policy allows VPN profile installation by apps
-- macOS/iOS MDM deployment via App Store **requires Apple Business Manager** allocation; direct App Store installs won't work with MDM deployment
-- The `127.0.0.1` VPN server address is expected behavior, not a misconfiguration
+- The VPN profile is required, so MDM policies that block VPN profile creation will prevent the client from working.
+- Seeing `127.0.0.1` as the VPN server is expected, not a misconfiguration.
+- iOS MDM deployment depends on the app being allocated via Apple Business Manager first.
 
 ## Related Docs
-- Twingate Windows MDM deployment (sub-article)
-- Twingate macOS MDM deployment (sub-article)
-- Twingate iOS MDM deployment (sub-article)
-- Apple Business Manager integration
+- Windows managed devices (https://www.twingate.com/docs/windows-managed-devices)
+- macOS and iOS (https://www.twingate.com/docs/macos-and-ios)
+- Apple Business Manager (https://business.apple.com)

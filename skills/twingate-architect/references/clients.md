@@ -1,58 +1,68 @@
 ---
 source: https://www.twingate.com/docs/clients
 type: docs
-fetched: 2026-10-25
-source_version: e762a0e34be3eead33546f0380dccd9f93cfd9733fd8722fc62ccec00a541c1d
+fetched: 2026-12-06
+source_version: 6fced8bf120d6c055545b842fd5f8eda8ee995054aef582cc809653fb25d8996
 trust: official
 ---
 
-# Twingate Client Application
+# Client Application
+
+**Source:** https://www.twingate.com/docs/clients
 
 ## Summary
-The Twingate Client enables users to access private network resources and threat protection across macOS, Windows, Linux, iOS, and Android/ChromeOS. Installation requires only an organization subdomain (e.g., `autoco` for `autoco.twingate.com`). The client creates a local VPN connection to `127.0.0.1` to intercept traffic to private resources.
+The Twingate Client gives users access to a Twingate Network and protects them from threats. It runs on macOS, Windows, Linux, iOS, Android, and ChromeOS. On first launch, users enter only their organization name (the account subdomain).
 
 ## Key Information
-- No special OS permissions required, but a local VPN connection to `127.0.0.1` is established
-- Clients older than 12 months are unsupported and cannot connect to the service
-- Mac App Store version is deprecated; use PKG installer instead
-- Auto-updates available when local users have elevated permissions
-
-## Download URLs
-
-| Platform | URL |
-|----------|-----|
-| macOS (PKG) | `https://api.twingate.com/download/darwin?installer=pkg` |
-| Windows (EXE) | `https://api.twingate.com/download/windows` |
-| Windows (MSI) | `https://api.twingate.com/download/windows?installer=msi` |
-| iOS | `https://api.twingate.com/download/ios` |
-| Android/ChromeOS | `https://api.twingate.com/download/android` |
-| End-user self-install | `https://get.twingate.com` (auto-detects platform) |
-
-- Linux: Published to public repositories; see Linux client docs for repo sources. A convenience script is available — refer to the [Linux client documentation](https://www.twingate.com/docs/linux) rather than running an unverified pipe-to-shell command.
+- Supported platforms: macOS, Windows, Linux, iOS, Android, ChromeOS.
+- Setup: enter the subdomain prefix only. For `autoco.twingate.com`, the organization name is `autoco`. This is needed only on first use.
+- The Client needs no special permissions. It sets up a local VPN connection to `127.0.0.1` to intercept traffic destined for private Resources.
+- End users with install rights can go to get.twingate.com (https://get.twingate.com), which auto-downloads the right Client for their platform.
+- Managed devices follow the managed devices docs (https://www.twingate.com/docs/managed-devices).
+- Updates are hosted by Twingate (macOS, Windows), public repositories (Linux), the App Store (iOS), or Google Play (Android, ChromeOS).
+- The Mac App Store version of the macOS Client is no longer supported. Use the PKG installer instead.
+- Historical versions are in the public changelog (https://www.twingate.com/changelog/clients).
 
 ## Prerequisites
-- Organization subdomain (entered once on first launch)
-- For managed deployments: refer to managed devices documentation
-- Elevated local permissions required for automatic client updates
+- A Twingate account and its subdomain.
+- Install rights on the device, or a software distribution tool for managed deployments.
+- See Endpoint Requirements (https://www.twingate.com/docs/endpoint-requirements).
+
+## Download Endpoints
+- macOS PKG: `https://api.twingate.com/download/darwin?installer=pkg`
+- Windows EXE: `https://api.twingate.com/download/windows`
+- Windows MSI: `https://api.twingate.com/download/windows?installer=msi`
+- iOS: `https://api.twingate.com/download/ios`
+- Android/ChromeOS: `https://api.twingate.com/download/android`
+- Linux: use the convenience script (https://www.twingate.com/docs/linux#installation-and-setup), or the package repositories listed in the Linux docs (https://www.twingate.com/docs/linux#manual-client-installation-via-package-management).
+
+## Updating
+- Keep Clients current. **Clients older than 12 months are unsupported and cannot connect to the Twingate service.**
+- Automate updates where possible. Where users have elevated permissions, the Client can check for and install updates itself.
+- With software distribution tools, use these guides:
+  - macOS & iOS (https://www.twingate.com/docs/macos-and-ios)
+  - Windows (https://www.twingate.com/docs/windows-managed-devices)
+- The Client changelog is the source of truth for release changes.
 
 ## Configuration Values
-- **Organization name field**: subdomain only (e.g., `autoco`, not `autoco.twingate.com`)
-- **Local VPN binding**: `127.0.0.1`
-
-## Update Management
-- Historical versions (macOS PKG, Windows MSI): available via public changelog
-- iOS/Android: distributed via App Store / Google Play Store (no manual URL needed)
-- Managed deployment guides exist for macOS/iOS and Windows
+- Organization name: the subdomain prefix, e.g. `autoco`.
+- Local VPN loopback: `127.0.0.1`.
+- MSI vs EXE on Windows is selected with `?installer=msi`. The macOS PKG is selected with `?installer=pkg`.
 
 ## Gotchas
-- macOS App Store version is **no longer supported** — must migrate to PKG installer
-- Clients >12 months old will be **blocked from connecting** entirely
-- Linux updates come from public repos, not Twingate-hosted binaries
+- Don't enter the full domain as the organization name, only the subdomain prefix.
+- The Mac App Store macOS build is deprecated.
+- A Client more than 12 months old will lose connectivity.
+- The local `127.0.0.1` VPN may be flagged by endpoint security tools. Check the endpoint requirements.
 
 ## Related Docs
-- [Endpoint Requirements](https://www.twingate.com/docs/endpoint-requirements)
-- [Managed Devices](https://www.twingate.com/docs/managed-devices)
-- [Linux Client / Source Repositories](https://www.twingate.com/docs/linux)
-- Client Changelog
-- [macOS Managed Deployment](https://www.twingate.com/docs/macos)
-- [Windows Managed Deployment](https://www.twingate.com/docs/windows)
+- macOS (https://www.twingate.com/docs/macos)
+- Windows (https://www.twingate.com/docs/windows)
+- Linux (https://www.twingate.com/docs/linux)
+- iOS (https://www.twingate.com/docs/ios)
+- Android (https://www.twingate.com/docs/android)
+- ChromeOS (https://www.twingate.com/docs/chromeos)
+- Endpoint Requirements (https://www.twingate.com/docs/endpoint-requirements)
+- Managed devices (https://www.twingate.com/docs/managed-devices)
+- Download page (https://www.twingate.com/download)
+- Client changelog (https://www.twingate.com/changelog/clients)

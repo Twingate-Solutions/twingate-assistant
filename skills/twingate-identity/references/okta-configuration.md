@@ -1,55 +1,47 @@
 ---
 source: https://www.twingate.com/docs/okta-configuration
 type: docs
-fetched: 2026-08-14
-source_version: b3e59d28f23ce0442259add2d471f95ec58ed90ab07c9a81b89f1e93b5552b34
+fetched: 2026-12-06
+source_version: 1dbb2fb77e71d9c02f08a14df2e41f2397f13c58fc2ac30d90a9ae141ef90205
+trust: official
 ---
 
 # Okta Configuration
 
-## Page Title
-Okta Configuration (Twingate + Okta Integration)
-
 ## Summary
-Twingate integrates with Okta to synchronize user accounts and delegate authentication via OpenID Connect (OIDC) and SCIM. Only users assigned to the Okta Twingate application can access Twingate resources. Setup requires configuration in both the Okta Admin console and the Twingate Admin console.
+Twingate integrates with Okta to delegate user authentication (OpenID Connect) and to synchronize users and groups (SCIM). Only users assigned to the Okta Twingate application can use Twingate and access private Resources. The integration is limited to Business and Enterprise plans.
 
 ## Key Information
-- **Plan requirement**: Business and Enterprise plans only
-- **Authentication method**: SP-Initiated SSO via OpenID Connect (OIDC)
-- **User/group sync method**: SCIM protocol
-- **Two-phase setup**: Configure in Okta first, then validate in Twingate Admin console
-- **Okta Lifecycle Management module** is required for direct SCIM sync; without it, users only appear in Twingate after first manual login
+- Okta handles two functions through the Okta Twingate application:
+  - User authentication via OIDC
+  - User and group sync via SCIM
+- Supported features: Service Provider-initiated (SP-initiated) SSO via OIDC, and SCIM for user and group sync.
+- When activating a Twingate account with Okta, you set up an Authentication Policy using credentials from the Okta Twingate application.
+- Okta sign-in policies for Twingate Client users are configured through the Okta Twingate application.
+- SCIM sync is configured separately from the OIDC/app setup.
 
 ## Prerequisites
-- Twingate Business or Enterprise plan
-- Okta admin access
-- Okta Lifecycle Management module (required for automatic SCIM user/group sync)
+- Twingate Business or Enterprise plan.
+- Okta admin access (Okta Admin Console) and Twingate Admin Console access.
+- Okta Lifecycle Management module, required for direct SCIM user/group sync from Okta to Twingate.
 
 ## Step-by-Step
-1. Create and configure the Twingate application in the **Okta Admin console**
-2. Configure SCIM synchronization separately in Okta
-3. Complete and validate the integration in the **Twingate Admin console** using credentials from the Okta Twingate application
-
-## Without Lifecycle Management Module
-- Follow standard Okta connection steps
-- Define user access within Okta manually
-- Users appear in Twingate Admin panel **only after first login** via Twingate Client + Okta authentication
-- Groups must be assigned manually after user first login
+1. Create and configure the Twingate application in the Okta Admin Console. See Twingate Okta Application configuration (https://www.twingate.com/docs/okta-app-configuration).
+2. Complete and validate the integration configuration in the Twingate Admin Console.
+3. Configure SCIM synchronization for users and groups in Okta. See SCIM synchronization (https://www.twingate.com/docs/okta-scim-configuration).
 
 ## Configuration Values
-| Component | Protocol/Standard |
-|-----------|------------------|
-| Authentication | OpenID Connect (OIDC) |
-| User/Group Sync | SCIM |
-| SSO Type | SP-Initiated |
+No environment variables, CLI flags, or API parameters are listed on this page. The Okta application credentials (used for the Authentication Policy in Twingate) are covered in the app configuration page.
 
 ## Gotchas
-- Users not assigned to the Okta Twingate application **cannot** use Twingate at all
-- Without Lifecycle Management, users are invisible in Twingate Admin until they authenticate at least once
-- SCIM synchronization must be configured **separately** from OIDC — completing one does not configure the other
-- Authentication policies for Twingate client access are controlled via the Okta Twingate application settings
+- **Without the Lifecycle Management module**, SCIM sync is unavailable. In that case:
+  - Define which users have Twingate access within Okta.
+  - Users appear in the Twingate Admin Console only after they log into the Twingate Client and authenticate against Okta.
+  - Users must then be added to groups manually as needed.
+- Users not assigned to the Okta Twingate application cannot use Twingate.
+- Only SP-initiated SSO is supported (no IdP-initiated flow).
 
 ## Related Docs
-- [Twingate Okta Application setup](#) (linked in source as "Configure the Twingate Okta Application")
-- [SCIM synchronization configuration](#) (linked in source as "Configure SCIM synchronization")
-- Twingate pricing page (for plan eligibility)
+- Twingate Okta Application configuration (https://www.twingate.com/docs/okta-app-configuration)
+- Okta SCIM synchronization configuration (https://www.twingate.com/docs/okta-scim-configuration)
+- Twingate pricing page (https://www.twingate.com/pricing)

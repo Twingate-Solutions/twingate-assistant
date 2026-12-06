@@ -1,50 +1,53 @@
 ---
 source: https://www.twingate.com/docs/audit-logs
 type: docs
-fetched: 2026-08-14
-source_version: e8f2cc6e7bfbe8054992d2c2671d6f4ce1fbd4ec4a3f5ef91509b564b6c8bdc8
+fetched: 2026-12-06
+source_version: 6086586222adfbd09248910c605a59b4f4b1bd0347fc958f0ffc666f5d476016
+trust: official
 ---
 
 # Audit Logs
 
 ## Summary
-Twingate provides audit log activity tracking for account events including create, delete, edit, and connect operations. Logs can be manually exported via the Admin Console or automatically synced to an AWS S3 bucket in JSON format.
+Twingate lets customers view and export audit log activity for their account, useful for troubleshooting and investigations. Logs capture create, delete, edit, and connect events across multiple categories. They can be exported manually as JSON or synced to AWS S3 (Business and Enterprise plans).
 
 ## Key Information
-- **Export formats**: JSON only
-- **Export methods**: Manual (Admin Console) or automated (AWS S3 sync)
-- **Event types tracked**: create, delete, edit, connect
+- Event types captured: create, delete, edit, connect.
+- Categories covered:
+  - Access
+  - API Keys
+  - Devices
+  - Device Integrations
+  - Device Security
+  - Secure DNS (includes DNS-over-HTTPS and DNS filtering)
+  - Network (includes Remote Networks, Connectors, and Resources)
+  - Policies
+  - Service Accounts
+  - Users & Groups
+  - Machine Keys
+  - Data Exports
+  - MFA Configurations
+- Output format: JSON.
+- Export options:
+  - Manual export via the Admin Console (https://www.twingate.com/docs/admin-console-export)
+  - Automatic sync to an AWS S3 bucket (https://www.twingate.com/docs/syncing-data-to-s3), available on Business and Enterprise plans only.
 
-## Covered Categories
-- Access
-- API Keys
-- Devices
-- Device Integrations
-- Device Security
-- Secure DNS (DNS-over-HTTPS and DNS filtering)
-- Network (Remote Networks, Connectors, Resources)
-- Policies
-- Service Accounts
-- Users & Groups
-- Machine Keys
-- Data Exports
-- MFA Configurations
+## Prerequisites
+- Twingate account with Admin Console access.
+- For S3 sync: Business or Enterprise plan and an AWS S3 bucket.
 
-## Export Methods
+## Step-by-Step
+Not covered on this page. See the linked export and S3 sync pages for procedures.
 
-### Manual Export
-- Access via Admin Console
-- Downloads JSON report on demand
-
-### Automated Export
-- Sync to AWS S3 bucket in JSON format
-- See AWS S3 integration docs for configuration
-
-## Related Docs
-- [Audit Logs Schema](https://www.twingate.com/docs/audit-logs-schema) — JSON field definitions
-- AWS S3 bucket sync configuration
-- Admin Console export instructions
+## Configuration Values
+None listed on this page.
 
 ## Gotchas
-- Only JSON format is supported; no CSV or syslog native export
-- Schema details are on a separate page — required reading for parsing log data programmatically
+- S3 syncing is plan-restricted (Business and Enterprise).
+- Manual export is the option for plans without S3 sync access (the page does not state plan limits for manual export).
+- Schema details (field definitions) are on a separate page, not here.
+
+## Related Docs
+- Admin Console export (https://www.twingate.com/docs/admin-console-export)
+- Syncing data to S3 (https://www.twingate.com/docs/syncing-data-to-s3)
+- Audit logs schema (https://www.twingate.com/docs/audit-logs-schema)

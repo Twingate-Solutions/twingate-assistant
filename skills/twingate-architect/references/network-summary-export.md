@@ -1,66 +1,57 @@
 ---
 source: https://www.twingate.com/docs/network-summary-export
 type: docs
-fetched: 2026-08-14
-source_version: fa42303de2fe8905f0c025ef2090f91c00efd7c1f4b9bab65ef28031c14f7d6b
+fetched: 2026-12-06
+source_version: 48986fb064b5437f62bc8e75643f871c43e3dbf05953cbfdadf2a165fd0482eb
+trust: official
 ---
 
 # Network Summary Export
 
-## Page Title
-Network Summary Export
-
 ## Summary
-Twingate allows admins to export aggregated summaries of Remote Network activity via the Admin Console Reports page. Reports are generated asynchronously and delivered as gzip-compressed JSON/CSV files. Data covers connection counts, bytes transferred, protocol usage, and relay vs. P2P breakdown per Resource.
+Twingate's Admin Console can export a summary of Remote Network activity as a gzip-compressed CSV. The report is generated in the background, and you download it from the Reports page once it is ready. Rows are aggregated per Resource, with connection counts, byte totals, and relay vs. P2P percentages.
 
 ## Key Information
-- Report type: **Summary** (aggregated per Resource, not per-event)
-- Output format: **gzip-compressed JSON** (one event per line); rename to `.csv` after decompression for spreadsheet use
-- Timestamps in export are **UTC**; time range selection uses **local timezone**
-- Time range filtering uses **connection end time**, not start time
-- Reports generated in background; download via Reports page or email notification
-- Large time ranges may produce millions of lines — spreadsheet editors may struggle
+- Export location: Admin Console > Settings > Reports > Network Events tab > Generate Network Events Report.
+- Report Type must be set to **Summary**.
+- You choose a date/time range and one or more Remote Networks. Remote Networks default to "all".
+- The time range selector uses your local timezone, but timestamps in the export are in UTC.
+- Filtering uses the connection's **end time**, regardless of when the connection began.
+- Generation runs in the background. You can refresh the page or wait for an email notification.
+- Output is gzip-compressed CSV.
 
 ## Prerequisites
-- Admin Console access
-- Navigate to: **Settings → Reports → Network Events tab**
+- Access to the Twingate Admin Console (Settings > Reports).
 
 ## Step-by-Step
-1. Go to **Settings → Reports → Network Events**
-2. Click **Generate Network Events Report**
-3. Set **Report Type** to `Summary`
-4. Select date/time range and Remote Network(s) (defaults to all)
-5. Wait for background generation; refresh page or await email
-6. Download from Reports page
-7. Decompress gzip file; rename with `.csv` extension to open in spreadsheet editor
+1. Go to **Settings > Reports**.
+2. Open the **Network Events** tab.
+3. Click **Generate Network Events Report**.
+4. Set **Report Type** to **Summary**.
+5. Select the date/time range and Remote Network(s).
+6. Wait for the email notification, or refresh the page.
+7. Return to the Reports page and download the file.
+8. Decompress the gzip file, then rename it with a `.csv` extension.
 
-## Export Fields
-
-| Field | Description |
-|---|---|
-| `resource_id` | Resource ID |
-| `resource_address` | Resource address |
-| `remote_network` | Associated Remote Network name |
-| `remote_network_id` | Remote Network ID |
-| `total_connections` | Total connection count |
-| `success_connections` | Successful connections |
-| `failed_connections` | Total failed connections |
-| `failed_connections_dns` | DNS-related failures |
-| `failed_connections_other` | Other failures |
-| `total_bytes` | Total bytes (transferred + received) |
-| `bytes_transferred` | Bytes sent |
-| `bytes_received` | Bytes received |
-| `protocol` | Protocols used |
-| `percent_relay` | % of connections via Twingate Relay |
-| `percent_p2p` | % of connections via peer-to-peer |
-| `top_10_address_accessed` | Top 10 addresses accessed within Resource |
+## Configuration Values (Export Columns)
+- `resource_id`, `resource_address`: ID and address of the Resource
+- `remote_network`, `remote_network_id`: Associated Remote Network
+- `total_connections`, `success_connections`, `failed_connections`
+- `failed_connections_dns`: failures due to DNS issues
+- `failed_connections_other`: failures from other causes
+- `total_bytes`, `bytes_transferred`, `bytes_received`
+- `protocol`: protocols used to connect to the Resource
+- `percent_relay`: share of connections via a Twingate Relay
+- `percent_p2p`: share of connections via peer-to-peer
+- `top_10_address_accessed`: top 10 addresses accessed within the Resource
 
 ## Gotchas
-- **Safari users**: If file appears empty, disable "Open 'Safe' files after downloading" (Safari → Preferences → General) before downloading
-- Time range is based on **end time** of connection — connections that started before the range but ended within it will be included
-- Very large exports may cause spreadsheet editor crashes; use CLI tools (`zcat`, `jq`) for large datasets
-- File has no `.csv` extension by default — must be added manually after decompression
+- Timezone mismatch: the selector uses local time, but exported timestamps are UTC.
+- Filtering uses connection end time, so long-running connections that started before the range may be included.
+- Large exports may contain millions of lines, which can cause problems in spreadsheet editors.
+- The file is not delivered with a `.csv` extension. You must rename it after decompression.
+- Safari may show an empty file. Go to Safari > Preferences > General and uncheck "Open 'Safe' files after downloading".
 
 ## Related Docs
-- Network Events Export (detailed per-event export)
-- Reports page (Settings)
+- Reports page (Admin Console, Settings)
+- Network Events report (other report types are available in the same dialog)

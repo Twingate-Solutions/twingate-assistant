@@ -1,54 +1,51 @@
 ---
 source: https://www.twingate.com/docs/network-events-ac-export
 type: docs
-fetched: 2026-08-14
-source_version: de74e2c479e6d7cb5760441c999c197080136e09cdb6b69878db5865d3547101
+fetched: 2026-12-06
+source_version: 32a30bd8fc958652e76fa04358cd9c85eaf9901bbd0da06c144ad1eca3041987
+trust: official
 ---
 
 # Network Events Admin Console Export
 
-## Page Title
-Network Events Admin Console Export
-
 ## Summary
-Twingate allows administrators to export Network Events from the Admin Console Reports page as GZIP-compressed JSON files. Exports run as background jobs and are delivered via email notification or manual page refresh. Files can be large and require decompression before use.
+Twingate lets admins export Network Events as a GZIP-compressed CSV from the Admin Console's Reports page. The export runs in the background, and you download it once it's ready. Each event is a single line in the file.
 
 ## Key Information
-- Exports are in **GZIP format**, containing **JSON** (one event per line / JSONL format)
-- Timestamps in the export are **UTC**, but the date/time range selector uses **local timezone**
-- Time range filtering uses the **end time** of connections, not start time
-- Remote Networks filter defaults to **all networks**
-- Export schema documented separately (linked as "here" on source page)
-- Large exports may take **a few hours**; typical exports complete in seconds to minutes
+- Export is done in the Admin Console under Settings > Reports > Network Events tab.
+- Output is CSV (one event per line), compressed as GZIP.
+- The time range filter uses your local timezone, but timestamps inside the export are in UTC.
+- Time filtering is based on the **end time** of the connection, not when it began.
+- Remote Networks default to all if none are selected.
+- Most exports finish in seconds to minutes. Very large ones can take a few hours.
+- An email notification is sent when the report is ready.
 
 ## Prerequisites
-- Admin Console access with permissions to view Reports
-- Access to Settings > Reports page
+- Access to the Twingate Admin Console (Settings > Reports).
 
 ## Step-by-Step
+1. Go to **Settings > Reports**.
+2. Open the **Network Events** tab.
+3. Click **Generate Network Events Report**.
+4. Set **Report Type** to **Events**.
+5. Select the date/time range and the Remote Network(s).
+6. Wait for the background job. Refresh the page or wait for the email.
+7. Return to the **Reports** page and download the report.
 
-1. Navigate to **Settings → Reports**
-2. Click the **Network Events** tab
-3. Click **Generate Network Events Report**
-4. Set **Report Type** to `Events`
-5. Select desired **date & time range** and **Remote Network(s)**
-6. Wait for background processing; refresh page or await **email notification**
-7. Return to Reports page to **download** the completed report
+## Viewing the Export
+1. Decompress the GZIP file with a common compression tool.
+2. Rename the result by adding `.csv` to the filename so spreadsheet editors open it.
 
 ## Configuration Values
-| Parameter | Options/Notes |
-|-----------|---------------|
-| Report Type | Must be set to `Events` |
-| Date/Time Range | Local timezone input; UTC in output |
-| Remote Networks | Single or multiple; defaults to all |
+- Report Type: `Events`
+- Date/time range (local timezone input, UTC output)
+- Remote Network(s): defaults to all
 
 ## Gotchas
-- **Safari users**: If file appears empty, disable auto-unpack via Safari → Preferences → General → uncheck "Open 'Safe' files after downloading"
-- **Large datasets**: Millions of rows can cause spreadsheet editors to crash or fail to open
-- **File rename required**: After decompression, manually add `.csv` extension for spreadsheet compatibility (even though underlying format is JSON/JSONL — note the doc recommends `.csv` but data is JSON)
-- **Timezone mismatch**: Input range is local time; exported timestamps are UTC — account for offset when filtering
-- **Connection timing**: Filter applies to connection *end time*, not start time — connections that started before the range but ended within it will be included
+- Large time ranges or busy environments can produce millions of rows, which may cause problems in spreadsheet editors.
+- Safari may show the file as empty. Fix: Safari > Preferences > General, then uncheck "Open 'safe' files after downloading" so the automatic unpack doesn't interfere.
+- Because filtering uses connection end time, long-lived connections that began before your range may still appear.
+- Local-timezone input vs. UTC output can cause confusion when matching events.
 
 ## Related Docs
-- Network Events export schema (referenced inline as "here" — check Twingate docs for schema detail page)
-- Reports page documentation
+- Detailed Network Event Schema (https://www.twingate.com/docs/detailed-network-event-schema): full schema for the exported fields.

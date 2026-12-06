@@ -1,61 +1,64 @@
 ---
 source: https://www.twingate.com/docs/subscription-management
 type: docs
-fetched: 2026-08-14
-source_version: de7c40d3d6cd2b4df5a8ddc217498e62d831ce939256e4f115cbdb014b2ee7de
+fetched: 2026-12-06
+source_version: 594f50d81cfc1fd9d0b72092bde03d3b6b3bbeb307be40035548368e4b124bed
+trust: official
 ---
 
 # Subscription Management
 
 ## Summary
-Twingate subscriptions are billed monthly or annually based on total user and service account count. Billing is managed through the Admin Console by Admin users or users with the dedicated Billing role. Enterprise customers may have custom billing arrangements.
+Explains how Twingate licensing and billing work, and how to change, downgrade, or check a subscription in the Admin Console. Billing is monthly or annual depending on the purchased plan. Enterprise and invoice customers may have different arrangements.
 
 ## Key Information
-- **License counts include**: IdP-synced users, manually added users, admin users, pending/disabled users, and service accounts (regardless of key status)
-- **Monthly billing**: Charged based on user count on last day of previous billing cycle
-- **Annual billing**: Mid-cycle additions incur prorated charges billed on the 1st of each calendar month; reductions apply at next renewal
-- **Billing role**: Grants access to Billing page only—use to delegate without full Admin access
-- **Invoice customers**: Must contact account manager for changes
-- **Charges appear at midnight UTC**, which may display as end-of-month depending on timezone
+- **Who can manage billing:** Admin users and users with the dedicated **Billing** role. The Billing role grants access to the Billing page only.
+- **License count** = total Users + Service Accounts. This includes:
+  - Users synced from an IdP
+  - Users added manually by email
+  - Admin users
+  - Pending and Disabled users
+  - Service Accounts, regardless of how many Service Keys they have or whether the keys are active
+- **Monthly customers:** billed at each renewal based on the total count on the last day of the previous billing cycle. Example: 100 users plus 40 users and 10 Service Accounts added = 150 licenses billed on the next billing date.
+- **Annual customers:**
+  - Renewal is billed on the count at the end of the previous cycle.
+  - Mid-cycle additions incur a prorated charge at the start of each calendar month.
+  - Reductions apply at the start of the next billing cycle. Example: removing 50 of 100 users mid-term means 50 licenses are charged at the next renewal.
+- **Invoice customers:** contact your account manager.
+- **Charge timing:** the billing platform runs transactions at midnight UTC, so charges may appear at month end depending on your timezone.
+- **Invoices:** sent to the email in your billing address. Past invoices can be downloaded as PDFs.
 
 ## Prerequisites
-- Admin role or Billing role in Twingate Admin Console
-- Active Twingate subscription
+- Admin or Billing role in the Twingate Admin Console.
+- Starter, Business, or Teams plan for self-service plan changes.
 
-## Step-by-Step: Downgrade/Change Subscription Plan
-1. Sign into Admin Console
-2. **Settings** → **Manage Plan**
-3. Click your subscription → **Edit Subscription**
-4. Select desired plan → **Update Subscription**
+## Step-by-Step
 
-*Note: Downgrades take effect on next billing date*
+**Change plan or billing frequency, or downgrade (Starter/Business/Teams):**
+1. Sign into the Admin Console.
+2. Go to **Settings** > **Manage Plan**.
+3. Click your subscription, then **Edit Subscription**.
+4. Choose the plan, then click **Update Subscription**.
 
-## Step-by-Step: Verify Scheduled Changes
-1. **Settings** → **Manage Plan**
-2. Click your subscription → **View scheduled changes**
-3. Cancel downgrade here if needed
+**Verify or cancel a scheduled downgrade:**
+1. Go to **Settings** > **Manage Plan** > your subscription.
+2. Click **View scheduled changes**. You can cancel the downgrade here.
 
-## Step-by-Step: Update Billing Email
-1. **Settings** → **Manage Plan** → **Billing & Shipping Addresses**
-2. Update email address (applies to next invoice)
+**Change invoice email:** Settings > Manage Plan > Billing & Shipping Addresses, then update the email.
 
-## Step-by-Step: Access Past Invoices
-1. **Settings** → **Manage Plan** → **Billing History**
-2. Download invoices in PDF format
+**Download past invoices:** Settings > Manage Plan > Billing History.
 
 ## Configuration Values
-- Billing contact: `billing@twingate.com`
-- Enterprise/sales contact: `sales@twingate.com`
+None (no env vars, CLI flags, or API parameters). Contacts: billing@twingate.com for billing questions, sales@twingate.com for Enterprise plan changes.
 
 ## Gotchas
-- **Disabled and pending users still count** toward license total
-- Annual plan reductions only apply at renewal—no mid-cycle credit
-- Annual plan additions trigger prorated billing on the **1st of next month**, not immediately
-- Subscription changes for Enterprise require contacting sales—self-serve not available
-- Twingate Home upgrades require a promo code
+- Downgrades, including Annual to Monthly, take effect only on the next billing date.
+- Disabled and pending users and all Service Accounts still count toward licenses.
+- Enterprise customers must contact sales (email or the **Talk to Sales** link on the Billing page) to change plans.
+- Twingate Home promo codes are redeemed in the billing tab under your current plan.
 
 ## Related Docs
-- [Users Management](https://www.twingate.com/docs/users)
-- [Admins & Roles](https://www.twingate.com/docs/admins)
-- [How to Cancel Your Subscription](https://www.twingate.com/docs/subscription-cancellation)
-- Twingate Home Upgrade Instructions
+- Admins (https://www.twingate.com/docs/admins): roles, including Billing
+- Users (https://www.twingate.com/docs/users): managing users in IdP and non-IdP environments
+- Upgrading to Twingate Home (https://www.twingate.com/docs/upgrade-starter-to-home)
+- How to Cancel Your Subscription (https://www.twingate.com/docs/subscription-cancellation)

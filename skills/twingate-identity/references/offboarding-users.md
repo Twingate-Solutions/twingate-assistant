@@ -1,61 +1,51 @@
 ---
 source: https://www.twingate.com/docs/offboarding-users
 type: docs
-fetched: 2026-10-04
-source_version: b3f4fb7b018631c5cebe7416849de79bc1280aa02448c0a88a47b505377eb2d2
+fetched: 2026-12-06
+source_version: 543542de1a94c9e7922a283d8bad678f5d8bee225f749a10a2b53ddc62c95093
 trust: official
 ---
 
 # How to Offboard Users
 
 ## Summary
-Covers two offboarding scenarios: social login users (managed directly in Twingate Admin Console) and enterprise IdP users (managed in IdP with Twingate sync). For immediate access revocation with IdP users, blocking devices in the Admin Console is recommended to bypass sync delays.
+Describes how to revoke a departing user's access in Twingate in two scenarios: social logins (Microsoft, Google, LinkedIn, GitHub) and enterprise identity providers (Okta, Entra ID). Social login users are disabled or deleted in the Admin Console. IdP users are handled in the IdP, and their devices should also be blocked in Twingate for immediate revocation.
 
 ## Key Information
-- **Disabled users**: Cannot log in, account info retained, still count toward billable users
-- **Deleted users**: Account permanently removed, no longer count toward billable users
-- **IdP sync**: Changes made in IdP propagate to Twingate automatically but with possible delay
-- **Device blocking**: Immediate revocation regardless of IdP sync status; device cannot access any Resources until unblocked
+- **Social logins:** Manage the user directly in the Twingate Admin Console.
+- **Enterprise IdP:** Make the change in the IdP; it syncs to Twingate automatically, but sync may be delayed depending on the IdP and its settings.
+- **Disabled users:** Cannot sign in, account information is retained, and they still count toward billable users.
+- **Deleted users:** Account information is permanently removed, and they no longer count toward billable users.
+- **Blocked devices:** Cannot access any Resources until unblocked.
 
 ## Prerequisites
-- Admin Console access with administrative credentials
-- For IdP scenario: admin access to the enterprise identity provider (Okta, Entra ID, etc.)
+- Administrative access to the Twingate Admin Console.
+- Administrative access to the enterprise IdP (Scenario 2).
 
 ## Step-by-Step
 
-### Scenario 1: Social Logins (Microsoft, Google, LinkedIn, GitHub)
-1. Log in to Twingate Admin Console
-2. Navigate to **Teams** page
-3. Locate the target user
-4. Select **Disable** (retains data, keeps billing) or **Delete** (permanent removal, stops billing)
-5. Confirm the action
+### Scenario 1: Social logins
+1. Sign in to the Admin Console as an admin.
+2. Go to the **Teams** page.
+3. Find the user.
+4. Choose **Disable** or **Delete**.
+5. Confirm the action.
 
-### Scenario 2: Enterprise IdP (Okta, Entra ID, etc.)
-**Full offboarding:**
-1. Log in to the enterprise IdP
-2. Disable or delete the user's account in the IdP
-3. Changes sync automatically to Twingate (delay may occur)
-
-**Access-only removal (keep IdP account):**
-1. Remove user from any groups synced to Twingate in the IdP
-
-**For immediate revocation (recommended in both cases):**
-1. Log in to Twingate Admin Console
-2. Navigate to **Devices** section
-3. Block the user's device(s)
+### Scenario 2: Enterprise IdP
+1. Log in to the IdP.
+2. For full offboarding, disable or delete the user in the IdP.
+3. To remove only Twingate access, remove the user from the groups synced to Twingate.
+4. For immediate revocation, sign in to the Twingate Admin Console, go to **Devices**, and block the user's device(s).
 
 ## Configuration Values
-- No CLI flags or API parameters documented on this page
-- Sync delay varies by IdP and its configuration settings
+None. This process is UI-based, and the page lists no env vars, CLI flags, or API parameters.
 
 ## Gotchas
-- **Billing**: Disabled users still count as billable; delete to stop billing
-- **IdP sync delay**: Do not rely solely on IdP changes for immediate access revocation — block devices in Admin Console as a failsafe
-- **Group-based sync**: If using group sync, removing a user from synced groups (rather than deleting the IdP account) is sufficient to revoke Twingate access
-- Blocked devices remain blocked until manually unblocked — verify intent before blocking
+- Disabling a user does not stop billing. Delete the user if you need them to stop counting as billable.
+- Deletion permanently removes account information.
+- IdP sync delays can leave access active temporarily. Block devices in Twingate to close that gap.
+- Blocking a device affects the device, not the user account. Block every device the user has used.
+- Removing a user from synced groups only removes the access those groups grant. It does not offboard the user from the organization.
 
 ## Related Docs
-- Twingate Teams/Users management
-- Device management in Admin Console
-- IdP integration setup (Okta, Entra ID)
-- Group synchronization configuration
+No related page URLs appear in the source material.

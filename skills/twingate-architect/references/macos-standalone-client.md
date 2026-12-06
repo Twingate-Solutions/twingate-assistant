@@ -1,68 +1,52 @@
 ---
 source: https://www.twingate.com/docs/macos-standalone-client
 type: docs
-fetched: 2026-10-25
-source_version: 1ea362846ac83d670439a2379905f92c38cef671fcd601986a9344f8d2b674ac
+fetched: 2026-12-06
+source_version: 973734e5560399b9840a5dd7289bba8a1009f278292f65553bc3e50a1181eb19
 trust: official
 ---
 
-# macOS Standalone Client
+# macOS standalone Client
 
 ## Summary
-The standalone macOS Client is installed via PKG installer (not the Mac App Store, which is no longer supported). It requires a system extension to be enabled for VPN functionality. Supports automatic updates when the user has local administrator permissions.
+The standalone macOS Client is installed from a PKG without the App Store or an Apple ID. The Mac App Store version is no longer supported. The Client uses a system extension for its VPN adapter, and that extension must be enabled or Twingate cannot connect.
 
 ## Key Information
-- PKG installer available from the [Twingate download page](https://www.twingate.com/docs/clients)
-- Specific versions available in the Client changelog
-- Clients older than 12 months cannot connect to the Twingate service
-- Automatic updates require local administrator permissions on the device
-- App must be installed at `/Applications/Twingate.app` — system extensions will not work from other directories
+- PKG download: Twingate download page (https://www.twingate.com/download). Specific versions are on the Client changelog (https://www.twingate.com/changelog/clients) under the macOS changelog.
+- Automatic updates work only if the user has local administrator permissions.
+- Clients older than 12 months are unsupported and cannot connect to Twingate. Fully managed devices need a regular update process.
+- Existing custom configuration profile pre-configuration (such as preselecting the network, or disabling automatic updates) still works with the standalone app.
+- MDM distribution uses each vendor's PKG/custom-app process:
+  - Iru: Custom App (https://support.kandji.io/support/solutions/articles/72000558748-custom-apps-overview)
+  - Jamf: package (https://learn.jamf.com/en-US/bundle/jamf-pro-documentation-current/page/Package_Management.html)
+  - Omnissa Workspace ONE: non-App Store app (https://techzone.omnissa.com/deploying-third-party-macos-applications-workspace-one-operational-tutorial#deploying-non-app-store-macos-apps)
+  - Hexnode UEM: enterprise app (https://www.hexnode.com/mobile-device-management/help/distribute-macos-enterprise-app-using-hexnode-mdm/)
 
 ## Prerequisites
-- macOS device
-- No Apple ID required
-- Local admin permissions (for automatic updates)
+- macOS device with permission to approve a system extension.
+- Local admin rights if automatic updates are wanted.
+- Twingate.app located at `/Applications/Twingate.app`.
 
-## Step-by-Step: Installation
+## Step-by-Step
+1. Download the PKG from the download page.
+2. Double-click the PKG and complete onboarding, following the general macOS onboarding guide (https://www.twingate.com/docs/macos#set-up-twingate).
+3. On first connection, click "Open System Settings" at the system extension prompt. If you clicked "OK", open System Settings manually.
+4. Go to Privacy & Security, scroll to Security, find "System software from application 'Twingate.app' was blocked from loading", and click Allow.
+5. Verify the status at the bottom of Privacy & Security under "Extensions".
 
-1. Download PKG from the Twingate download page
-2. Double-click PKG file and complete onboarding
-3. Follow the general macOS onboarding guide
-4. On first network connection, enable the system extension when prompted
-
-## Step-by-Step: Enabling System Extension
-
-1. Click **"Open System Settings"** when prompted on first connect
-2. Navigate to **Privacy & Security** in sidebar
-3. Scroll to **Security** section
-4. Click **Allow** next to "System software from application 'Twingate.app' was blocked from loading"
-5. Verify extension status at bottom of Privacy & Security page under **Extensions**
-
-## MDM Distribution
-
-| MDM Platform | Method |
-|---|---|
-| Intune | Custom App |
-| Jamf | Distribute as package |
-| Omnissa Workspace ONE | Non-App Store app |
-| Hexnode UEM | Enterprise app |
-
-- Existing pre-configuration (e.g., network pre-configuration, disabling auto-updates) remains compatible
-- Use the provided `.mobileconfig` example to **pre-enable the system extension** via MDM profile before deployment
+## Configuration Values
+- No env vars or CLI flags are documented.
+- Pre-enabling the system extension: deploy a macOS profile. Twingate provides an example .mobileconfig (https://www.twingate.com/docs-assets/147df10/docs/84b8ad98450bd90d0d939f71e6c74377/Twingate.mobileconfig).
+- Custom configuration profiles: see the configuring Twingate with custom configuration profiles section (https://www.twingate.com/docs/macos-and-ios#configuring-twingate-with-custom-configuration-profiles).
 
 ## Gotchas
-- App must be at exactly `/Applications/Twingate.app` — system extension fails from any other path
-- System extension must be explicitly enabled; Twingate cannot connect without it
-- Mac App Store version is deprecated and unsupported
-- Clients >12 months old are blocked from connecting; ensure update cadence is managed for fully managed devices
-
-## Troubleshooting: Won't Connect
-1. Verify system extension is enabled via Privacy & Security → Extensions
-2. If no prompt appeared, check **Extensions → Others → Networking** section for Twingate toggle
-3. Confirm app location is `/Applications/Twingate.app`
+- If the system extension isn't enabled, Twingate won't connect.
+- System extensions fail if the app runs from outside `/Applications/Twingate.app`.
+- If no blocked message appears, scroll to "Others" > "Extensions" and confirm Twingate is enabled (it may be under "Added extensions" in the "Networking" section).
+- The App Store version is unsupported, so migrate those devices to the PKG.
 
 ## Related Docs
-- Twingate download page
-- General macOS onboarding guide
-- Client changelog (version-specific PKGs)
-- Example `.mobileconfig` for MDM system extension pre-enablement
+- macOS onboarding guide (https://www.twingate.com/docs/macos#set-up-twingate)
+- macOS and iOS custom configuration profiles (https://www.twingate.com/docs/macos-and-ios#configuring-twingate-with-custom-configuration-profiles)
+- Client changelog (https://www.twingate.com/changelog/clients)
+- Apple system extensions (https://developer.apple.com/system-extensions/)
