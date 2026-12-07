@@ -1,66 +1,47 @@
 ---
 source: https://www.twingate.com/docs/crowdstrike-configuration
 type: docs
-fetched: 2026-10-25
-source_version: 8096903919e0f5c6b243bdd9f9dd9f36fe6263475a2ae170be5e0ec75acbaad7
+fetched: 2026-12-06
+source_version: 898cb1d2577fe8b89c0203f18c7e13bba3c697db12cca80206b79ff530c2a693
 trust: official
 ---
 
 # CrowdStrike Configuration
 
-## Page Title
-CrowdStrike Configuration (Twingate Device Security Integration)
-
 ## Summary
-Twingate integrates with CrowdStrike Falcon to verify device posture as a condition for accessing private resources. The integration uses the CrowdStrike API to match managed devices against Twingate clients, leveraging either the CrowdStrike Agent ID or ZTA file on the endpoint. Once configured, CrowdStrike verification can be enforced via Device Security Trusted Profiles and Security Policies.
+Twingate's CrowdStrike integration lets admins require CrowdStrike-verified devices as a Trust Method in Device Security Trusted Profiles. Twingate uses the CrowdStrike API to list devices in a customer's tenant. The Twingate Client checks the device's CrowdStrike Agent ID or ZTA file to match the device to that tenant.
 
 ## Key Information
-- **Plan requirement:** Business & Enterprise only
-- **CrowdStrike prerequisite:** Zero Trust Assessment (ZTA) feature must be explicitly enabled on your Falcon CID by contacting CrowdStrike Support
-- Integration pulls device list via CrowdStrike API; Twingate client reads local Agent ID or ZTA file to confirm device identity
-- Initial sync after setup takes **up to 10 minutes**; devices show "Waiting to sync" during this period
+- Available on Business and Enterprise plans only. See the pricing page (https://www.twingate.com/pricing).
+- Only devices verified through the integration satisfy a Trusted Profile that requires CrowdStrike.
+- Verification: the Client reads the Agent ID or ZTA file, validates it, and pulls the unique device identifier. The device is CrowdStrike-verified if it is managed under the customer's tenant.
+- Supported platforms for Trusted Profiles: macOS, Windows, Linux.
 
 ## Prerequisites
-- Business or Enterprise Twingate plan
-- CrowdStrike Falcon Zero Trust Assessment enabled on your CID (contact CrowdStrike Support)
-- Verify ZTA is active by confirming the ZTA file exists and is non-empty:
-  - **Windows:** `%ProgramData%\CrowdStrike\ZeroTrustAssessment\data.zta`
-  - **macOS:** `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/data.zta`
+- CrowdStrike Falcon Zero Trust Assessment (ZTA) enabled on your Falcon CID, and the CID shared with CrowdStrike Support. Request this by contacting CrowdStrike customer support directly.
+- Without ZTA, the score isn't deployed to devices and Twingate can't assess posture.
+- Verify ZTA on an endpoint by confirming this file exists and is not 0KB:
+  - Windows: `%ProgramData%\CrowdStrike\ZeroTrustAssessment\data.zta`
+  - macOS: `/Library/Application Support/Crowdstrike/ZeroTrustAssessment/data.zta`
 
 ## Step-by-Step
-
-1. **Generate CrowdStrike API Client** in Falcon platform with these scopes:
-   - `Hosts: Read`
-   - `Zero Trust Assessment: Read`
-   - Save the **API Client ID**, **API Client Secret**, and **Base URL**
-
-2. In Twingate Admin Console, go to **Settings → Device Settings**
-
-3. Click **Connect** next to CrowdStrike; enter API Client ID, API Client Secret, and Base URL
-
-4. Confirm integration status on the Device Settings page
-
-5. Create a **Trusted Profile** (macOS/Windows/Linux) requiring CrowdStrike as a Trust Method
-
-6. Incorporate the Trusted Profile into a **Security Policy**
+1. In CrowdStrike Falcon, generate a new API client with the required scopes. Save the Client ID and Client Secret.
+2. In Twingate, go to Settings > Device Settings.
+3. Click "Connect" next to CrowdStrike.
+4. Enter the API Client ID, API Client Secret, and the Base URL for your CrowdStrike tenant.
+5. Confirm the integration status on the Device Settings page.
+6. Create a Trusted Profile (macOS, Windows, or Linux) that requires CrowdStrike as a Trust Method.
+7. Add the Trusted Profile to Security Policies.
 
 ## Configuration Values
-
-| Field | Description |
-|---|---|
-| `API Client ID` | Generated in CrowdStrike Falcon |
-| `API Client Secret` | Generated in CrowdStrike Falcon |
-| `Base URL` | CrowdStrike tenant base URL |
-
-**Required API Scopes:** `Hosts:Read`, `Zero Trust Assessment:Read`
+- API scopes: `Hosts: Read`, `Zero Trust Assessment: Read`
+- Twingate inputs: API Client ID, API Client Secret, Base URL (the CrowdStrike tenant's)
 
 ## Gotchas
-- ZTA feature is **not enabled by default**; must be requested from CrowdStrike Support per CID
-- Initial sync delay of up to 10 minutes after setup — devices may incorrectly show unverified during this window
-- **Recoverable errors** (API unresponsive): integration auto-retries; last successful sync time is displayed
-- **Unrecoverable errors** (API client deleted, permissions changed): integration halts, admin email notification sent — requires full reconfiguration with new API credentials
+- The initial sync can take up to 10 minutes. Meanwhile devices may show the wrong verification state and Device Settings shows "Waiting to sync".
+- Recoverable errors (e.g., CrowdStrike API unresponsive): the page shows the last successful sync and the latest failure. These resolve automatically once the API is reachable.
+- Unrecoverable errors (e.g., API client deleted or permissions changed): Twingate stops trying to connect and emails admins. Reconfigure the integration with new API client details.
+- An empty or missing `data.zta` file means ZTA isn't enabled or permission isn't granted.
 
 ## Related Docs
-- Twingate Device Security Trusted Profiles
-- Twingate Security Policies
-- [Twingate Pricing](https://www.twingate.com/pricing)
+- Device Security Trusted Profiles (https://www.twingate.com/docs/device-security-guide)

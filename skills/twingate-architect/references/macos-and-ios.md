@@ -1,67 +1,61 @@
 ---
 source: https://www.twingate.com/docs/macos-and-ios
 type: docs
-fetched: 2026-10-25
-source_version: 4d82aceebf989d2b9d0f51094ac297b1fa256b3b4ed51d139387b870be4d933e
+fetched: 2026-12-06
+source_version: 30551b119bdd51670c813b55e0622e60410e57d68b7237efcbc9304db308428e
 trust: official
 ---
 
-# macOS & iOS Twingate Client — MDM Distribution & Configuration
-
-## Page Title
-macOS & iOS — Distribution & Configuration via MDM
+# macOS & iOS (Distribution & Configuration via MDM)
 
 ## Summary
-Covers deploying the Twingate macOS (standalone PKG) and iOS clients to managed devices via MDM solutions. Includes custom configuration profile (`.mobileconfig`) structure for silent installs and pre-configuration, plus Apple Business Manager guidance for iOS distribution.
+Twingate's macOS Client (standalone PKG) and iOS Client can be distributed and configured on managed devices through an MDM such as Iru (formerly Kandji), Jamf, or Omnissa Workspace ONE. Behavior is configured with a `.mobileconfig` custom configuration profile. iOS distribution uses Apple Business Manager.
 
 ## Key Information
-- **macOS**: Standalone PKG only — Mac App Store version is **no longer supported**
-- **iOS**: Available free on the App Store; distribute via Apple Business Manager (ABM)
-- Clients older than **12 months** are unsupported and cannot connect
-- If disabling auto-updates on managed devices, establish a manual update cadence
-- MDM-specific guides exist for: **Iru (Kandji)**, **Jamf**, **Omnissa Workspace ONE**
+- The Mac App Store version of the macOS Client is **no longer supported**. Use the standalone PKG from the Twingate download page (https://www.twingate.com/download).
+- The iOS Client is free on the App Store.
+- Clients older than 12 months are unsupported and cannot connect. On fully managed devices, disable automatic update checks and update the Client regularly.
+- A `.mobileconfig` profile is an XML file of payloads. It can pre-populate the network name, control update checks, and enable a silent install.
+- Tools for building profiles: iMazing Profile Editor (https://imazing.com/profile-editor), ProfileCreator (https://github.com/ProfileCreator/ProfileCreator), and Apple's tutorial (https://it-training.apple.com/tutorials/deployment/dm105/).
+- The example profile (silent install, network `acme`) contains these payloads:
+  - VPN (`com.apple.vpn.managed`), with `ProviderBundleIdentifier` `com.twingate.macos.tunnelprovider`, `VPNSubType` `com.twingate.macos`, and `RemoteAddress` `null`
+  - Twingate app settings (`com.twingate.macos`)
+  - Notifications (`com.apple.notificationsettings`)
+  - Background Items (`com.apple.servicemanagement`), using the TeamIdentifier rule `6GX8KVTR9H`
+  - System Extension Policy (`com.apple.system-extension-policy`), allowing `com.twingate.macos.tunnelprovider` under team `6GX8KVTR9H`
+- A profile manifest (JSON schema) for the Standalone Client is published, which is useful for custom profiles in Jamf.
 
 ## Prerequisites
-- MDM solution capable of deploying PKG (macOS) or ABM-linked apps (iOS)
-- For iOS ABM distribution: company Apple Business Manager account; "purchase" free Twingate seats before deployment
+- An MDM solution
+- The standalone macOS PKG (macOS) or the App Store app (iOS)
+- An Apple Business Manager account with a central Apple ID (iOS distribution)
 
-## Configuration Values — Profile Manifest Keys (`com.twingate.macos`)
+## Step-by-Step: Distribute iOS via Apple Business Manager
+1. Sign in to Apple Business Manager (https://business.apple.com) with your company's central Apple ID.
+2. Search for "Twingate" and select the number of seats. There is no cost.
+3. The app and its unallocated seats appear in your MDM. Install it on managed devices without requiring personal Apple IDs.
 
+Apple Business Manager is for iOS only. For macOS, deploy the standalone PKG through your MDM.
+
+## Configuration Values (app payload `com.twingate.macos`)
 | Key | Type | Description |
-|-----|------|-------------|
-| `PresentedDataPrivacy` | Boolean | `true` = bypass Privacy screen on first launch |
-| `PresentedEducation` | Boolean | `true` = bypass Education screen on first launch |
-| `automaticallyInstallSystemExtension` | Boolean | `true` = auto-install system extension (standalone only) |
-| `network` | String | Pre-populates Twingate network name (e.g., `acme`) |
-| `LaunchApp` | Boolean | `true` = launch on login; set `false` if using keep-alive launch daemon |
-| `SUEnableAutomaticChecks` | Boolean | `true` = auto-check for updates (standalone only) |
-| `SUAutomaticallyUpdate` | Boolean | `true` = auto-download updates and prompt to install (standalone only) |
-
-**Key identifiers:**
-- App bundle ID: `com.twingate.macos`
-- Tunnel provider bundle ID: `com.twingate.macos.tunnelprovider`
-- Team ID: `6GX8KVTR9H`
-- VPN subtype: `com.twingate.macos`
-
-## Step-by-Step: Silent Install via Configuration Profile
-1. Create a `.mobileconfig` XML file with payloads for: VPN config, app settings, notifications, background items, and system extension policy (see full example in source docs)
-2. Set `automaticallyInstallSystemExtension: true`, `PresentedDataPrivacy: true`, `PresentedEducation: true`
-3. Set `network` to your Twingate network subdomain
-4. Upload and deploy via MDM alongside the standalone PKG
-
-## Step-by-Step: iOS via Apple Business Manager
-1. Sign in to [Apple Business Manager](https://business.apple.com)
-2. Search "Twingate" and provision desired number of seats (free)
-3. Seats appear in your MDM — push app to managed devices without requiring personal Apple IDs
+|---|---|---|
+| `PresentedDataPrivacy` | Boolean | `true` skips the privacy screen |
+| `PresentedEducation` | Boolean | `true` skips the education screen |
+| `automaticallyInstallSystemExtension` | Boolean | `true` auto-installs the system extension (standalone only) |
+| `network` | String | Pre-populates the Twingate network name |
+| `LaunchApp` | Boolean | `true` starts the app at login |
+| `SUEnableAutomaticChecks` | Boolean | `true` enables automatic update checks (standalone only) |
+| `SUAutomaticallyUpdate` | Boolean | `true` auto-downloads updates and prompts to install (standalone only) |
 
 ## Gotchas
-- Do **not** use the Mac App Store version — it is unsupported; use the standalone PKG
-- If using a keep-alive launch daemon, set `LaunchApp: false` to avoid conflicts
-- `SUEnableAutomaticChecks` and `SUAutomaticallyUpdate` apply to standalone client only
-- Profile tools: [iMazing Profile Editor](https://imazing.com/profile-editor), [ProfileCreator](https://github.com/ProfileCreator/ProfileCreator)
+- Set `LaunchApp` to `false` if you deploy with the Twingate Launch Agent (keep-alive launch daemon), to avoid conflicts.
+- The example profile sets `SUEnableAutomaticChecks` to `false`, which fits fully managed devices that are updated through MDM.
+- A silent install needs the system extension policy, background items, and VPN payloads in addition to the app settings.
+- Setting `SUEnableAutomaticChecks` to `true` suppresses the post-install prompt asking about automatic update checks.
 
 ## Related Docs
-- Iru (Kandji) MDM guide
-- Jamf MDM guide
-- Omnissa Workspace ONE guide
-- Twingate download page (standalone PKG)
+- macOS Standalone Client (https://www.twingate.com/docs/macos-standalone-client)
+- Iru MDM guide (https://www.twingate.com/docs/iru-mdm)
+- Jamf MDM guide (https://www.twingate.com/docs/jamf-mdm)
+- Omnissa Workspace ONE MDM guide (https://www.twingate.com/docs/omnissa-workspace-one-mdm)

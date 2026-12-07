@@ -1,57 +1,55 @@
 ---
 source: https://help.twingate.com/articles/1198271128-allowlist-for-outbound-connections-to-twingate-infrastructure
 type: help
-fetched: 2026-11-08
-source_version: ba1b46b544f1b0110a84554e0319a28c6928ec89820290210ef4354cf6508e6b
+fetched: 2026-12-06
+source_version: cfa7dc42a80df31224865ec148ac475751f5d2cffc31dec41c0a174f652a9f75
 trust: official
 ---
 
-# Allowlist for Outbound Connections to Twingate Infrastructure
+# Allowlist for outbound connections to Twingate infrastructure
 
 ## Summary
-Twingate Clients and Connectors require specific outbound ports and FQDNs to be allowlisted for communication with Twingate's Controller, Relay, and supporting infrastructure. FQDNs are mandatory; IP allowlisting alone is insufficient. A wildcard `*.twingate.com` is the simplest approach if supported by your firewall.
+Twingate Clients and Connectors need outbound-only connectivity to Twingate Controller and Relay infrastructure. This page lists the required ports, the Twingate-owned IP block (Enterprise only), and the FQDNs to allowlist when a firewall restricts egress. Applies to: Client and Connector.
 
 ## Key Information
-- Applies to: Twingate **Client** and **Connector** components
-- Static IP ranges available to **Enterprise customers only**
-- IP allowlist alone will **not** work — FQDNs must also be allowlisted
-- Relay connections use ephemeral IPs within Google Cloud IP ranges
-- FQDN list is **subject to change at any time**
+- Simplest option: allowlist `*.twingate.com`. This also covers the tenant regional URL.
+- If wildcards aren't possible, allowlist explicit FQDNs (the list may change at any time).
+- Relay connections go to ephemeral IPs within Google Cloud's IP ranges for Relay Cluster Locations. Google publishes its ranges at https://www.gstatic.com/ipranges/cloud.json.
+- Twingate-owned IP block: `167.254.176.0/21`. Static IP ranges are for Enterprise customers only; contact your Twingate representative.
+- Allowlisting the IP block alone is not sufficient. Use FQDNs only, or IPs plus FQDNs.
 
-## Required Ports
+## Prerequisites
+- Control over egress firewall rules.
+- Your network name (tenant subdomain) and your tenant's region (visible in the admin console URL).
 
-| Protocol | Port/Range | Purpose |
-|----------|-----------|---------|
-| TCP (outbound) | `*:443` | Controller and Relay communication |
-| TCP (outbound) | `*:30000–31000` | Relay fallback (when P2P unavailable) |
-| UDP (outbound) | `*:*` | Peer-to-peer connectivity (optimal performance) |
+## Configuration Values
+**Ports (all outbound-initiated):**
+- TCP `*:443`: basic communication with the Controller and Relays.
+- TCP `*:[30000-31000]`: Relay connections when peer-to-peer is unavailable.
+- UDP `*:*`: peer-to-peer connectivity for best performance.
 
-## IP Block
-- Twingate-owned: `167.254.176.0/21` (Enterprise only; insufficient alone)
+**Core FQDNs:**
+- `<network>.twingate.com` (your network name)
+- `[your-network-name].[region].twingate.com` (regional URL, e.g. `us1` or `us2`; more regions planned)
+- admin, analytics, api, binaries, dns, docs, get, help, oauth, saml, sst, sst-preview-server, stape, support, url6332 (all under `.twingate.com`), plus `twingate.com`, `relays.twingate.com`, `relays-prm.twingate.com`
+- Third-party: `h2.pubnubapi.com`, `pubsub.pubnub.com`, `ps.pndsn.com`
 
-## FQDN Allowlist
+**Relay FQDNs, GCP:**
+- `relays443.twingate.com`, `relays443-prm.twingate.com`
+- `stun.<gcp-zone>.twingate.com` and `stun-alt.<gcp-zone>.twingate.com` for each zone, including africa-south1-a, asia-east1-a, asia-east2-a, asia-northeast1-a, asia-south1-a, asia-southeast1-a, australia-southeast1-a, europe-north1-a, europe-west2-a, europe-west3-a, europe-west4-a, europe-west6-b, me-west1-a, northamerica-northeast2-a, southamerica-east1-a, us-central1-a, us-east1-d, us-east4-a, us-east4-b, us-east5-a, us-west1-a, us-west2-a.
 
-**Wildcard (recommended if supported):** `*.twingate.com`
-
-**Explicit FQDNs (if wildcards unavailable):**
-- `<your-network-name>.twingate.com`
-- `<your-network-name>.<region>.twingate.com` (e.g., `yournet.us1.twingate.com`)
-- `admin`, `analytics`, `api`, `binaries`, `dns`, `get`, `oauth`, `relays`, `relays-prm`, `saml`, `sst`, `support`, `twingate.com`
-- PubNub: `h2.pubnubapi.com`, `pubsub.pubnub.com`, `ps.pndsn.com`
-- GCP relay/STUN: `relays443.twingate.com`, `relays443-prm.twingate.com`, `stun.<gcp-region>.twingate.com`, `stun-alt.<gcp-region>.twingate.com`
-- DigitalOcean relay/STUN: `relays-do.twingate.com`, `relays-prm-do.twingate.com`, `stun.<do-region>.twingate.com`, `stun-alt.<do-region>.twingate.com`
-
-## Regional URLs
-- Format: `[network-name].[region].twingate.com` (current regions: `us1`, `us2`)
-- Find your region in the URL when logged into the admin console
-- Required addition to explicit FQDN lists; already covered by `*.twingate.com` wildcard
+**Relay FQDNs, Digital Ocean:**
+- `relays-do.twingate.com`, `relays-prm-do.twingate.com`
+- `stun.<region>.twingate.com` and `stun-alt.<region>.twingate.com` for ams3, atl1, blr1, fra1, lon1, nyc1, nyc2, ric1, sfo2, sgp1, syd1, tor1.
 
 ## Gotchas
-- **IP-only allowlisting will not work** — FQDNs are always required
-- The explicit FQDN list changes without notice; prefer the wildcard where possible
-- STUN endpoints span both GCP and DigitalOcean — both sets needed for full P2P support
-- Blocking UDP `*:*` degrades performance (forces relay fallback) but doesn't break connectivity
+- IPs alone will not work; FQDNs are required.
+- With explicit FQDNs, you must add your tenant's regional URL yourself.
+- Relay IPs are ephemeral within Google Cloud ranges, so IP-only rules for relays are impractical.
+- The FQDN list can change without notice.
+- Blocking UDP degrades performance, since traffic falls back to Relays over TCP 30000-31000.
 
 ## Related Docs
-- [Google Cloud external IP ranges](https://cloud.google.com/compute/docs/faq#find_ip_range)
-- Twingate Relay Cluster Locations (linked from Twingate admin docs)
+- Endpoint Requirements - Firewall Rules (https://www.twingate.com/docs/endpoint-requirements#firewall-rules)
+- Understanding Relays, Relay Cluster Locations (https://www.twingate.com/docs/understanding-relays#relay-cluster-locations)
+- Google Cloud IP ranges (https://www.gstatic.com/ipranges/cloud.json)

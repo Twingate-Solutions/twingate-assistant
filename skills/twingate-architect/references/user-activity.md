@@ -1,73 +1,53 @@
 ---
 source: https://www.twingate.com/docs/user-activity
 type: docs
-fetched: 2026-09-20
-source_version: 409588710643d990cbf14248b41a1395828cab9b5fcd715f710891c669e2b585
+fetched: 2026-12-06
+source_version: cf7920dd74b5d438c2cdf94652d7ced36c4be0385681aef318b7dc4fd6dfc19a
+trust: official
 ---
 
-# User Activity Reporting
-
-## Page Title
-User Activity
+# User Activity
 
 ## Summary
-Twingate Admin Console provides user activity reporting including authentication event logs and active/inactive user reports. Reports can be exported manually as JSON/CSV or synced automatically to Amazon S3. Authentication events support time-range filtering; inactive users report always covers the last 90 days.
+Twingate's Admin Console provides reporting on authentication events and user activity. Admins can export authentication events as JSON (or sync them to an S3 bucket) and export Active/Inactive Users reports as CSV. These help troubleshoot connection failures (IdP errors, device posture mismatches, policy blocks), audit MFA setup/reset, and track adoption.
 
 ## Key Information
-- **Two report types**: Authentication Events (JSON/GZIP) and User Activity (CSV/GZIP)
-- **User Activity subtypes**: Active Users (with time range) or Inactive Users (fixed 90-day window)
-- **Export format**: GZIP compressed; rename decompressed file with `.csv` or treat as JSON
-- Timestamps in exports are **UTC**; time range selection uses **local timezone**
-- Export completed via email notification; download from Reports page
-- Large exports may take several hours
-- Authentication events can be synced to **Amazon S3** automatically
+- **Authentication Events**: log successful and failed sign-ins to the Twingate Client and Resource Policies, plus MFA setup/reset actions. Exported as JSON.
+- **Active Users Report**: recent access timestamps, connection types, failed attempts. Requires a time range.
+- **Inactive Users Report**: accounts with no Resource access in the last 90 days. Takes no time range.
+- Time range selection uses your local time zone; exported timestamps are in UTC.
+- Exports run in the background, and you get an email when ready. Most take minutes; very large ones can take hours.
+- Exports are GZIP-compressed.
 
 ## Prerequisites
-- Admin Console access
-- Amazon S3 bucket configured (for automated sync only)
+- Access to the Admin Console (Settings > Reports).
+- For automatic delivery of authentication events: an Amazon S3 bucket for the sync.
 
-## Step-by-Step: Generate Export
-1. Navigate to **Settings → Reports → User Activity**
-2. Click **Generate User Activity Report**
-3. Select report type: **Authentication Events** or **User Activity**
-4. For Authentication Events: select time range
-5. For User Activity: select **Active Users** (+ time range) or **Inactive Users** (no time range needed)
-6. Wait for email notification; return to Reports page to download
-7. Optional: configure Amazon S3 sync for automated authentication event delivery
+## Step-by-Step: Export a Report
+1. Go to **Settings > Reports**.
+2. Select **User Activity**.
+3. Click **Generate User Activity Report**.
+4. Choose **Authentication Events** or **User Activity**.
+5. For Authentication Events, select a time range.
+6. For User Activity, choose Active (select a time range) or Inactive (no range).
+7. Wait for the email notification.
+8. Return to the Reports page and download the completed report.
+9. Optionally set up the Amazon S3 sync for authentication events.
 
-## Configuration Values
+## Report Reference
+**Active Users columns**: `user_email`, `last_access_date`, `total_connections`, `success_connections`, `failed_connections`, `failed_connections_dns`, `failed_connections_other`, `total_bytes`, `bytes_transferred`, `bytes_received`, `percent_relay`, `percent_p2p`, `active_devices` (as of report generation time), `num_of_client_ip`, `top_10_client_ips`.
 
-### Active Users Report Columns
-| Column | Description |
-|--------|-------------|
-| `user_email` | User email |
-| `last_access_date` | Last Resource access timestamp |
-| `total_connections` | Total connections in period |
-| `success_connections` / `failed_connections` | Connection outcomes |
-| `failed_connections_dns` / `failed_connections_other` | Failure breakdown |
-| `total_bytes` / `bytes_transferred` / `bytes_received` | Bandwidth metrics |
-| `percent_relay` / `percent_p2p` | Connection type breakdown |
-| `active_devices` | Active device count at report generation |
-| `num_of_client_ip` / `top_10_client_ips` | Client IP data |
-
-### Authentication Event JSON Schema Fields
-| Field | Description |
-|-------|-------------|
-| `version` | Schema version (e.g., `"1"`) |
-| `time` | Event timestamp (UTC ISO 8601) |
-| `action.type` | e.g., `admin_login`, `reauth` |
-| `action.user.id` / `.email` | User identifier |
-| `action.policy.id` / `.name` | Policy applied |
-| `action.device.id` / `.name` | Device (resource auth only) |
-| `action.resource.id` / `.name` | Resource accessed (resource auth only) |
+**Authentication event JSON** (top-level `version`, `time`, `action`):
+- Admin Console sign-in: `action.type` (e.g. `admin_login`), `action.user.id/email`, `action.policy.id/name`.
+- Resource authentication: the same fields plus `action.device.id/name` and `action.resource.id/name` (example type: `reauth`).
 
 ## Gotchas
-- **Safari**: Disable "Open 'Safe' files after downloading" to prevent auto-unpack producing empty files
-- **Inactive Users**: Fixed 90-day lookback — no custom time range available
-- **File extension**: Decompressed files need `.csv` manually appended for spreadsheet editors
-- Export timestamps are UTC regardless of local timezone used for range selection
+- Decompress the GZIP file, then rename it with a `.csv` extension to open it in a spreadsheet editor.
+- Safari may show an empty file: go to Safari > Preferences > General and uncheck "Open 'Safe' files after downloading".
+- The local-time range selection vs. UTC export timestamps can cause apparent offsets.
+- Inactive Users is fixed at a 90-day window.
+- Only authentication events within the chosen window are included.
 
 ## Related Docs
-- Amazon S3 Sync setup (referenced but separate doc)
-- Resource Policies
-- Device Posture configuration
+- Amazon S3 sync for authentication events (no URL in source)
+- Reports page in Admin Console Settings

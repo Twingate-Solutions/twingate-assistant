@@ -1,60 +1,66 @@
 ---
 source: https://www.twingate.com/docs/iru-configuration
 type: docs
-fetched: 2026-10-25
-source_version: 536ee154558f7f5457430fd10682485f0dcc2455befcd53e93b75c50fff41a2c
+fetched: 2026-12-06
+source_version: 1b38802c8b4920ae339b735681c5cbc91d375827840813e0ad28359f175dbe5b
 trust: official
 ---
 
-# Iru (formerly Kandji) Configuration
-
-## Page Title
-Iru Configuration — Twingate Device Integration for macOS
+# Iru Configuration
 
 ## Summary
-Twingate integrates with Iru (previously Kandji) MDM to verify macOS devices via the Iru API, matching device serial numbers against managed device lists. Verified devices can satisfy Trusted Profile requirements within Security Policies. Available on Business and Enterprise plans only.
+Twingate integrates with Iru (formerly Kandji) to verify macOS devices and require managed-device status for signing in to Twingate or accessing private Resources. Iru is added as a Trust Method in a Device Security Trusted Profile, which is then used in Security Policies. Business and Enterprise plans only.
 
 ## Key Information
-- Verification pulls device list via Iru API; matches Twingate Client-reported serial numbers
-- Device considered Iru-verified only if: serial number in Iru, reported within 7 days, Iru agent installed, MDM profile present, not removed from Iru
-- **Mac App Store Twingate Client is not supported** — use standalone macOS Client (via Iru Auto App or Twingate download page)
-- After initial setup, status shows "Waiting to sync" for a few minutes before verification states populate correctly
+- Twingate calls the Iru API to pull the list of devices managed in the configured tenant.
+- The Twingate Client reports the device serial number, which is matched against Iru's list.
+- Only macOS devices are supported.
+- A device is Iru-verified if all of these are true:
+  - Its serial number is returned by Iru
+  - It has reported to Iru within the past 7 days
+  - The Iru agent is installed
+  - An MDM profile is installed
+  - It has not been removed from Iru
+- The Mac App Store version of the macOS Client is no longer supported. Use the standalone client, deployed via the Twingate Iru Auto App (https://www.twingate.com/docs/iru-mdm) or downloaded from the Twingate download page (https://www.twingate.com/download).
 
 ## Prerequisites
-- Twingate Business or Enterprise plan
-- Iru admin access to generate API token
-- Standalone Twingate macOS Client deployed on endpoints
+- Twingate Business or Enterprise plan (pricing: https://www.twingate.com/pricing)
+- Admin access to the Iru web app and to Twingate
+- Devices running the standalone macOS Client
 
 ## Step-by-Step
+**Generate an API token in Iru**
+1. Go to Settings > Access.
+2. Scroll to API Token and select Add Token.
+3. Enter a Name and Description.
+4. Save the API token (needed later).
+5. In the Manage API Permissions modal, click Configure.
+6. Under Devices, select **Device details** and **Device list**.
 
-### Generate Iru API Token
-1. In Iru web app → **Settings** (left panel) → **Access** (top bar)
-2. Scroll to **API Token** → click **Add Token**
-3. Enter Name and Description → save the token value
-4. In **Manage API Permissions** modal → click **Configure**
-5. Under Devices, enable: **Device details** and **Device list**
+**Connect in Twingate**
+1. Go to Settings > Device Integration.
+2. Click Connect next to Iru and enter your credentials.
+3. Check the Device Settings page for integration status.
 
-### Configure Integration in Twingate
-1. Navigate to **Settings** → **Device Integration**
-2. Click **Connect** next to Iru
-3. Enter Iru URL and API token
+**Use in policy**
+1. Create a macOS Trusted Profile in Device Security.
+2. Require Iru as a Trust Method.
+3. Add the Trusted Profile to a Security Policy.
 
 ## Configuration Values
-
-| Parameter | Format |
-|-----------|--------|
-| Iru URL (US) | `<subdomain>.api.kandji.io` |
-| Iru URL (EU) | `<subdomain>.api.eu.kandji.io` |
-| Required API permissions | Device details, Device list |
+- Iru URL format: `<subdomain>.api.kandji.io` or `<subdomain>.api.eu.kandji.io` (EU tenants)
+- Required API permissions: Devices > Device details, Device list
+- API token from Iru
 
 ## Gotchas
-- **Recoverable errors** (API unresponsive): Integration shows last successful sync time; auto-resolves when API is reachable again
-- **Unrecoverable errors** (invalid/deleted credentials or altered permissions): Integration stops connecting; admin email notification sent; requires manual reconfiguration with new API credentials
-- Devices show "Iru not verified" if any verification condition is unmet (agent uninstalled, no MDM profile, not reporting, removed from Iru)
-- Initial sync delay — do not assume failure if verification states are missing immediately after setup
+- Right after setup the status shows "Waiting to sync." Device verification states may be wrong until the first sync finishes (a few minutes).
+- "Iru not verified" means: not managed by Iru, no report in 7 days, agent uninstalled, no MDM profile, or removed from Iru.
+- Recoverable errors (e.g. Iru API unresponsive): the integration shows a failed sync and the last successful sync time, and recovers automatically.
+- Unrecoverable errors (credentials invalid or deleted, permissions changed): Twingate stops trying to connect and emails admins. Reconfigure the integration with new API credentials.
+- Changing the token's permissions after setup can break the integration.
 
 ## Related Docs
-- Twingate Device Security / Trusted Profiles
-- Twingate Security Policies
-- [Twingate download page](https://www.twingate.com/download)
-- Twingate pricing page (for plan eligibility)
+- Twingate Iru Auto App (https://www.twingate.com/docs/iru-mdm)
+- Twingate download page (https://www.twingate.com/download)
+- Twingate pricing (https://www.twingate.com/pricing)
+- Device Security / Trusted Profiles and Security Policies (no URL in source)

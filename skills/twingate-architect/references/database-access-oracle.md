@@ -1,85 +1,73 @@
 ---
 source: https://www.twingate.com/docs/database-access-oracle
 type: docs
-fetched: 2026-08-14
-source_version: bb0f6269f2fb185332ac1ccd3dec88afbd8020f6ab21c6860fbd0afa5c125f06
+fetched: 2026-12-06
+source_version: 04b3a2e47fd68833a2e97d9ae34278da2c14baa3ebdd3260e00885c6aa1fbf34
+trust: official
 ---
 
 # Oracle Cloud Database Access with Twingate
 
 ## Summary
-Twingate secures access to Oracle Database (on-prem, OCI VMs, Autonomous Database, MySQL HeatWave, NoSQL) by routing traffic through Connectors, eliminating public internet exposure. Best practice is to use private endpoints with Connectors deployed inside the same VCN/subnet. Supports both OCI-managed and self-managed Oracle Database deployments.
+Guide for securing access to Oracle Database and OCI-managed databases (Autonomous Database, MySQL HeatWave, NoSQL) through Twingate Connectors. The goal is to avoid public endpoints and restrict inbound access to Connector IPs or a private VCN. It covers both OCI-managed and self-managed Oracle databases.
 
 ## Key Information
-- Default Oracle DB port: **1521** (configurable via `listener.ora`)
-- Connector placement inside same VCN eliminates need to allowlist public IPs
-- Two endpoint strategies: private endpoint (recommended) or public endpoint with IP allowlisting
-- OCI Console access can be gated via SSO/SaaS App Gating (no native OCI IP allowlist)
+- Prefer private endpoints: place Connectors in the same VCN/LAN as the database and use their private IPs. Traffic stays on Oracle's internal network, so no public IP allowlisting is needed.
+- Fall back to public endpoints only if necessary. Restrict access to Connector public IPs using OCI Network Security Groups or firewall rules.
+- Create the Twingate Resource using the database's private IP or FQDN, and assign it to user groups.
+- OCI has no native console IP allow list. Gate `cloud.oracle.com` with SSO via SaaS App Gating.
 
 ## Prerequisites
-- Twingate Remote Network created with Connector(s) deployed
-- Connector placed **inside the VCN/LAN** for private endpoint use
-- Oracle Database instance accessible (port 1521 default)
-- For Autonomous DB: wallet file downloaded for client authentication
+- A Twingate Remote Network with one or more Connectors deployed.
+- An Oracle Database (default port 1521), Autonomous Database, MySQL HeatWave, or other OCI database service.
 
 ## Step-by-Step
 
-### OCI Managed Databases (Autonomous DB / MySQL HeatWave / NoSQL)
-1. Add Twingate Resource using database private IP or FQDN
-2. Configure OCI Network Security Groups to allow traffic from Connector private IPs or VCN CIDR
-3. Download wallet → unzip → update `sqlnet.ora` `DIRECTORY` to absolute wallet path
-4. Set env vars and connect:
+**OCI-managed (Autonomous DB, etc.)**
+1. Add a Resource in the Admin Console for the database host (private IP/FQDN).
+2. Set the access control list to the VCN and private subnet CIDR so Connector traffic is allowed.
+3. Download the wallet and unzip it. Set `DIRECTORY` in `sqlnet.ora` to the wallet's absolute path.
+4. Set `TNS_ADMIN` to the wallet path and pick a TNS name from `tnsnames.ora`.
+5. Connect: `sqlplus username/password@TNS_NAME`
 
-### Self-Managed Oracle Database
-1. Add Twingate Resource with private IP/FQDN and port 1521
-2. Configure firewall/Security List to allow DB port from Connector private IPs
-3. (Optional) Configure `sqlnet.ora` Valid Node Checking, then reload listener
+**Self-managed Oracle Database**
+1. Add a Resource with port 1521 (or the port in `listener.ora`).
+2. Allow the DB port only from Connector private IPs in the firewall/security list.
+3. Optional but recommended: enable Valid Node Checking, then run `lsnrctl reload`.
+4. Connect: `sqlplus username/password@"//host:1521/service"`
 
 ## Configuration Values
-
-### Environment Variables
-```bash
-export TNS_ADMIN=/Users/<User>/Downloads/Wallet
-export TNS_NAME=nw0xyz123_high
 ```
-
-### sqlnet.ora (Valid Node Checking)
-```
+# sqlnet.ora
 tcp.validnode_checking = YES
-tcp.invited_nodes = (1.2.3.4, 1.2.3.5)  # Connector IPs
-METHOD_DATA = (DIRECTORY="/Users/<User>/Downloads/Wallet")
+tcp.invited_nodes = (1.2.3.4, 1.2.3.5)   # Connector IPs
+# wallet sqlnet.ora
+METHOD_DATA = (DIRECTORY="/path/to/Wallet")
 ```
-
-### Connection Commands
-```bash
-# Autonomous DB
-sqlplus username/password@TNS_NAME
-
-# Self-managed Oracle
-sqlplus username/password@"//hostname.oraclevcn.com:1521/orclpdb"
-
-# Reload listener after sqlnet.ora changes
-lsnrctl reload
 ```
+export TNS_ADMIN=/path/to/Wallet
+export TNS_NAME=<name_from_tnsnames.ora>
+```
+- Default port: 1521.
+- Reload the listener: `lsnrctl reload`
 
 ## Gotchas
-- `sqlnet.ora` changes require `lsnrctl reload` to take effect — connections won't update automatically
-- Port mismatches between `listener.ora` and Twingate Resource definition cause silent failures
-- Other VPNs running simultaneously can hijack connections (shows as "No Activity" in console)
-- OCI has no native console IP allowlist — must use SSO/SaaS App Gating workaround
-- Public endpoint fallback requires capturing Connector **public** IPs (not private) for allowlisting
-
-## Troubleshooting
-| Symptom | Cause | Fix |
-|---|---|---|
-| Connection refused | Connector IP not in firewall/`tcp.invited_nodes` | Update allowlist, reload listener |
-| DNS Failed | Hostname unresolvable from Connector | Tie DNS zone to VPC or add DNS as Resource |
-| Connection Failed | No route Connector→DB | Check firewall rules, IP allowlists, security groups |
-| No Activity | Client not sending to Connector | Check Client running, Resource access granted, no VPN conflict |
+- Missing or invalid `tcp.invited_nodes` entries cause connection refused errors.
+- `sqlnet.ora` changes require `lsnrctl reload`.
+- Port mismatch: some configurations use a port other than 1521.
+- Use Connector public IPs only if the Connector traverses the internet.
+- Troubleshooting with Recent Activity in the Admin Console:
+  - **DNS Failed**: the Connector can't resolve the hostname. Check the DNS zone is tied to the VPC, or that the DNS server is defined as a Resource.
+  - **Connection Failed**: check the route, IP allow lists, and firewall rules on both ends.
+  - **No Activity**: check that the Client is running, you have Resource access, and no other VPN is interfering.
+- For slow connections or timeouts, check Connector health and reachability.
 
 ## Related Docs
-- [AWS Database Access Guide](https://www.twingate.com/docs/database-access-aws)
-- [Azure Database Access Guide](https://www.twingate.com/docs/database-access-azure)
-- [GCP Database Access Guide](https://www.twingate.com/docs/database-access-gcp)
-- [Twingate Troubleshooting Guide](https://www.twingate.com/docs/troubleshooting)
-- [Connector Best Practices](https://www.twingate.com/docs/connector-best-practices)
+- SaaS App Gating Guide (https://www.twingate.com/docs/saas-app-gating)
+- Twingate Troubleshooting Guide (https://www.twingate.com/docs/troubleshooting)
+- AWS Database Access Guide (https://www.twingate.com/docs/database-access-aws)
+- Azure Database Access Guide (https://www.twingate.com/docs/database-access-azure)
+- GCP Database Access Guide (https://www.twingate.com/docs/database-access-gcp)
+- Connector Best Practices (https://www.twingate.com/docs/connector-best-practices)
+- Security Policies Guide (https://www.twingate.com/docs/security-policies)
+- Oracle: Private Endpoints in OCI (https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/private-endpoints-autonomous.html#GUID-60FE6BFD-B05C-4C97-8B4A-83285F31D575)

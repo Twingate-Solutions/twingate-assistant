@@ -1,70 +1,60 @@
 ---
 source: https://www.twingate.com/docs/detailed-network-event-schema
 type: docs
-fetched: 2026-08-14
-source_version: 62d545d747fce24baab28c5bd832c69b55b9646a0de7a7010552fb919fc47310
+fetched: 2026-12-06
+source_version: ee83e8e74d2a7e42f281b4ec62a645862a4ebf8185203c8ded4f2b5bcb099d7f
+trust: official
 ---
 
-# Detailed Network Event Schema
+# Detailed Network Event Schemas
 
-## Page Title
-Detailed Network Event Schemas
+**Source:** https://www.twingate.com/docs/detailed-network-event-schema
 
 ## Summary
-Twingate exports network events in two formats: CSV (Admin Console download) and JSON (AWS S3 sync). Each event represents a single connection regardless of duration. Established connections are only reported after completion.
+Describes the schema of Twingate network events in two export formats: CSV (downloaded from the Admin Console) and JSON (synced to AWS S3 buckets). Each event is one line/record, regardless of connection duration or data volume, and is reported only after the connection completes.
 
 ## Key Information
+- **CSV export** (Admin Console): one line per event.
+- **S3 sync**: JSON, one event per line, top-level `event_type: "network"` with an `event` object.
+- Events are written only once the connection has completed.
 
-**CSV Export (Admin Console):**
-- One line per network event
-- Contains timing, user, device, connector, resource, protocol, traffic, and relay fields
+### CSV Columns
+- **Time:** `start_time`, `end_time` (empty on error)
+- **Identity:** `user` (email), `user_id`, `device_id`, `client_ip` (public IPv4)
+- **Connector:** `connector`, `connector_id`
+- **Resource:** `resource_ip` (empty on DNS error), `resource_port`, `resource_domain` (empty if direct-to-IP), `resource_id`
+- **Connection:** `protocol` (`tcp`, `udp`, `icmp`), `status`, `bytes_transferred`, `bytes_received` (both empty on error)
+- **Network/rules:** `remote_network`, `remote_network_id`, `applied_rule` (Resource name matched, e.g. `*.twingate.com` for a connection to `foo.twingate.com`)
+- **Relay:** `relays`, `relay_ips`, `relay_ports`
 
-**JSON Export (AWS S3):**
-- One JSON object per line (NDJSON)
-- `event_type` is always `"network"`
-- Events have either a `user` or `service_account`, never both
-- Empty relay list if connection didn't use a relay
-- Timestamps always UTC, ISO 8601 format
+### S3 JSON Structure (`event` object)
+- `status`: `closed_connection`, `denied_access`, `established_connection`, `failed_to_connect`
+- `connection`: `client_ip`, `protocol`, `bytes_received`, `bytes_transferred`, optional `error_message`
+- `connector`: `id`, `name`
+- `device`: `id`
+- `relays`: list of `{ip, name, port}`; empty list if no relay was used
+- `remote_network`: `id`, `name`
+- `resource`: `address`, `applied_rule`, `id`, `ip`, `port`
+- `time`: ISO date-time string, always UTC
+- `user`: `email`, `id`
+- `service_account`: `name`, `id`, `key`, `key_id`
 
-## CSV Column Reference
+## Prerequisites
+- Admin Console access for CSV export.
+- An AWS S3 sync configured for JSON export (setup is not covered on this page).
 
-| Column | Notes |
-|---|---|
-| `start_time` / `end_time` | `end_time` empty on error |
-| `user` / `user_id` | Email + numeric ID |
-| `device_id` | Unique device identifier |
-| `client_ip` | Public IPv4 of client |
-| `connector` / `connector_id` | Name + numeric ID |
-| `resource_ip` | Empty on DNS error |
-| `resource_port` | Target port |
-| `resource_domain` | FQDN; empty if direct IP connection |
-| `resource_id` | ID of defined Resource (wildcard resources share one ID) |
-| `protocol` | `tcp`, `udp`, or `icmp` |
-| `status` | `NORMAL`, `DNS_ERROR`, `CONNECTION_FAILED` |
-| `bytes_transferred` / `bytes_received` | Empty on error |
-| `remote_network` / `remote_network_id` | Name + numeric ID |
-| `applied_rule` | Actual resource pattern matched (e.g., `*.twingate.com`) |
-| `relays` / `relay_ips` / `relay_ports` | Relay identifiers |
-
-## JSON Field Reference
-
-**Event status values:** `closed_connection`, `denied_access`, `established_connection`, `failed_to_connect`
-
-**Optional fields:**
-- `error_message` — only present when status is `denied_access` or `failed_to_connect`
-- `user` or `service_account` — mutually exclusive; service account includes `name`, `id`, `key`, `key_id`
-- `relays` — empty array `[]` if no relay used
+## Configuration Values
+- CSV `status` values: `NORMAL`, `DNS_ERROR`, `CONNECTION_FAILED`
+- JSON `status` values: see list above (lowercase, different from CSV)
 
 ## Gotchas
-
-- **Wildcard resources:** `resource_id` is the same for all connections matching a wildcard resource; use `applied_rule` (JSON) or `resource_domain` (CSV) to see the actual target
-- **Error rows:** `end_time`, `bytes_transferred`, `bytes_received`, and `resource_ip` are all empty when a connection error occurs
-- **Completion only:** Events are not streamed in real-time; connections appear only after they close
-- **Relay field discrepancy:** CSV has flat `relays`/`relay_ips`/`relay_ports` columns; JSON has a structured array of relay objects with `ip`, `name`, `port`
-- JSON timestamps are always UTC regardless of account timezone settings
+- CSV and JSON status vocabularies differ (`DNS_ERROR`/`CONNECTION_FAILED`/`NORMAL` vs. `closed_connection`/`denied_access`/etc.).
+- `error_message` appears only when status is `denied_access` or `failed_to_connect`.
+- Each event has either `user` or `service_account`, never both. Handle both as optional.
+- `resource_id` is the ID of the defined Resource, so wildcard Resources (e.g. `*.twingate.com`) share one ID across all matching domains.
+- `end_time`, `bytes_transferred`, `bytes_received` are empty in CSV on error. `resource_ip` is empty on DNS errors.
+- The sample JSON on the page is not strictly valid (e.g., `device` has a trailing comma, `service_account` fields have no values, and comments are embedded), so do not use it as a parser fixture as-is.
+- CSV has no `service_account` columns documented.
 
 ## Related Docs
-- Network Events Report (Admin Console)
-- AWS S3 Integration for event sync
-- Twingate Connectors documentation
-- Remote Networks configuration
+- No related page URLs appear in the source.

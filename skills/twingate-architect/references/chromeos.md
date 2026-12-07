@@ -1,50 +1,45 @@
 ---
 source: https://www.twingate.com/docs/chromeos
 type: docs
-fetched: 2026-08-14
-source_version: c2acab2ee29eb04cbf2595229fb94cab03a2149ef3f0d65deda157112a9e61ff
+fetched: 2026-12-06
+source_version: 657a106624ffaf72414c922e7eefa25e7505dbea6b31f8eb02bb19f53dd80cf8
+trust: official
 ---
 
-# ChromeOS Twingate Client
+# ChromeOS
 
 ## Summary
-Twingate on ChromeOS uses the Android app via the Google Play Store running in ChromeOS's Android compatibility layer. Installation and authentication follow standard mobile app patterns, but device posture checks have significant limitations due to the Android compatibility layer.
+The Twingate Client on ChromeOS is the Android app, installed from the Google Play Store and run through ChromeOS's Android compatibility layer. Users connect by entering their Twingate Network name and authenticating with their identity provider. Several device posture checks are unavailable on ChromeOS because of this architecture.
 
 ## Key Information
-- ChromeOS client is the Android app running in ChromeOS's Android compatibility layer
-- App remains connected in background without affecting regular internet traffic
-- Only intercepts traffic for configured private Resources
-- Device posture checks are substantially limited on ChromeOS
+- The client is the Android app running in ChromeOS's Android compatibility layer.
+- Once connected, the app can be closed and left running. It does not affect regular internet browsing and only intercepts traffic destined for private Resources.
+- Authentication opens a browser window for the identity provider. The window closes automatically afterward, and the client shows it is online.
+- If the user is already authenticated with the IdP, they usually will not need to log in again.
+- Posture checks that are **not supported** on ChromeOS:
+  - **Screen lock**: ChromeOS does not allow querying it.
+  - **Biometric configuration**: ChromeOS does not expose biometric status to Android apps as native Android does.
+  - **Hard drive encryption**: ChromeOS manages disk encryption at the OS level, separate from the Android layer, so the app cannot report it.
 
 ## Prerequisites
-- ChromeOS device with Google Play Store access
-- Twingate Network name
-- Identity Provider credentials
+- A ChromeOS device with Google Play Store access (Android app support).
+- The name of your Twingate Network.
+- Credentials for your organization's identity provider.
 
-## Step-by-Step Installation
+## Step-by-Step
+1. Install Twingate from the Google Play Store (search "Twingate") or go to get.twingate.com (https://get.twingate.com).
+2. Open the app and enter your Twingate Network name.
+3. Tap **Connect**.
+4. Authenticate with your identity provider in the browser window that opens.
+5. Confirm the client shows it is online. You can then close the app and leave it connected.
 
-1. Install from Google Play Store — search "Twingate" or visit `get.twingate.com`
-2. Open the Twingate app
-3. Enter your Twingate Network name
-4. Tap **Connect**
-5. Complete authentication in the browser window that opens (uses existing IdP credentials)
-6. Browser window closes automatically; client shows "online"
-7. Close app — connection persists in background
-
-## Device Posture Checks — Unsupported on ChromeOS
-
-| Check | Reason Unsupported |
-|---|---|
-| Screen lock | ChromeOS does not expose this to Android layer |
-| Biometric configuration | ChromeOS does not expose biometric status to Android apps |
-| Hard drive encryption | ChromeOS manages disk encryption at OS level, outside Android layer |
+## Configuration Values
+None. There are no environment variables, CLI flags, or API parameters. The only input is the Twingate Network name.
 
 ## Gotchas
-- Posture checks that work on standard Android devices **will not work** on ChromeOS — same app, different behavior
-- If posture checks are enforced on Resources, ChromeOS users may be blocked from access even if the device is configured correctly
-- Authentication reuse: if already authenticated with IdP, re-login is typically not required
+- Do not create access policies that require screen lock, biometric, or disk encryption posture checks for ChromeOS devices. These checks cannot be reported, so the devices will likely fail them. (This is an inference from the unsupported-check list.)
+- Posture check availability on standard Android devices does not carry over to ChromeOS.
 
 ## Related Docs
-- Android client documentation
-- Device Posture Checks configuration
-- Identity Provider setup
+- Twingate device posture checks documentation (no URL given in source)
+- Twingate Android client documentation (no URL given in source)

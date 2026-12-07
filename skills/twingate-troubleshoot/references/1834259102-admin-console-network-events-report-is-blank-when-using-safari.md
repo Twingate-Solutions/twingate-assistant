@@ -1,38 +1,40 @@
 ---
 source: https://help.twingate.com/articles/1834259102-admin-console-network-events-report-is-blank-when-using-safari
 type: help
-fetched: 2026-11-08
-source_version: fa475007a0040ee0624eb589830b83c27c6ceef98bd64086d1c8e1e729113203
+fetched: 2026-12-06
+source_version: 8741a3aac739df3af6bcebf346390cb00c47f3275d8196490ab034764f50dfee
 trust: official
 ---
 
-# Admin Console: Network Events Report is Blank
+# Page Title
+Admin Console: Network Events Report is blank (Safari)
 
 ## Summary
-When downloading a Network Events report from the Twingate Admin Console using Safari on macOS, the downloaded file contains only CSV column headers with no data. This is a known Safari-specific bug with no current fix; use a different browser as a workaround.
+Downloading a Network Events report from the Twingate Admin Console in Safari on macOS produces an uncompressed file with only the CSV header row and no data. Other browsers return a proper gzipped report. No fix exists; the workaround is to use a different browser.
 
 ## Key Information
-- **Affected component:** Admin Console – Network Events Report
-- **Affected platform:** macOS / Safari browser
-- **Symptom:** Downloaded file has no extension and contains only the CSV header row, no event data
-- **Expected format:** `.gzip` file with full event data (works correctly in non-Safari browsers)
-- **Secondary issue:** If a `.gzip` file from a non-Safari browser is also blank, the report may not have finished generating yet
+- Applies to: Twingate Admin Console, macOS platform.
+- Safari download: file has no extension and contains only the CSV header line.
+- Non-Safari browsers (e.g., Chrome): file is gzipped (.gzip), has an extension, and contains the events.
+- If a .gzip file from a non-Safari browser is also blank, the report may not have been successfully generated yet.
 
 ## Prerequisites
-- Access to Twingate Admin Console
-- A Network Events report generated for download
+- Access to the Twingate Admin Console.
+- A generated network analytics (Network Events) report available for download.
+
+## Step-by-Step (Workaround)
+1. Generate the network analytics report in the Admin Console.
+2. Download it using a browser other than Safari (Chrome confirmed to work).
+3. If the file is still blank, wait and retry the download. The source says "Wait X minutes" without specifying a duration.
+
+## Configuration Values
+- None. No env vars, CLI flags, or API parameters are given.
 
 ## Gotchas
-- Safari strips the `.gzip` extension and decompresses (or mishandles) the file, resulting in an empty-looking CSV
-- Do not mistake a Safari-caused blank file for a report generation failure — verify with another browser first
-- If non-Safari browsers also return a blank `.gzip`, the issue is server-side report generation, not the browser
-
-## Resolution / Workaround
-1. **Use a non-Safari browser** (Chrome, Firefox, Edge, etc.) to download the Network Events report
-2. If the report is still blank in a non-Safari browser, **wait a few minutes** and retry — the report may still be generating
-
-> ⚠️ No permanent fix exists at this time. This is a known limitation with Safari's handling of gzip-compressed downloads from the Admin Console.
+- There is currently no resolution for the Safari issue.
+- Safari's output lacks a file extension and is not compressed, so it looks like a plain CSV with headers only.
+- A blank file in other browsers likely means generation is incomplete, not a browser problem.
+- The wait time in the source is a placeholder ("X minutes"), so no exact value is documented.
 
 ## Related Docs
-- Twingate Admin Console – Network Analytics
-- Twingate Help Center: [source article](https://help.twingate.com/articles/1834259102-admin-console-network-events-report-is-blank-when-using-safari)
+- None linked in the source material.

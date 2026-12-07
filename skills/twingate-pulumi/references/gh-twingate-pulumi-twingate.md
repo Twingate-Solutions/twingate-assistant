@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/pulumi-twingate
 type: github
-fetched: 2026-11-29
-source_version: ee3ef1f4b50dff5ebaa7fee25aae6eb9226f1826
+fetched: 2026-12-06
+source_version: c8594f1a986d47909d71525109c1d93f721154c0
 trust: official
 ---
 

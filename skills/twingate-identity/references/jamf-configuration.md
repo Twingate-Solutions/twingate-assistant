@@ -1,52 +1,49 @@
 ---
 source: https://www.twingate.com/docs/jamf-configuration
 type: docs
-fetched: 2026-08-14
-source_version: 85c953a7b28909619c71a2193e7941b5ee673feb6043ff8b929656eb3967e4ed
+fetched: 2026-12-06
+source_version: 812f2f46f3815daad32ed4b4ddc48211edc89178dc554bcee3be6d48078325d5
+trust: official
 ---
 
 # Jamf Configuration
 
-## Page Title
-Jamf Configuration (Twingate Device Integration)
-
 ## Summary
-Twingate integrates with Jamf to verify macOS device management status as part of Device Security policies. The integration uses the Jamf API to sync managed device serial numbers, and devices must have reported to Jamf within the last 7 days to be considered verified. Available on Business and Enterprise plans only.
+Twingate integrates with Jamf so that Jamf management can be required as a trust method in Device Security. Only Macs verified through Jamf satisfy a Trusted Profile and can access resources protected by Security Policies that use it. The integration is limited to Business and Enterprise plans.
 
 ## Key Information
-- Only **macOS** devices are supported for Jamf verification
-- Device verification requires matching serial numbers between Twingate client and Jamf-managed device list
-- Device must have **reported to Jamf within last 7 days** to be considered verified
-- Jamf verification integrates with **Trusted Profiles** → **Security Policies**
-- Initial sync takes **up to 10 minutes** after configuration
+- Plan restriction: Business and Enterprise only.
+- Twingate uses the Jamf API to pull the list of devices managed under a customer's tenant.
+- The Twingate Client reports the device serial number, which is matched against the serial numbers from Jamf.
+- A device is "Jamf verified" if it is managed by Jamf **and** has reported to Jamf within the last 7 days.
+- Jamf is selected as a trust method within Device Security, then used in Trusted Profiles, then in Security Policies.
+- Applies to macOS devices.
 
 ## Prerequisites
-- Business or Enterprise Twingate plan
-- Jamf admin credentials with API access
-- macOS devices enrolled in Jamf
+- Business or Enterprise Twingate plan.
+- A Jamf user with admin capabilities and API access.
+- Twingate admin access to Settings > Device Integration.
 
-## Step-by-Step Configuration
-
-1. In Jamf, identify/create a user with **admin capabilities and API access**
-2. In Twingate Admin Console → **Settings** → **Device Integration**
-3. Click **Connect** next to Jamf, enter Jamf credentials
-4. Verify integration status on the **Device Settings** page
-5. Navigate to **Device Security** → create/edit a **Trusted Profile** for macOS
-6. Set **Jamf** as a required Trust Method in the Trusted Profile
-7. Incorporate the Trusted Profile into a **Security Policy**
+## Step-by-Step
+1. In Jamf, choose the user credentials to use in Twingate (admin capabilities, API access).
+2. In Twingate, go to **Settings**, then **Device Integration**.
+3. Click **Connect** next to Jamf and enter the Jamf credentials.
+4. Check the Device Settings page for the integration status.
+5. Create a macOS Trusted Profile in Device Security and require Jamf as a Trust Method.
+6. Add the Trusted Profile to a Security Policy.
 
 ## Configuration Values
-- **Credentials required**: Jamf admin username/password (API access required)
-- **Sync frequency**: Periodic (post-setup delay up to 10 minutes for initial sync)
-- **Verification window**: Device must report to Jamf within **7 days**
+- Jamf credentials (entered in the Twingate admin console). No env vars, CLI flags, or API parameters are documented.
+- Verification window: device must have reported to Jamf within 7 days.
 
 ## Gotchas
-- **Initial sync delay**: Devices show incorrect state for up to 10 minutes after setup; status displays as "Waiting to sync"
-- **Recoverable errors** (Jamf API unresponsive): Integration shows last successful sync time + failure time; auto-resolves when API is reachable
-- **Unrecoverable errors** (invalid/deleted credentials or altered permissions): Integration stops retrying; admin email notification sent — requires manual reconfiguration with new API credentials
-- Serial number matching is the verification mechanism — devices not reporting their serial number correctly will fail verification
+- The initial sync can take up to 10 minutes. During this time the status shows "Waiting to sync" and devices may lack the correct Jamf verification state.
+- **Recoverable errors** (e.g. the Jamf API is unresponsive): the page shows the last successful sync and the most recent failure. Errors clear automatically once the API is reachable.
+- **Unrecoverable errors** (credentials invalid or deleted, permissions changed): the integration stops trying to connect and admins are notified by email. Reconfigure the integration with new API client information.
+- Only devices with Jamf configured will satisfy a Trusted Profile that requires Jamf.
+- Devices that have not checked in to Jamf within 7 days will fail verification.
 
 ## Related Docs
-- Device Security / Trusted Profiles documentation
-- Security Policies documentation
-- Twingate pricing page (plan eligibility)
+- Twingate pricing page (https://www.twingate.com/pricing)
+- Device Security / Trusted Profiles documentation (no URL in source)
+- Security Policies documentation (no URL in source)

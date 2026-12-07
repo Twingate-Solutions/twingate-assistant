@@ -1,8 +1,8 @@
 ---
 source: https://help.twingate.com/articles/7737674798-twingate-client-resources-stop-responding-while-the-client-shows-connected
 type: help
-fetched: 2026-11-29
-source_version: 571383a07a28c6a68ac111fb3755918c1842984d90c0d05b904beb7776192a9c
+fetched: 2026-12-06
+source_version: e26daffa2f14d7a0d85babfa936768e72ed757618179942e3beb60894345922a
 trust: official
 ---
 
@@ -10,40 +10,40 @@ trust: official
 [Twingate Client] Resources Stop Responding While the Client Shows Connected
 
 ## Summary
-Twingate Resources can stop responding while the Client still shows Connected, with no error displayed. Reconnecting the Client restores access immediately. The cause is under investigation, and Twingate is actively working on it.
+Twingate Resources can stop responding while the Client still shows Connected, with no error displayed. Reconnecting the Client restores access immediately. The cause is under investigation, and Twingate has said it will update the article as it learns more.
 
 ## Key Information
-- **Applies to:** Twingate Client and Connector; reported on macOS.
+- **Applies to:** Client and Connector components. Reported on macOS.
 - **Symptoms:**
-  - Resources hang, time out, or fail to load (web apps, git operations, internal services).
-  - The Client shows Connected throughout, with no error.
-  - Non-Twingate traffic (sites and apps that aren't Resources) works normally.
-  - The issue doesn't clear on its own. It persists until the Client is reconnected or the device is restarted.
+  - Resources hang, time out, or fail to load. This can affect web apps, git operations, and internal services.
+  - The Client shows Connected the whole time.
+  - Sites and apps that are not Twingate Resources keep working normally.
+  - The problem does not clear on its own. It lasts until the Client is reconnected or the device is restarted.
   - It is intermittent and usually affects individual users, not everyone at once.
 - **Diagnostic hint:** If disconnecting and reconnecting the Client fixes it, this issue is the most likely cause.
-- **Cause:** Under investigation. In reported cases, the affected connections pass through a Twingate Relay.
+- **Cause:** Unknown and under investigation. In reported cases, the affected connections pass through a Twingate Relay.
 
 ## Prerequisites
-None specific. Access to the affected device's Twingate Client is needed for the workaround.
+None stated.
 
 ## Step-by-Step (Workaround)
 1. Disconnect the Twingate Client.
 2. Connect it again. A full quit of the application is not required.
-3. Confirm Resource access is restored.
+3. Access to Resources is restored once the Client reconnects.
 
-If the problem occurs frequently or affects many users:
-1. Collect a Client log upload (see Related Docs).
+If the issue is frequent or affects many users:
+1. Collect a Client log upload.
 2. Note the approximate time the issue started.
 3. Contact Twingate Support with both.
 
 ## Configuration Values
-None. No env vars, CLI flags, or API parameters are documented on this page.
+None. The page lists no env vars, CLI flags, or API parameters.
 
 ## Gotchas
-- The Client UI gives no indication of failure, so the Connected status can't be used to verify health.
+- The Client UI gives no indication of the failure, so "Connected" does not mean Resources are reachable.
 - The issue can recur after a reconnect.
-- Don't confuse it with general network problems: if non-Resource traffic works but Resources don't, suspect this issue.
-- The article is still being updated, so the cause and fix may change.
+- Non-Resource traffic still works, which can make the problem look like an app or network fault.
+- There is no permanent fix yet. The reconnect is only a workaround.
 
 ## Related Docs
-- Client log upload (https://help.twingate.com/articles/8458642629-twingate-client-logs)
+- Twingate Client logs (https://help.twingate.com/articles/8458642629-twingate-client-logs): how to upload Client logs for Support.

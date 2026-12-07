@@ -1,60 +1,51 @@
 ---
 source: https://www.twingate.com/docs/admins
 type: docs
-fetched: 2026-11-19
-source_version: b47f7bfc2dfe3b0cb9e4eee2a09ed16f94a3b0fb889ee4cc10e2f4d183dfe760
+fetched: 2026-12-06
+source_version: e9273d2e69093daaa5b3ec640feed9d78d7f0d96318cf361a0a2f5559cf64744
 trust: official
 ---
 
 # Page Title
-Admins (Twingate Docs)
+Admins (Twingate Docs) — https://www.twingate.com/docs/admins
 
 ## Summary
-The user who creates a Twingate network is the only admin by default. Additional admins can be designated in the Admin Console, and each counts toward the license like any other user. Twingate offers several admin roles with different read/write permissions in the Admin Console.
+The user who creates a Twingate network is the only admin by default. Additional admins can be assigned one of several roles in the Admin Console, each with different read and write permissions. Admins count toward the license like any other user.
 
 ## Key Information
-
-Admin roles and permissions:
-
-| Role | Write | Read |
-|---|---|---|
-| Admin | Entire Admin Console | Entire Admin Console |
-| Viewer | None | All pages except Internet Security > Secure DNS, Internet Security > Client Configuration, Settings > Billing |
-| DevOps | Network tab only | Same exclusions as Viewer |
-| Internet Security | Internet Security tab only | All pages except Settings > Billing |
-| Helpdesk | Reset user MFA; verify/unverify devices; verify/unverify serial numbers; add/delete serial numbers | Same exclusions as Viewer |
-| Access Reviewer | Access Requests page only | Access Requests page only |
-| Billing | Settings > Billing page only | Settings > Billing page only |
-
-- Admins with a limited role see a role badge next to the Twingate logo in the Admin Console. Hovering over it shows the permissions.
-- If a limited-role admin tries to edit a setting their role doesn't permit, the Admin Console blocks the change and shows an error.
+- Roles and permissions:
+  - **Admin**: write and read for the entire Admin Console.
+  - **Viewer**: no write access. Reads all pages except Internet Security > Secure DNS, Internet Security > Client Configuration, and Settings > Billing.
+  - **DevOps**: writes to the Network tab only. Same read restrictions as Viewer.
+  - **Internet Security**: writes to the Internet Security tab only. Reads all pages except Settings > Billing.
+  - **Helpdesk**: can reset user MFA, verify/unverify devices, verify/unverify serial numbers, and add/delete serial numbers. Same read restrictions as Viewer.
+  - **Access Reviewer**: reads and writes the Access Requests page only.
+  - **Billing**: reads and writes the Settings > Billing page only.
+- Admins with a limited role see a badge next to the Twingate logo. Hovering over it shows the role's permissions.
+- If a limited-role admin tries to change a setting their role doesn't permit, the Admin Console blocks the change and shows an error message.
 
 ## Prerequisites
-- Existing Twingate network with an Admin-role user to assign roles.
-- The target user must exist in the Users tab.
+- Existing Twingate network with Admin Console access.
+- Admin-level permissions to assign roles.
 
-## Step-by-Step: Assigning a Role
+## Step-by-Step: Assign a Role
 1. Open the Admin Console and go to the **Users** tab.
 2. Click the user's name.
 3. Select **Manage Role**.
 4. Choose the desired role.
 
 ## Accessing the Admin Console
-- Log in at `https://your-subdomain.twingate.com`.
-- Authenticate with the configured email address via the identity provider or supported social identities for your network.
+- Sign in at `https://your-subdomain.twingate.com`, replacing `your-subdomain` with your network's subdomain.
+- Use the configured email address and the identity provider or supported social identity for your network.
 
 ## Configuration Values
-- None (no env vars, CLI flags, or API parameters on this page). Role assignment is done through the Admin Console UI.
+- No env vars, CLI flags, or API parameters are given on this page.
 
 ## Gotchas
 - Admin users consume licenses.
-- The **Billing** role is only available on tenants with a self-serve Billing page. It is not available for invoice-billed tenants, MSP portal tenants, or MSP subtenants.
-- Only Admin has full write access. Viewer, DevOps, and Helpdesk cannot see Secure DNS or Client Configuration pages.
-- Only the Internet Security role can read Secure DNS and Client Configuration besides Admin.
-- Helpdesk write access is limited to MFA resets and device/serial number verification and management.
+- The **Billing** role is only available on tenants with a self-serve Billing page. It is not offered for tenants billed via invoice, MSP portal tenants, or MSP subtenants.
+- Viewer, DevOps, and Helpdesk cannot read Secure DNS, Client Configuration, or Billing pages. Internet Security can read Secure DNS and Client Configuration but not Billing.
+- DevOps and Internet Security write access is limited to a single tab each.
 
 ## Related Docs
-- Admin Console, Users tab, and Settings > Billing documentation
-- Identity provider and social login setup
-- Device and serial number verification (Helpdesk tasks)
-- Access Requests (Access Reviewer role)
+- No related pages are linked in the source material.

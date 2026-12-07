@@ -1,79 +1,55 @@
 ---
 source: https://www.twingate.com/docs/dns-failures
 type: docs
-fetched: 2026-08-14
-source_version: c19209f19807c7ff3f143153917f350ac98d335005cd8e23380977b90a25af1e
+fetched: 2026-12-06
+source_version: f646b4be5061bd2d92379471860bb8b15cc2015d87817b133b749708a38d8842
+trust: official
 ---
 
-# DNS Failures - Twingate Troubleshooting
-
-## Page Title
-DNS Failures: How to Troubleshoot User DNS Issues
+# DNS Failures
 
 ## Summary
-Twingate intercepts DNS queries for protected Resources and forwards them to a Connector for internal resolution. DNS failures prevent users from obtaining correct IP addresses for Resources. This guide covers diagnosing and resolving DNS issues at the Client, network, and Connector levels.
+Troubleshooting guide for user DNS issues with Twingate. The Client intercepts DNS queries for protected Resources and forwards them to a Connector, which resolves names via internal DNS servers. Failures at either step prevent users from getting a usable IP address.
 
 ## Key Information
-- Twingate reserves `100.96.0.0/12` (range: `100.96.0.0`–`100.127.255.255`) for internal virtual IPs
-- Successful Client DNS interception returns a CGNAT IP in the `100.96.0.0/12` range
-- "DNS lookup error" in Activity report = Connector-side failure (not Client)
-- Multiple active NICs on same subnet can cause unpredictable DNS/routing behavior
+- **Symptoms:**
+  - Browser errors such as `DNS_PROBE_FINISHED_NXDOMAIN` or "This site can't be reached."
+  - Desktop or mobile apps log "host not found" or "cannot resolve hostname."
+  - The Admin Console **Activity** report shows "DNS lookup error" events for the Resource.
+- **Correct behavior:** `nslookup <resource_fqdn>` on the client returns an IP in `100.96.0.0/12` (CGNAT range), a virtual IP showing the Client recognized a protected Resource.
+- **Incorrect behavior:** A timeout, public IP, or error means the Client is not intercepting the request. Causes include a misdefined Resource, the user not belonging to a Group with access, or a Client issue.
+- **"DNS lookup error" in Activity:** The Client reached the Connector, but the Connector could not resolve the name. The problem is on the Connector side.
+- If the Client resolves to a `100.x.x.x` address but the connection still fails, the issue is further down the path (Connector or the network route to it).
 
-## Common Symptoms
-- Browser errors: `DNS_PROBE_FINISHED_NXDOMAIN` or "This site can't be reached"
-- App logs: "host not found" or "cannot resolve hostname"
-- Activity report shows "DNS lookup error" status for Resource
+## Prerequisites
+- Access to the affected user's device (command line).
+- Access to the Connector host.
+- Admin Console access to check Resource definitions, Group membership, and Activity reports.
 
 ## Step-by-Step Troubleshooting
-
-### 1. Test DNS on Client Device
-```bash
-nslookup <resource_fqdn>
-# e.g., nslookup jira.mycompany.internal
-```
-- **Pass**: Returns IP in `100.96.0.0/12` → Client intercepting correctly
-- **Fail**: Timeout, public IP, or error → Resource misconfigured, user not in authorized Group, or Client issue
-
-### 2. Check for CGNAT IP Conflicts
-```bash
-# Windows
-ipconfig /all
-
-# macOS
-scutil --dns
-```
-- Check assigned IPs and DNS server addresses
-- If any fall in `100.96.0.0–100.127.255.255` (excluding Twingate adapter) → conflict exists
-- **Fix**: Set DNS to public resolver: Google (`8.8.8.8`, `8.8.4.4`) or Quad9 (`9.9.9.9`)
-
-### 3. Test DNS on Connector Host
-```bash
-nslookup <resource_fqdn>
-# or
-dig <resource_fqdn>
-```
-- Run from Connector host when Activity report shows "DNS lookup error"
-- **Fix if fails**: Edit `/etc/resolv.conf`, check cloud VPC DNS settings, verify network path to internal DNS servers
-- **Best practice**: Disable all but one Connector when troubleshooting to isolate to single host
-
-### 4. Check Multiple Active Network Interfaces
-- Applies to Windows and Linux with both Ethernet and Wi-Fi active on same subnet
-- **Fix**: Update NIC drivers (especially Realtek chipsets); disconnect one interface
+1. **Test resolution on the client:** run `nslookup <resource_fqdn>` (e.g., `nslookup jira.mycompany.internal`). Check that the result is in `100.96.0.0/12`.
+2. **Check for CGNAT conflicts:** Twingate reserves `100.96.0.0/12` (`100.96.0.0`–`100.111.255.255`).
+   - Windows: `ipconfig /all`
+   - macOS: `scutil --dns`
+   - If any local IP or DNS server address (other than the Twingate adapter) is in that range, there is a conflict.
+   - Fix: set the device's DNS manually to a public provider outside the range.
+3. **Check resolution on the Connector host:** run `nslookup <resource_fqdn>` or `dig <resource_fqdn>`.
+   - If it fails, fix the host's DNS: `/etc/resolv.conf` on Linux, VPC DNS settings in the cloud, or the network path to internal DNS servers.
+   - If the Remote Network has multiple Connectors, temporarily stop all but one to isolate the problem.
+4. **Check for multiple active network interfaces:** wired and wireless on the same subnet can cause unpredictable routing and DNS (mainly Windows and Linux).
+   - Fix: update NIC drivers (especially Realtek).
+   - Workaround: disconnect one interface.
 
 ## Configuration Values
-| Item | Value |
-|------|-------|
-| Twingate CGNAT range | `100.96.0.0/12` |
-| Conflict range | `100.96.0.0`–`100.127.255.255` |
-| Google DNS fallback | `8.8.8.8`, `8.8.4.4` |
-| Quad9 DNS fallback | `9.9.9.9` |
+- Twingate CGNAT range: `100.96.0.0/12`
+- Example public DNS fallbacks: Google `8.8.8.8`, `8.8.4.4`; Quad9 `9.9.9.9`
+- Linux resolver config: `/etc/resolv.conf`
 
 ## Gotchas
-- CGNAT conflicts are commonly overlooked; ISPs sometimes use this range
-- If DNS resolves to `100.x.x.x` but connection still fails → problem is at Connector or network routing layer, not DNS
-- "DNS lookup error" in Activity report specifically indicates Connector-side failure, not Client-side
+- CGNAT conflicts with the user's local network or ISP are often overlooked.
+- A "DNS lookup error" in Activity is not a Client problem; check the Connector host.
+- With several Connectors, a single misconfigured host can cause intermittent failures. Isolate by running only one.
+- Dual active NICs can cause DNS problems.
 
 ## Related Docs
-- How DNS Works with Twingate
-- Connector deployment and configuration
-- Activity report / Admin Console monitoring
+- How DNS Works with Twingate (https://www.twingate.com/docs/how-dns-works-with-twingate)

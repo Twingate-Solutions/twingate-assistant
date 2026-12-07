@@ -1,67 +1,65 @@
 ---
 source: https://www.twingate.com/docs/intune-configuration
 type: docs
-fetched: 2026-08-14
-source_version: 0834442d186fb0dd23c9e40f92592dc45a751f0a3819b419a48d39deab95d4ca
+fetched: 2026-12-06
+source_version: 0f0cc8ad104e9407b323cdcc6c18f4116ae8e91db6aa91ce95cfbc12f7255cb8
+trust: official
 ---
 
 # Intune Configuration
 
-## Page Title
-Twingate Intune Integration Configuration
-
 ## Summary
-Twingate integrates with Microsoft Intune via API to verify device compliance as part of Device Security policies. Devices are validated by matching serial numbers against Intune-managed devices and checking compliance status. Available on Business and Enterprise plans only.
+Twingate integrates with Microsoft Intune so admins can require Intune-managed devices as a trust method in Device Security Trusted Profiles, which feed into Security Policies. Twingate pulls the managed-device list via the Intune API and matches it against serial numbers reported by the Twingate Client. Available on Business and Enterprise plans only. Applies to Mac and Windows devices.
 
 ## Key Information
-- Supports **macOS and Windows** devices only
-- Device verification requires all three conditions:
-  - Managed by Intune
-  - Reported to Intune within **last 7 days**
-  - Compliance state is **Compliant** or **In-grace period**
-- Twingate pulls device list via Intune API; Client matches device serial numbers
-- Integration status shows on Device Settings page after configuration
+- Twingate calls the Intune API to list devices in the customer's tenant, then matches the serial number returned by the Client.
+- A device is "Intune-verified" only if all of these are true:
+  - It is managed by Intune.
+  - It has reported to Intune within the last 7 days.
+  - Its Intune Compliance State is **Compliant** or **In-grace period**.
+- Only verified Mac and Windows devices satisfy a Trusted Profile that requires Intune.
 
 ## Prerequisites
-- Business or Enterprise Twingate plan
-- Azure AD App Registration with:
-  - `DeviceManagementManagedDevices.Read.All` (Delegated permissions)
-  - `DeviceManagementManagedDevices.Read.All` (Application permissions)
-  - Admin consent granted
-- Azure credentials: Client ID, Client Secret (Value), Directory (Tenant) ID
+- Twingate Business or Enterprise plan.
+- Azure portal access, with permission to register apps and grant admin consent.
+- Devices (macOS/Windows) enrolled in Intune.
 
 ## Step-by-Step
 
-### Azure Setup
-1. Azure Portal → Azure Active Directory → App registrations → New registration
-2. API permissions → Add `Microsoft Graph` > Delegated → `DeviceManagementManagedDevices.Read.All`
-3. Add `Microsoft Graph` > Application → `DeviceManagementManagedDevices.Read.All`
-4. Grant admin consent
-5. App registration Overview → Client credentials → New client secret
-6. **Save the secret Value immediately** (not accessible again)
-7. Save `Application (client) ID` and `Directory (tenant) ID`
+**A. Create Azure credentials**
+1. Azure portal → Azure Active Directory → App registrations → create a new registration.
+2. Go to API permissions → Add a permission → Microsoft Graph → **Delegated permissions** → `DeviceManagementManagedDevices.Read.All`.
+3. Add another permission → Microsoft Graph → **Application permissions** → `DeviceManagementManagedDevices.Read.All`.
+4. Click **Grant admin consent for…**.
+5. On the app's Overview page → Client credentials → create a new client secret. Save the **Value** immediately.
+6. From Overview, save the **Application (client) ID** and **Directory (tenant) ID**.
 
-### Twingate Setup
-1. Settings → Device Integration → Connect (next to Intune)
-2. Input Client ID, Client Secret, Tenant ID
-3. Create Trusted Profile requiring Intune as Trust Method
-4. Apply Trusted Profile to Security Policies
+**B. Connect in Twingate**
+1. Settings → Device Integration.
+2. Click **Connect** next to Intune and enter the credentials.
+3. The Device Settings page shows integration status.
+
+**C. Use in policy**
+1. Create a Trusted Profile for macOS and/or Windows.
+2. Require Intune as a Trust Method.
+3. Add the Trusted Profile to a Security Policy.
 
 ## Configuration Values
-| Parameter | Source |
-|-----------|--------|
-| Application (client) ID | Azure App Registration Overview |
-| Client Secret Value | Azure App Registration → Client credentials |
-| Directory (tenant) ID | Azure App Registration Overview |
+- Application (client) ID
+- Directory (tenant) ID
+- Client secret Value
+- Graph permission: `DeviceManagementManagedDevices.Read.All` (both Delegated and Application)
 
 ## Gotchas
-- Initial sync shows **"Waiting to sync"** — devices may show incorrect state for a few minutes; wait for sync to complete
-- `Intune not verified` reasons: not Intune-managed, non-compliant state, stale (>7 days), serial number unreadable, Intune data unretrievable
-- **Recoverable errors** (API unresponsive): integration pauses, retries automatically; last successful sync time displayed
-- **Unrecoverable errors** (invalid/deleted credentials, altered permissions): integration stops entirely, admin email notification sent — requires full reconfiguration with new API credentials
-- Only serial number matching is used — no other device identifiers
+- The client secret Value cannot be viewed again after leaving the page.
+- Admin consent must be granted for the permissions.
+- After setup, status shows "Waiting to sync" for a few minutes; devices may show the wrong verification state until the first sync completes.
+- Devices show **Intune not verified** if: not managed by Intune, non-compliant state, no report in 7 days, or Twingate could not retrieve the serial number or Intune data from the device.
+- Recoverable errors (e.g., Intune API unresponsive): sync shows as failed with the last successful sync time, and resolves automatically.
+- Unrecoverable errors (credentials invalid or deleted, permissions changed): Twingate stops trying to connect and emails admins. Reconfigure the integration with new API client information.
 
 ## Related Docs
-- Device Security / Trusted Profiles documentation
-- Security Policies configuration
-- Twingate pricing page (plan eligibility)
+- Twingate pricing page (https://www.twingate.com/pricing)
+- Device Security / Trusted Profiles
+- Security Policies
+- Device Integration settings

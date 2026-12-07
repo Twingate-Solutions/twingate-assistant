@@ -1,69 +1,63 @@
 ---
 source: https://www.twingate.com/docs/windows-managed-devices
 type: docs
-fetched: 2026-10-25
-source_version: 1850e80182ad757d75b6903541366e42f1fc2bfd0b7846bef6742550f5a7372f
+fetched: 2026-12-06
+source_version: 5e09b6eb3e0620c27e3adf3d68b636bd5a6455b525fcf1c424533c426e03dba9
 trust: official
 ---
 
 # Windows Managed Devices
 
 ## Summary
-Twingate Windows Client is available as EXE (recommended) or MSI packages for managed device deployment. EXE includes the .NET runtime automatically; MSI requires manual .NET runtime installation. Both support command-line parameters for silent/automated deployments via MDM solutions.
+The Twingate Windows Client ships as an EXE and an MSI, both supporting the same command line parameters, for deployment through MDM tools such as Microsoft Intune. The EXE bundles the required .NET runtime and is the recommended format. The MSI requires the runtime to be installed separately.
 
 ## Key Information
-- **EXE**: Recommended — bundles required .NET Desktop Runtime, installs automatically
-- **MSI**: Requires separate .NET runtime deployment before client installation
-- Both formats support identical command-line parameters
-- Clients older than 12 months are unsupported and cannot connect
+- **EXE (recommended):** includes and auto-installs the .NET Desktop Runtime. Download: https://api.twingate.com/download/windows
+- **MSI:** does not include the runtime. Download: https://api.twingate.com/download/windows?installer=msi
+- **Runtime by Client version (x64):**
+  - Releases from Nov 2024 to Oct 22, 2026: .NET 8.0 Desktop Runtime
+  - Releases from Oct 22, 2026 onward: .NET 10 Desktop Runtime
+- Microsoft ends .NET 8 support on Nov 10, 2026.
+- EXE deployments are unaffected by the .NET 10 move. MSI deployments must install .NET 10 before rolling out the new Client.
+- Third-party MDMs: deploy the EXE or MSI with the command line options below.
+- Chocolatey (Early Access): `choco install twingate`. Packages are not part of the automated release pipeline, so updates may be delayed.
+- Changelog: https://www.twingate.com/changelog/clients
 
-## .NET Runtime Requirements
-| Client Version | Required Runtime |
+## Prerequisites
+- MSI deployments: .NET 8.0 or .NET 10 Desktop Runtime (x64), depending on Client version.
+  - .NET 10: https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+  - .NET 8: https://dotnet.microsoft.com/en-us/download/dotnet/8.0
+- An MDM solution, or a script-based deployment method.
+
+## Configuration Values (command line options, both EXE and MSI)
+| Option | Effect |
 |---|---|
-| November 2024 – October 22, 2026 | .NET 8.0 Desktop Runtime (x64) |
-| October 22, 2026 onward | .NET 10 Desktop Runtime (x64) |
+| `/quiet` | Silent install; suppresses dialog and accepts the user terms of service |
+| `network=<name>` | Pre-configures the Twingate Network name |
+| `auto_update=true` | Reconnects using the existing session after an update |
+| `no_optional_updates=true` | Disables user-triggered updates |
+| `ncsi_global_dns=true` | Enables NCSI_GlobalDns; use if users see a false "No internet" status while connected |
+| `TUN_DRIVER=Wintun` | Selects the Wintun driver. Default is TunTap |
 
-## Command-Line Parameters
-
-| Parameter | Description |
-|---|---|
-| `/quiet` | Silent install; auto-accepts ToS |
-| `network=<name>` | Pre-configures Twingate network (e.g., `beamreach.twingate.com`) |
-| `auto_update=true` | Reconnects existing session after update |
-| `no_optional_updates=true` | Disables user-triggered update prompts |
-| `ncsi_global_dns=true` | Fixes false "No internet" NCSI warnings |
-| `TUN_DRIVER=Wintun` | Use Wintun driver (default: TunTap) |
-
-## Example Command
+**Example:**
 ```
 TwingateWindowsInstaller.exe /quiet network=beamreach.twingate.com no_optional_updates=true auto_update=true
 ```
-Run on existing installation: performs in-place upgrade and restores session via `auto_update=true`.
-
-## Prerequisites
-- Windows device enrolled in MDM (Intune, Endpoint Manager, or third-party)
-- MSI only: install appropriate .NET Desktop Runtime (x64) **before** deploying client
-
-## Deployment Paths
-1. **Microsoft Intune**: Follow [Intune & Endpoint Manager guide](https://www.twingate.com/docs) for dedicated instructions
-2. **Third-party MDM**: Deploy EXE/MSI with above CLI flags per your MDM's software deployment docs
-3. **Chocolatey** (Early Access — delayed releases): `choco install twingate`
+Run on a device that already has the Client, this performs an in-place update. With `auto_update=true`, the user is logged back into the existing session.
 
 ## Gotchas
-- **MSI + .NET 10**: Must pre-install .NET 10 runtime before rolling out October 2026+ client versions; EXE handles this automatically
-- **`no_optional_updates=true` required** when users lack local admin rights — otherwise users see update prompts they cannot act on
-- If disabling user-triggered updates, **establish an MDM push process**; clients >12 months old stop working
-- Chocolatey packages may lag behind official releases (not in automated release pipeline)
-
-## Downloads
-- EXE (latest): https://www.twingate.com/download (latest)
-- MSI (latest): linked from Twingate downloads page
-- .NET 10 Desktop Runtime (x64): Microsoft download center
-- .NET 8.0 Desktop Runtime (x64): Microsoft download center
-- Public changelog
+- **Local admin rights:** user-triggered updates require admin authorization.
+  - If users have local admin, leave optional updates enabled (the default).
+  - If users lack local admin, set `no_optional_updates=true`. Otherwise they get update prompts they can't act on, and you must push updates via MDM.
+- Clients older than 12 months are not supported and cannot connect. If you disable user updates, keep a regular MDM update process.
+- MSI deployments will break on the .NET 10 Client release if the runtime isn't pre-installed.
+- The installer defaults to TunTap if `TUN_DRIVER` is omitted.
 
 ## Related Docs
-- Microsoft Intune & Endpoint Manager guide
-- Intune custom PowerShell script guide
-- Windows Client Migration to .NET 10
-- User Terms of Service
+- Windows Client Migration to .NET 10 (https://www.twingate.com/docs/windows-client-dotnet-10)
+- Microsoft Intune & Endpoint Manager guide (https://www.twingate.com/docs/deploy-twingate-client-with-microsoft-endpoint-manager)
+- Intune custom script guide (https://www.twingate.com/docs/deploy-twingate-client-with-microsoft-endpoint-manager#deploying-the-twingate-client-with-a-custom-script). It has an example script that installs both .NET and the MSI.
+- Microsoft Intune app deployment (https://docs.microsoft.com/en-us/mem/intune/apps/apps-windows-10-app-deploy)
+- NCSI_GlobalDns policy (https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-ncsi#ncsi_globaldns)
+- Twingate user terms of service (https://www.twingate.com/terms/user)
+- Chocolatey install instructions (https://chocolatey.org/install)
