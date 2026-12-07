@@ -557,6 +557,34 @@ docs:
     skill: twingate-architect
     keywords: [RWX, sandbox, coding agents, rwx sandbox exec, sandbox.yml, twingate/setup, vault, Service Key, headless Client, ready-check]
 
+  - url: https://www.twingate.com/docs/coding-agents-with-twingate
+    skill: twingate-architect
+    keywords: [coding agents, sandbox, generic sandbox, build stage, start stage, Service Key, TWINGATE_SERVICE_KEY, twingate setup --headless, service-start, userspace networking, not-running]
+
+  - url: https://www.twingate.com/docs/cursor-with-twingate
+    skill: twingate-architect
+    keywords: [Cursor, cloud agents, coding agents, environment.json, Runtime Secret, Build Secret, Allow all network access, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/depot-with-twingate
+    skill: twingate-architect
+    keywords: [Depot, Managed Agents, coding agents, run secret, setup script, Send only to hosts, network policy, 401 Unauthorized, Service Key]
+
+  - url: https://www.twingate.com/docs/devin-with-twingate
+    skill: twingate-architect
+    keywords: [Devin, coding agents, blueprint, blueprint.yaml, initialize, knowledge entry, snapshot build, Partial build, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/e2b-with-twingate
+    skill: twingate-architect
+    keywords: [E2B, sandbox, coding agents, E2B SDK, E2B template, E2B secrets, connect_to_twingate, BYOP proxy, Service Key]
+
+  - url: https://www.twingate.com/docs/factory-with-twingate
+    skill: twingate-architect
+    keywords: [Factory, Droid, Droid Computer, coding agents, Environment setup script, Computer not found, factory-user, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/modal-with-twingate
+    skill: twingate-architect
+    keywords: [Modal, sandbox, coding agents, runtime vm, gVisor, TUN device, modal.Secret, block_network, outbound_policy, Service Key]
+
   - url: https://www.twingate.com/docs/homelab-step-by-step
     skill: twingate-architect
     keywords: [homelab, home network, remote access, family access, no port forwarding, zero trust, "self-hosted", NAS]

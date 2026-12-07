@@ -6,8 +6,6 @@ source_version: 30ad7290b7d875c21363c9110342be56a0130c74d75668127d2d13f87b9204c2
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from Depot Managed Agents
 
 ## Summary

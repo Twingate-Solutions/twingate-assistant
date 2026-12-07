@@ -6,8 +6,6 @@ source_version: 9898a8c531037c31e0e10956403f0b671438c88d3d7b402cd6a46afefae00e6a
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from Modal Sandboxes
 
 ## Summary

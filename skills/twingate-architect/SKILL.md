@@ -8,11 +8,12 @@ description: >
   Relay, Remote Network topology, Resource definition strategy, or deployment sequencing
   concepts. For a guided rollout, pair with twingate-onboarding. Also activate for
   community/reference deployment patterns: exposing a self-hosted AI chat assistant
-  (OpenClaw, WhatsApp/Telegram bots) with no public inbound ports, private Railway/PaaS app
-  deployment with zero-ingress, or "what does the twingate-assistant plugin itself do"
-  meta-questions. Also activate for coding agents (Claude Code, Codex, Cursor, Devin) or
-  Daytona/RWX sandboxes reaching private resources, and for the Partner API (X-PARTNER-ID,
-  mspNetworkCreate, MSP Portal provisioning for distributors/MSSPs).
+  (OpenClaw, WhatsApp/Telegram bots) with no public inbound ports, private Railway/PaaS
+  apps with zero ingress, or "what does the twingate-assistant plugin itself do"
+  meta-questions. Also activate for coding agents (Claude Code, Codex, Cursor, Devin,
+  Factory) or Daytona/RWX/E2B/Modal/Depot sandboxes reaching private resources, and for
+  the Partner API (X-PARTNER-ID, mspNetworkCreate, MSP Portal provisioning for
+  distributors/MSSPs).
 ---
 
 ## Role
@@ -71,6 +72,7 @@ architectural details live in the file bodies, so a filename scan alone will mis
 grep -ril "openclaw" references/       # -> gh-twingate-community-openclaw-secure-access.md
 grep -ril "railway" references/        # -> gh-twingate-solutions-railway-private-web-app.md
 grep -ril "daytona" references/        # -> coding-agents-use-case.md, daytona-with-twingate.md
+grep -ril "gvisor" references/         # -> modal-with-twingate.md
 grep -ril "nat traversal" references/
 ```
 
@@ -133,7 +135,14 @@ of file live there:
 | Game streaming | `game-streaming-remote.md`, `game-streaming-apollo.md`, `game-streaming-sunshine.md`, `game-streaming-duo.md` |
 | Minecraft servers (homelab use case) | `minecraft-guides.md`, `minecraft-server.md`, `minecraft-server-linux.md`, `minecraft-bedrock-server.md`, `minecraft-bedrock-server-linux.md`, `minecraft-forge-server.md`, `minecraft-forge-server-linux.md` |
 | AI / LLM / MCP access | `llms.md`, `remote-llm-access.md`, `remote-mcp-access.md` |
-| **Coding agents reaching private Resources** — local agents (Claude Code, Codex CLI, Cursor) inherit the developer's Client and access; cloud/self-hosted agents (Devin, Cursor cloud, Devin Outposts) run the headless Client as a Service with a per-platform Service Key | `coding-agents-use-case.md`, then `services.md`, `linux-headless.md`; for agent `kubectl` access via the Gateway, `skills/twingate-kubernetes/references/kubernetes-agent-access.md` |
+| **Coding agents reaching private Resources** — local agents (Claude Code, Codex CLI, Cursor) inherit the developer's Client and access; cloud/self-hosted agents (Devin, Cursor cloud, Factory, Devin Outposts) run the headless Client as a Service with a per-platform Service Key. Per-platform setup rows follow | `coding-agents-use-case.md`, then `services.md`, `linux-headless.md`; for agent `kubectl` access via the Gateway, `skills/twingate-kubernetes/references/kubernetes-agent-access.md` |
+| **Agent sandbox setup — any platform without its own guide** (generic build-stage/start-stage pattern: install the Client at build, `twingate setup --headless -` at each start, never bake the key into an image; `service-start` when there is no systemd, userspace networking when there is no `/dev/net/tun`/`NET_ADMIN`, placeholder secrets, `not-running` after sleep) | `coding-agents-with-twingate.md` |
+| **Agent setup — Cursor cloud agents** (`.cursor/environment.json` `install`/`start`, Runtime Secret vs Build Secret, "Allow all network access", failed Build reusing the last good one; not the Cursor editor/CLI or self-hosted machines) | `cursor-with-twingate.md` |
+| **Agent setup — Devin sessions** (blueprint `initialize` installs, `knowledge` entry connects, `.devin/blueprint.yaml`, `Partial` build, repo vs org secret conflicts, `not-running` after wake; not Devin Outposts or the Devin CLI) | `devin-with-twingate.md` |
+| **Agent setup — Factory Droid sessions** (Factory secret as one-line JSON via `jq -c`, Environment setup script installs only, `Computer not found` / failed build when setup or start is in the script, personal secret overriding org secret) | `factory-with-twingate.md` |
+| **Agent setup — Depot Managed Agents** (run secret `TWINGATE_SERVICE_KEY` with "Send only to hosts" empty, connection setup script with 30s online wait, `401 Unauthorized`, network policies, `/workspace/.depot-setup/setup.log`) | `depot-with-twingate.md` |
+| **Agent sandbox setup — E2B** (E2B SDK `connect_to_twingate` helper, E2B secrets only injected into outbound HTTPS so unusable for the key, keep setup out of templates, BYOP proxy / allow lists breaking install) | `e2b-with-twingate.md` |
+| **Agent sandbox setup — Modal** (`runtime="vm"` required — gVisor fails with `Failed to initialize Network Manager(TUN device)`, Client installed in the image, `modal.Secret.from_dict`, never snapshot a connected sandbox, `block_network`/`outbound_policy`) | `modal-with-twingate.md` |
 | **Agent sandbox setup — Daytona** (Daytona SDK `connect_to_twingate` helper, Tier 3+ org, `networkBlockAll`/allow lists blocking install, Daytona secret is a placeholder → `Invalid service key`, `not-running` after sandbox restart) | `daytona-with-twingate.md` |
 | **Agent sandbox setup — RWX** (`.rwx/sandbox.yml`, `twingate/setup` package, `TWINGATE_SERVICE_KEY` in an RWX vault, background-process ready-check, `rwx sandbox exec --reset`) | `rwx-with-twingate.md` |
 | Use-case overviews (infra access, internet security, device controls, IP-based) | `use-cases.md`, `guides.md`, `infra-access-use-case.md`, `internet-security-use-case.md`, `device-controls-use-case.md`, `ip-based-access-use-case.md`, `compliance-use-case.md` |

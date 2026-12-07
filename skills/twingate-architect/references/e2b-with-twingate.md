@@ -6,8 +6,6 @@ source_version: c21bb1654186a9a8ca761abf8f7685401513c926285ebd0f584642d9da1ec771
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from E2B Sandboxes
 
 ## Summary

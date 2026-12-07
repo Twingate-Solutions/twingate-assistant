@@ -6,8 +6,6 @@ source_version: 1ffaea3b20e92d583ecb9b88a09dcd24da38d0c075bf0ef08286dc5715d7386d
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from Coding Agent Sandboxes
 
 ## Summary

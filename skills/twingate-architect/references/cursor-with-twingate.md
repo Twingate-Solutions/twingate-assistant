@@ -6,8 +6,6 @@ source_version: 8206d020c04f3a53c416eec5e66fc53f48c273880f353ce28b99c233470bc3d0
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from Cursor Cloud Agents
 
 ## Summary

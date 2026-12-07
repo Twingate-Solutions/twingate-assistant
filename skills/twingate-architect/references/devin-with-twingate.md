@@ -6,10 +6,7 @@ source_version: f75ae0ed119e0cfeb2c16256e4148b6d3bc6efe6ba50dd86026f17e8418247aa
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
-# Page Title
-Access Private Resources from Devin Sessions
+# Access Private Resources from Devin Sessions
 
 ## Summary
 Cloud Devin sessions run on a Linux VM outside your private network. This setup has each session's VM connect to Twingate as a Service, so Devin can reach only the Resources assigned to that Service. The Client is installed during the snapshot build and started at session start using a Service Key stored as a Devin secret.

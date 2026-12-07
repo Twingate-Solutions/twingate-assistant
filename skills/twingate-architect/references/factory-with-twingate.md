@@ -6,10 +6,7 @@ source_version: 4ac443d3d1015f81f06d69bc329264516cd0c181fda53f51289964db7cc406df
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
-# Page Title
-Access Private Resources from Factory Droid Sessions
+# Access Private Resources from Factory Droid Sessions
 
 ## Summary
 Explains how to connect Factory-hosted Droid sessions to Twingate so each session's Droid Computer reaches only the private Resources assigned to a Twingate Service. The Service Key is stored as a Factory secret, and the Linux Client is installed, set up, and started in each session.
