@@ -12,9 +12,9 @@ Findings carry one of two severities:
 - ``BLOCK`` — the text reads as an attempt to reprogram/redirect the agent
   that will later read this reference file (prompt injection). The caller
   must not write the file.
-- ``FLAG`` — a pipe-to-shell install pattern, or a link to a host outside the
-  known-good allowlist. The caller still writes the file, but records the
-  finding for the run's security review report.
+- ``FLAG`` — a pipe-to-shell install pattern, or a link that is neither on a
+  known-good host nor an individually approved URL. The caller still writes
+  the file, but records the finding for the run's security review report.
 
 Nothing here fetches, writes files, or calls the network — it is a pure
 function over a string.
@@ -73,6 +73,130 @@ ALLOWED_LINT_HOSTS: frozenset[str] = frozenset(
         "jumpcloud.com",
         "cloudflare.com",
         "nextdns.io",
+    }
+)
+
+# Exact URLs (as matched by _URL_RE, trailing punctuation included) that were
+# reviewed in a security report and accepted. Use this for one-off links whose
+# host is not trusted enough to allow wholesale via ALLOWED_LINT_HOSTS.
+ALLOWED_LINT_URLS: frozenset[str] = frozenset(
+    {
+        'http://127.0.0.1:9999',
+        'http://`',
+        'http://employeeportal`',
+        'http://localhost:3000,',
+        'http://localhost:4000/partners`',
+        'http://localhost:8080.',
+        'http://prometheus:9090`,',
+        'http://twingate-client:9999`',
+        'http://twingate-client:9999`.',
+        'http://www.apple.com/DTDs/PropertyList-1.0.dtd',
+        'http://www.simplecloud.info',
+        'http://{internal_ip',
+        'https://.twingate.com`,',
+        'https://10.1.1.15',
+        'https://`',
+        'https://adguard.com/en/download.html',
+        'https://api.curseforge.com',
+        'https://artifacthub.io/',
+        'https://autoco.twingate.com`',
+        'https://business.apple.com',
+        'https://cert-manager.io',
+        'https://chocolatey.org/install',
+        'https://chromeenterprise.google/policies/#LocalNetworkAccessAllowedForUrls',
+        'https://chromeenterprise.google/policies/#LocalNetworkAccessRestrictionsEnabled',
+        'https://continue.dev/',
+        'https://datatracker.ietf.org/doc/html/rfc6762',
+        'https://depot.dev/docs/managed-agents/overview',
+        'https://depot.dev/docs/network-policies',
+        'https://developer.apple.com/system-extensions/',
+        'https://docker-minecraft-server.readthedocs.io/',
+        'https://docker-minecraft-server.readthedocs.io/en/latest/types-and-platforms/mod-platforms/auto-curseforge/',
+        'https://docs.asciinema.org/manual/asciicast/v2/',
+        'https://docs.devin.ai/onboard-devin/vpn',
+        'https://docs.e2b.dev',
+        'https://docs.e2b.dev/network/internet-access',
+        'https://docs.factory.com/environments/run-droids',
+        'https://docs.microsoft.',
+        'https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/private-endpoints-autonomous.html#GUID-60FE6BFD-B05C-4C97-8B4A-83285F31D575',
+        'https://doh.autoco.internal/dns-query`',
+        'https://doh.example/query?deviceHostname=${deviceHostname',
+        'https://doh.example/query?deviceHostname=alexs-macbook-pro.local`.',
+        'https://echo.cluster.internal/headers`',
+        'https://en.wikipedia.org/wiki/Top-level_domain#Reserved_domains',
+        'https://files.minecraftforge.net',
+        'https://formulae.brew.sh/formula/nmap',
+        'https://get.twingate.com`',
+        'https://golang.org/doc/install',
+        'https://grafana.cluster.internal`',
+        'https://graphviz.org/',
+        'https://helm.vector.dev`,',
+        'https://help.dnsfilter.com',
+        'https://help.dnsfilter.com/hc/en-us/articles/1500008110461-Network-Deployment-Guide',
+        'https://help.dnsfilter.com/hc/en-us/articles/1500008110501-DNS-Relay-Deployment-Guide',
+        'https://help.dnsfilter.com/hc/en-us/articles/1500008110762-dns-over-tls',
+        'https://help.dnsfilter.com/hc/en-us/articles/4516775372051-DNSFilter-Deployment-Options#heading-2',
+        'https://imazing.com/profile-editor',
+        'https://it-training.apple.com/tutorials/deployment/dm105/',
+        'https://kb.netgear.com/000061032/NETGEAR-Armor-is-blocking-URLs-that-I-want-to-access-what-do-I-do',
+        'https://kubernetes.default.svc.cluster.local`',
+        'https://learn.jamf.com/en-US/bundle/jamf-pro-documentation-current/page/Package_Management.html',
+        'https://linux.die.net/man/8/iptables',
+        'https://man7.org/linux/man-pages/man5/resolv.conf.5.html',
+        'https://modal.com/docs/guide/sandbox-networking',
+        'https://mozilla.github.io/policy-templates/',
+        'https://my-k8s-cluster.int`',
+        'https://netplan.io/',
+        'https://nmap.org',
+        'https://nmap.org/download.html',
+        'https://ollama.ai/',
+        'https://onelogin.service-now.com/kb_view_customer.do?sysparm_article=KB0010298',
+        'https://prometheus-operator.dev/docs/getting-started/installation/',
+        'https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/',
+        'https://prometheus.io/docs/prometheus/latest/configuration/configuration/#static_config',
+        'https://smallstep.com/blog/diy-single-sign-on-for-ssh/',
+        'https://smallstep.com/docs/step-cli/installation/',
+        'https://smallstep.com/solutions/smallstep-ssh/',
+        'https://staging.internal.example.com',
+        'https://support.apple.com/en-us/101903',
+        'https://support.kandji.io',
+        'https://support.kandji.io/support/solutions/articles/72000558748-custom-apps-overview',
+        'https://support.mozilla.org/en-US/kb/control-personal-device-local-network-permissions-firefox',
+        'https://techzone.omnissa.com/deploying-third-party-macos-applications-workspace-one-operational-tutorial#deploying-non-app-store-macos-apps',
+        'https://tools.ietf.org/html/rfc7644#section-3.11',
+        'https://tools.ietf.org/html/rfc7644#section-3.12',
+        'https://tools.ietf.org/html/rfc7644#section-3.4.2.3',
+        'https://tools.ietf.org/html/rfc7644#section-3.4.2.5',
+        'https://tools.ietf.org/html/rfc7644#section-3.4.3',
+        'https://tools.ietf.org/html/rfc7644#section-3.7',
+        'https://tools.ietf.org/html/rfc7644#section-3.9',
+        'https://tools.ietf.org/html/rfc7644#section-8.1',
+        'https://twingate.com`',
+        'https://twingate.com`,',
+        'https://twingate.github.io/helm-charts',
+        'https://twingate.github.io/helm-charts`',
+        'https://vector.dev/docs/setup/installation/package-managers/helm/',
+        'https://www.ccleaner.com/ccleaner/download',
+        'https://www.dnsfilter.com',
+        'https://www.dnsfilter.com/',
+        'https://www.gstatic.com/ipranges/cloud.json',
+        'https://www.gstatic.com/ipranges/cloud.json.',
+        'https://www.hexnode.com/mobile-device-management/help/distribute-macos-enterprise-app-using-hexnode-mdm/',
+        'https://www.qnap.com/en/software/container-station',
+        'https://www.qnap.com/solution/beginners-guide/en',
+        'https://www.reddit.com/r/Twingate/',
+        'https://www.reddit.com/r/twingate',
+        'https://www.reddit.com/r/twingate/',
+        'https://www.rfc-editor.org/rfc/rfc6762',
+        'https://www.tcpdump.org/',
+        'https://www.wireshark.org/download.html',
+        'https://your-internal-domain.int',
+        'https://your-subdomain.twingate.com`,',
+        'https://your-subdomain.twingate.com`.',
+        'https://youtu.be/kLE9txLo8Kg?si=iUrjzFuILMwnWCVI&t=1038',
+        'https://zed.dev/',
+        'https://{network',
+        'https://{{tenant_name',
     }
 )
 
@@ -292,8 +416,10 @@ def lint_summary(text: str) -> list[LintFinding]:
         )
 
     for match in _URL_RE.finditer(text):
-        hostname = urlparse(match.group(0)).hostname
-        if not _hostname_allowed(hostname):
+        url = match.group(0)
+        if url in ALLOWED_LINT_URLS:
+            continue
+        if not _hostname_allowed(urlparse(url).hostname):
             findings.append(
                 LintFinding(
                     severity=FLAG,

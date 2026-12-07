@@ -118,6 +118,18 @@ def test_lint_summary_allows_known_hosts(url: str) -> None:
     assert not any(f.rule == "disallowed-host-url" for f in findings)
 
 
+def test_lint_summary_allows_approved_url_but_not_its_host() -> None:
+    approved = "https://depot.dev/docs/network-policies"
+    unapproved_same_host = "https://depot.dev/other-page"
+    text = f"See {approved} and {unapproved_same_host} for details"
+
+    findings = lint_summary(text)
+
+    flagged = [f.snippet for f in findings if f.rule == "disallowed-host-url"]
+    assert len(flagged) == 1
+    assert flagged[0].endswith(unapproved_same_host)
+
+
 # ── lint_and_record ──────────────────────────────────────────────────────────
 
 
