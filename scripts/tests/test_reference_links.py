@@ -7,6 +7,7 @@ import requests
 
 from reference_links import (
     MIN_LIVE_URLS,
+    absolutize_repo_links,
     canonical_url,
     find_truncation,
     http_probe,
@@ -170,6 +171,59 @@ def test_repair_reference_tree_does_nothing_on_a_partial_sitemap(tmp_path):
     assert ref.read_text(encoding="utf-8") == text
     assert counts["files_changed"] == 0
     probe.assert_not_called()
+
+
+# ── absolutize_repo_links ────────────────────────────────────────────────────
+
+REPO = "https://github.com/Twingate-Labs/tg-aws-tag-sync"
+
+
+@pytest.mark.parametrize(
+    ("link", "expected"),
+    [
+        ("[M](./docs/MANUAL.md)", f"[M]({REPO}/blob/HEAD/docs/MANUAL.md)"),
+        ("[M](docs/MANUAL.md#setup)", f"[M]({REPO}/blob/HEAD/docs/MANUAL.md#setup)"),
+        ("[V](/values.yaml)", f"[V]({REPO}/blob/HEAD/values.yaml)"),
+        ("![D](./img/arch.png)", f"![D]({REPO}/raw/HEAD/img/arch.png)"),
+    ],
+)
+def test_absolutize_repo_links_rewrites_relative_targets(link, expected):
+    text, rewritten = absolutize_repo_links(link, REPO)
+    assert text == expected
+    assert len(rewritten) == 1
+
+
+@pytest.mark.parametrize(
+    "link",
+    [
+        "[S](#setup)",
+        "[A](https://example.com/x)",
+        "[E](mailto:a@example.com)",
+        "[P](//cdn.example.com/x)",
+        "[U](../other/README.md)",
+        "```md\n[M](./docs/MANUAL.md)\n```",
+    ],
+)
+def test_absolutize_repo_links_leaves_non_relative_and_fenced_links(link):
+    assert absolutize_repo_links(link, REPO) == (link, [])
+
+
+def test_repair_reference_tree_absolutizes_repo_links_once_even_on_partial_sitemap(tmp_path):
+    ref = tmp_path / "twingate-api" / "references" / "gh-x.md"
+    _write(ref, f"---\nsource: {REPO}\ntype: github\n---\n\n- [M](./docs/MANUAL.md)\n")
+    first = repair_reference_tree(tmp_path, LIVE, {}, probe=None)
+    second = repair_reference_tree(tmp_path, LIVE, {}, probe=None)
+    assert ref.read_text(encoding="utf-8").endswith(f"- [M]({REPO}/blob/HEAD/docs/MANUAL.md)\n")
+    assert (first["repo_links"], second["files_changed"]) == (1, 0)
+
+
+@pytest.mark.parametrize("source", [f"{D}connectors", f"{REPO}/wiki"])
+def test_repair_reference_tree_leaves_relative_links_outside_repo_sources(tmp_path, source):
+    ref = tmp_path / "twingate-api" / "references" / "x.md"
+    text = f"---\nsource: {source}\n---\n\n- [Page](Other-Page)\n"
+    _write(ref, text)
+    repair_reference_tree(tmp_path, LIVE, {}, probe=None)
+    assert ref.read_text(encoding="utf-8") == text
 
 
 # ── http_probe ───────────────────────────────────────────────────────────────

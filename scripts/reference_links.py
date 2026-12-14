@@ -11,6 +11,8 @@ Two zero-LLM helpers used by ``update_references``:
   ``doc_mapping.yaml``. Anything else is probed over HTTP: a redirect into a
   live page is rewritten to it, any other success is kept, and only a
   404/410 markdown link is reduced to its text. Probe errors keep the link.
+* :func:`absolutize_repo_links` rewrites repo-relative links in a reference
+  generated from a GitHub repo to absolute ``github.com`` URLs on ``HEAD``.
 """
 
 import logging
@@ -44,6 +46,18 @@ _MARKDOWN_LINK_RE = re.compile(r"\[([^\]\n]*)\]\((" + _TWINGATE_URL_RE.pattern +
 MIN_LIVE_URLS = 50
 
 MANUAL_REFERENCE_MARKER = "manual-reference: do-not-overwrite"
+
+# A repo root only: wiki sources (``.../wiki``) do not match, because their
+# relative links name wiki pages, not files on a branch.
+_GITHUB_REPO_SOURCE_RE = re.compile(
+    r"^source:\s*(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)/?\s*$", re.MULTILINE
+)
+# Group 1 is the label (with a leading "!" for images), group 2 the path with
+# any leading "./" or "/" removed. Targets with a scheme, a bare "#fragment",
+# a "//host" or a "../" prefix are not repo-relative and do not match.
+_RELATIVE_LINK_RE = re.compile(
+    r"(!?\[[^\]\n]*\])\((?![A-Za-z][A-Za-z0-9+.-]*:|#|//|\.\./)(?:\./|/)?([^)\s]+)\)"
+)
 
 
 def canonical_url(url: str) -> str:
@@ -213,6 +227,36 @@ def repair_twingate_links(
     return result
 
 
+def github_repo_source(frontmatter: str) -> str | None:
+    """Return the ``https://github.com/{org}/{repo}`` a reference was generated from, if any."""
+    match = _GITHUB_REPO_SOURCE_RE.search(frontmatter)
+    return match.group(1) if match else None
+
+
+def absolutize_repo_links(text: str, repo_url: str) -> tuple[str, list[tuple[str, str]]]:
+    """Rewrite repo-relative markdown links in ``text`` to absolute URLs in ``repo_url``.
+
+    Links become ``{repo_url}/blob/HEAD/{path}`` and images
+    ``{repo_url}/raw/HEAD/{path}``. Fenced code blocks are left untouched.
+
+    Returns:
+        The new text and a list of ``(old_target, new_url)`` pairs.
+    """
+    rewritten: list[tuple[str, str]] = []
+
+    def _fix(match: re.Match[str]) -> str:
+        label, path = match.group(1), match.group(2)
+        kind = "raw" if label.startswith("!") else "blob"
+        new = f"{repo_url}/{kind}/HEAD/{path}"
+        rewritten.append((match.group(0)[len(label) + 1 : -1], new))
+        return f"{label}({new})"
+
+    parts = text.split("```")
+    for index in range(0, len(parts), 2):
+        parts[index] = _RELATIVE_LINK_RE.sub(_fix, parts[index])
+    return "```".join(parts), rewritten
+
+
 def split_frontmatter(content: str) -> tuple[str, str]:
     """Split ``content`` into its frontmatter block (with fences) and body.
 
@@ -255,12 +299,13 @@ def repair_reference_tree(
     aliases: Mapping[str, str],
     probe: Probe | None = http_probe,
 ) -> dict[str, int]:
-    """Repair Twingate links in every generated reference under ``skills_dir``.
+    """Repair links in every generated reference under ``skills_dir``.
 
     Scans ``skills_dir/*/references/*.md``. Frontmatter is never modified, so
     a file's ``source:`` URL stays as recorded. Hand-authored references are
-    skipped. Does nothing when ``live_urls`` has fewer than
-    :data:`MIN_LIVE_URLS` entries.
+    skipped. Repo-relative links in references whose ``source:`` is a GitHub
+    repo are always made absolute. Twingate links are checked only when
+    ``live_urls`` has at least :data:`MIN_LIVE_URLS` entries.
 
     Args:
         skills_dir: The plugin's ``skills/`` directory.
@@ -270,17 +315,18 @@ def repair_reference_tree(
         probe: Checks URLs not otherwise known (default :func:`http_probe`).
 
     Returns:
-        Counts: ``files_changed``, ``rewritten``, ``unlinked``, ``unresolved``.
+        Counts: ``files_changed``, ``rewritten``, ``unlinked``, ``unresolved``,
+        ``repo_links``.
     """
     live = {canonical_url(u) for u in live_urls}
-    counts = {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0}
-    if len(live) < MIN_LIVE_URLS:
+    counts = {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0, "repo_links": 0}
+    check_twingate = len(live) >= MIN_LIVE_URLS
+    if not check_twingate:
         logger.warning(
-            "Link maintenance skipped: only %d live URL(s) from sitemaps (minimum %d)",
+            "Twingate link maintenance skipped: only %d live URL(s) from sitemaps (minimum %d)",
             len(live),
             MIN_LIVE_URLS,
         )
-        return counts
 
     probe_cache: dict[str, tuple[ProbeStatus, str | None]] = {}
     for path in sorted(skills_dir.glob("*/references/*.md")):
@@ -292,19 +338,27 @@ def repair_reference_tree(
         if MANUAL_REFERENCE_MARKER in content[:1024]:
             continue
         frontmatter, body = split_frontmatter(content)
-        repaired = repair_twingate_links(body, live, aliases, probe, probe_cache)
-        counts["rewritten"] += len(repaired.rewritten)
-        counts["unlinked"] += len(repaired.unlinked)
-        counts["unresolved"] += len(repaired.unresolved)
-        for url in repaired.unresolved:
-            logger.warning("Link maintenance: %s has a dead bare URL with no alias: %s", path, url)
-        if repaired.changed:
+        repo_fixed: list[tuple[str, str]] = []
+        repo_url = github_repo_source(frontmatter)
+        if repo_url:
+            body, repo_fixed = absolutize_repo_links(body, repo_url)
+            counts["repo_links"] += len(repo_fixed)
+        repaired = LinkRepairResult(text=body)
+        if check_twingate:
+            repaired = repair_twingate_links(body, live, aliases, probe, probe_cache)
+            counts["rewritten"] += len(repaired.rewritten)
+            counts["unlinked"] += len(repaired.unlinked)
+            counts["unresolved"] += len(repaired.unresolved)
+            for url in repaired.unresolved:
+                logger.warning("Link maintenance: %s has a dead bare URL with no alias: %s", path, url)
+        if repo_fixed or repaired.changed:
             path.write_text(frontmatter + repaired.text, encoding="utf-8")
             counts["files_changed"] += 1
             logger.info(
-                "Link maintenance: %s — %d rewritten, %d unlinked",
+                "Link maintenance: %s — %d rewritten, %d unlinked, %d repo-relative made absolute",
                 path,
                 len(repaired.rewritten),
                 len(repaired.unlinked),
+                len(repo_fixed),
             )
     return counts

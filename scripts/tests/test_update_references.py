@@ -1304,7 +1304,7 @@ def test_main_runs_link_maintenance_with_sitemap_and_mapped_urls(tmp_path):
         patch("update_references.process_doc", side_effect=lambda *a, **k: a[3].__setitem__("skipped", 1)),
         patch("update_references.repair_reference_tree") as mock_repair,
     ):
-        mock_repair.return_value = {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0}
+        mock_repair.return_value = {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0, "repo_links": 0}
         assert main() == 0
 
     args = mock_repair.call_args.args

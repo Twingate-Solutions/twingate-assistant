@@ -1355,16 +1355,18 @@ def main() -> int:
     process_github_source(fetched, stats, github_metrics, security=security)
 
     # Step 4.75: Link maintenance (no LLM) — rewrite Twingate docs/help links
-    # to renamed pages via link_aliases, and unlink pages that left the sitemaps.
+    # to renamed pages via link_aliases, unlink pages that left the sitemaps,
+    # and make repo-relative links in GitHub-sourced references absolute.
     logger.info("Step 4.75: Checking Twingate links in references against this run's sitemaps")
     link_counts = repair_reference_tree(SKILLS_DIR, live_urls, mapping.get("link_aliases") or {})
     logger.info(
         "Link maintenance: %d file(s) changed, %d link(s) rewritten, %d unlinked, "
-        "%d dead bare URL(s) left for review",
+        "%d dead bare URL(s) left for review, %d repo-relative link(s) made absolute",
         link_counts["files_changed"],
         link_counts["rewritten"],
         link_counts["unlinked"],
         link_counts["unresolved"],
+        link_counts["repo_links"],
     )
 
     # Step 5: Persist the hash cache and the observation-only shadow cache.

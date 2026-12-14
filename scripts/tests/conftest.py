@@ -31,7 +31,7 @@ def _isolate_committed_state(tmp_path, monkeypatch):
     monkeypatch.setattr(
         update_references,
         "repair_reference_tree",
-        lambda *args, **kwargs: {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0},
+        lambda *args, **kwargs: {"files_changed": 0, "rewritten": 0, "unlinked": 0, "unresolved": 0, "repo_links": 0},
     )
     for var in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "SECURITY_REVIEW_REPORT"):
         monkeypatch.delenv(var, raising=False)
