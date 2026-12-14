@@ -327,6 +327,16 @@ def _snippet(text: str, start: int, end: int) -> str:
     return collapsed
 
 
+def _url_hostname(url: str) -> str | None:
+    """Return the hostname of ``url``, or None if it cannot be parsed."""
+    # _URL_RE stops at "]", so a bracketed IPv6 host such as
+    # http://[::1]:8080 arrives as "http://[::1", which urlparse rejects.
+    try:
+        return urlparse(url).hostname
+    except ValueError:
+        return None
+
+
 def _hostname_allowed(hostname: str | None) -> bool:
     """Return True if ``hostname`` matches the lint allowlist by suffix.
 
@@ -357,7 +367,7 @@ def _pipe_to_shell_target_is_installer(match_text: str) -> bool:
     urls = _URL_RE.findall(match_text)
     if not urls:
         return False
-    hosts = {urlparse(u).hostname or "" for u in urls}
+    hosts = {_url_hostname(u) or "" for u in urls}
     return hosts == {_TWINGATE_INSTALLER_HOST}
 
 
@@ -419,7 +429,7 @@ def lint_summary(text: str) -> list[LintFinding]:
         url = match.group(0)
         if url in ALLOWED_LINT_URLS:
             continue
-        if not _hostname_allowed(urlparse(url).hostname):
+        if not _hostname_allowed(_url_hostname(url)):
             findings.append(
                 LintFinding(
                     severity=FLAG,

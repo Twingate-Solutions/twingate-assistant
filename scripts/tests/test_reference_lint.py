@@ -100,6 +100,12 @@ def test_lint_summary_flags_disallowed_host_url() -> None:
     assert any(f.severity == FLAG and f.rule == "disallowed-host-url" for f in findings)
 
 
+def test_lint_summary_flags_bracketed_ipv6_url_without_raising() -> None:
+    text = "Browsers block http://[::1]:8080/ and http://[fe80::1]/ under LNA."
+    findings = lint_summary(text)
+    assert [f.rule for f in findings] == ["disallowed-host-url", "disallowed-host-url"]
+
+
 @pytest.mark.parametrize(
     "url",
     [
