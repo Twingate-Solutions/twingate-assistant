@@ -53,5 +53,5 @@ Example configuration for running a Twingate client inside Coder workspaces. Sup
 ## Related Docs
 - [Coder template tutorial](https://coder.com/docs/v2/latest/templates/tutorial)
 - [Twingate Service Accounts](https://www.twingate.com/docs/services)
-- [Other template types (Kubernetes, etc.)](docs/OTHER_TEMPLATE.md)
+- [Other template types (Kubernetes, etc.)](https://github.com/Twingate-Labs/tg-coder/blob/HEAD/docs/OTHER_TEMPLATE.md)
 - [Issues](https://github.com/Twingate-Labs/tg-coder/issues/new)

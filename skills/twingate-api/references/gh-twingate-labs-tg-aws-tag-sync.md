@@ -47,7 +47,7 @@ AWS Lambda function that monitors AWS resource tag changes via CloudWatch Events
 | `TwingateNetworkAddress` | Your Twingate network hostname (e.g., `acme.twingate.com`) |
 | `TwingateApiKey` | API key with Read/Write/Provision scope |
 
-See [`docs/CONFIGURATION_SUMMARY.md`](./docs/CONFIGURATION_SUMMARY.md) for additional options.
+See [`docs/CONFIGURATION_SUMMARY.md`](https://github.com/Twingate-Labs/tg-aws-tag-sync/blob/HEAD/docs/CONFIGURATION_SUMMARY.md) for additional options.
 
 ## Gotchas
 - **`tg_resource` must be added before `tg_groups`** — adding groups without an existing `tg_resource` tag on the resource has no effect
@@ -59,6 +59,6 @@ See [`docs/CONFIGURATION_SUMMARY.md`](./docs/CONFIGURATION_SUMMARY.md) for addit
 - Remote networks referenced in `tg_resource` must already exist in Twingate
 
 ## Related Docs
-- [Manual Installation Steps](./docs/MANUAL_INSTALL.md)
-- [Configuration Summary](./docs/CONFIGURATION_SUMMARY.md)
+- [Manual Installation Steps](https://github.com/Twingate-Labs/tg-aws-tag-sync/blob/HEAD/docs/MANUAL_INSTALL.md)
+- [Configuration Summary](https://github.com/Twingate-Labs/tg-aws-tag-sync/blob/HEAD/docs/CONFIGURATION_SUMMARY.md)
 - [AWS Serverless Application Repository listing](https://serverlessrepo.aws.amazon.com/applications/eu-west-2/284996965266/tg-aws-tag-sync)

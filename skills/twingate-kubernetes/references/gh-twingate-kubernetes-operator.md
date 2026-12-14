@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/kubernetes-operator
 type: github
-fetched: 2026-12-06
-source_version: a3a9c2ffade53748d7a7f7fc23a0c884676c2bc2
+fetched: 2026-12-14
+source_version: 2f24d878e59346169261f984938272bf5f9957c0
 trust: official
 ---
 

@@ -1,29 +1,22 @@
 ---
 source: https://help.twingate.com/articles/2331236562-security-information-for-the-twingate-network
 type: help
-fetched: 2026-11-13
-source_version: d08820c349b61b02948e0be87dafc38f84e259e85a09e70500b8a9a34821032d
+fetched: 2026-12-14
+source_version: 1dc80d9946026bfefaaf11f5e9b68b4a0228e9e7b3bb99f35bfa2c73ebcdb6ad
 trust: official
 ---
 
-# Page Title
-Security Posture & Practices (Security Information for the Twingate Network)
+# Security Posture & Practices
 
 ## Summary
-This page points to Twingate's Trust Center for security details and lists the TLS versions and cipher suites currently supported on the Twingate network. The list is provided mainly to answer questions from customer regulatory audits. It may change over time in line with NIST guidelines.
+This page points to Twingate's Trust Center for information-security details and lists the TLS versions and cipher suites supported on the Twingate network. It is mainly useful for answering customer compliance and regulatory audit questions about encryption. The cipher list may change in line with NIST guidelines.
 
 ## Key Information
-- Trust Center covers: People Security, Data Protection & Access Control, Vendor Management, Infrastructure Security, Product Security, and Product Architecture.
-- Supported TLS versions: 1.2 and 1.3.
-- Supported ciphers (as of the current revision):
-  - `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
-  - `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
-  - `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
-  - `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
-  - `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
-  - `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
-- All listed suites use ECDHE key exchange (forward secrecy) with AEAD modes (AES-GCM or ChaCha20-Poly1305).
-- Last updated: about 1 month before the scrape.
+- Supported TLS versions: **1.2 and 1.3**.
+- The Trust Center covers: People Security, Data Protection & Access Control, Vendor Management, Infrastructure Security, Product Security, and Product Architecture.
+- Trust Center: (https://www.twingate.com/docs/trust-center)
+- For questions not answered by the Trust Center or this article, contact your Twingate Customer Success Manager.
+- Page last updated "2 months ago" (relative to the scrape date).
 
 ## Prerequisites
 None. This is a reference page.
@@ -32,14 +25,19 @@ None. This is a reference page.
 Not applicable.
 
 ## Configuration Values
-No env vars, CLI flags, or API parameters. The cipher list above is the only configuration-relevant data; it describes what Twingate supports and is not something to configure.
+Supported cipher suites (all ECDHE-based):
+- `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`
+- `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`
+- `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`
+- `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256`
+- `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`
+- `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`
 
 ## Gotchas
-- The cipher list is not fixed. It can change to follow NIST guidelines, so check the live page before citing it in audit documentation.
-- TLS 1.0 and 1.1 are not listed as supported.
-- Firewalls, proxies, or TLS inspection devices that restrict ciphers must allow at least one of the suites above, or connections may fail.
-- Questions not covered by the Trust Center or this page should go to your Twingate Customer Success Manager.
+- The cipher list reflects the "current revision" and will likely change with NIST guidance. Verify against the live page before citing it in audit documents.
+- Only TLS 1.2 and 1.3 are supported. Older protocol versions (TLS 1.1 and earlier) are not listed, so clients or middleboxes that require them will not be compatible.
+- The page doesn't say which Twingate components (Client, Connector, Controller, Relay) each cipher applies to. Don't assume more specific scope than the page states.
 
 ## Related Docs
-- Twingate Trust Center (the page links to it but gives no URL in the scraped text)
-- Contact your Customer Success Manager for additional security questions
+- Twingate Trust Center (https://www.twingate.com/docs/trust-center)
+- Your Twingate Customer Success Manager, for security questions not covered above

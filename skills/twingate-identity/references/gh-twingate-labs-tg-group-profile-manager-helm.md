@@ -69,7 +69,7 @@ helm install tg-group-profile-manager twingate-labs/tg-group-profile-manager \
 - Slack interactions require a publicly reachable endpoint; configure ingress accordingly
 
 ## Related Docs
-- [Profile Schema Documentation](./docs/SCHEMA.md)
-- [Setup with Kubernetes Secret](./docs/WITH_SECRET.md)
-- [Setup with Ingress/HTTPS](./docs/WITH_INGRESS.md)
-- [values.yaml](./values.yaml)
+- [Profile Schema Documentation](https://github.com/Twingate-Labs/tg-group-profile-manager-helm/blob/HEAD/docs/SCHEMA.md)
+- [Setup with Kubernetes Secret](https://github.com/Twingate-Labs/tg-group-profile-manager-helm/blob/HEAD/docs/WITH_SECRET.md)
+- [Setup with Ingress/HTTPS](https://github.com/Twingate-Labs/tg-group-profile-manager-helm/blob/HEAD/docs/WITH_INGRESS.md)
+- [values.yaml](https://github.com/Twingate-Labs/tg-group-profile-manager-helm/blob/HEAD/values.yaml)

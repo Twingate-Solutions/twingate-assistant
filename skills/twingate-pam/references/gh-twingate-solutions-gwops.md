@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate-Solutions/gwops
 type: github
-fetched: 2026-10-28
-source_version: 29048d3993aae1b162affd5c6b32cfad2550924a
+fetched: 2026-12-14
+source_version: 2434b2823952fa52950ea88590bed59d977fe62d
 trust: official
 ---
 
@@ -19,7 +19,7 @@ The repo's documentation (~70 pages: recipes, guides, operations, reference, arc
 - Syncs SSH, Kubernetes, and web-app resources to a Twingate tenant via GraphQL API; only touches objects it created
 - Hot-reloads renewed certificates without restarting the gateway process
 - L7 reverse proxy for internal HTTP(S) apps with optional token/identity header injection
-- Optional session recording delivery to an HTTP NDJSON receiver via bounded on-disk spool
+- Optional session recording delivery to an HTTP NDJSON receiver via bounded on-disk spool; handles both logger-keyed and category-keyed gateway line shapes, with a `recording.wire_format` setting (`legacy` default, or `gateway`) and optional PostgreSQL audit shipping (`recording.ship_postgres`)
 - Admin API on `127.0.0.1:8081` (bearer-authenticated); changes persist as overlays on the seed
 - Built for `linux/amd64` only
 
@@ -52,6 +52,7 @@ Follow the [Quickstart](https://github.com/Twingate-Solutions/gwops/blob/main/qu
 - `admin_api.bind` seed key controls the bind address (default `127.0.0.1`; set `0.0.0.0` to allow host access)
 - Seed file path: `/config/seed.yaml` (read-only mount)
 - State/data path: `/data` (persistent volume)
+- Recording seed keys (all read at startup): `recording.enabled`, `recording.receiver_url` (seed-only), `recording.spool_max_bytes` (min 16 MiB), `recording.wire_format` (`legacy`/`gateway`, seed-only), `recording.ship_postgres` (default `false`, seed-only; requires `wire_format: gateway` and an `https://` receiver URL, otherwise the seed is refused)
 
 ## Gateway Binary Behaviour (applies beyond gwops)
 
@@ -59,7 +60,7 @@ From the repo's architecture and limitations pages; true of the Gateway 2.0 bina
 
 - No `config validate` subcommand — gwops pre-flights a candidate config by spawning the binary on it for 5 s
 - No SIGHUP config reload — any config change means a restart, which drops open connections; certificate files are hot-reloaded without restart
-- No recording sink — recordings, HTTP audit lines and operational lines are written to stderr with logger names `session_recording`, `audit`, `system`; something must read and forward them
+- No recording sink — recordings, HTTP audit lines and operational lines are written to stderr; something must read and forward them. Lines come in two shapes: logger-keyed (`logger` of `session_recording`, `audit`, `system`, plus `message`) and category-keyed (no `logger`; `category` and `event`, with `version` as the line schema version, and PostgreSQL `pg.*` audit events). A gateway release writing category-keyed lines redacts `Authorization`, `Proxy-Authorization`, `Cookie` and `Set-Cookie` values itself; gwops redacts nothing
 - SSH recording covers interactive shells only (no `exec`/`subsystem`); Kubernetes recording covers interactive `exec`/`attach` with a TTY; web-app traffic produces HTTP audit lines only
 - SSH port forwarding is neither gated nor audited by the gateway
 - One Kubernetes cluster per gateway instance
@@ -98,11 +99,11 @@ Base URL: `https://github.com/Twingate-Solutions/gwops/blob/main/`. Recipes are 
 | Cloud VM (AWS, Azure, Google Cloud) | `cloud-vm.md` |
 | Inside a Kubernetes cluster (untested) | `kubernetes-hosted.md` |
 
-**Guides (`guides/`)**: `gateway-modes.md` (pinned-gateway vs remote-network mode), `private-ca-generated.md`, `private-ca-byo.md`, `on-demand-issuance.md`, `public-certs-files.md`, `public-certs-acme.md`, `public-mode-mixed.md`, `ssh-resources.md`, `kubernetes.md`, `web-apps.md`, `web-apps-identity.md` (token/identity header injection), `web-apps-upstream-tls.md` (private upstream CAs, plaintext upstreams), `access-control.md`, `session-recording.md`, `automation-and-ci.md`.
+**Guides (`guides/`)**: `gateway-modes.md` (pinned-gateway vs remote-network mode), `private-ca-generated.md`, `private-ca-byo.md`, `on-demand-issuance.md`, `public-certs-files.md`, `public-certs-acme.md`, `public-mode-mixed.md`, `ssh-resources.md`, `kubernetes.md`, `web-apps.md`, `web-apps-identity.md` (token/identity header injection), `web-apps-upstream-tls.md` (private upstream CAs, plaintext upstreams), `access-control.md`, `session-recording.md` (receiver setup, wire format choice, PostgreSQL audit), `automation-and-ci.md`.
 
 **Operations (`operations/`)**: `monitoring.md`, `troubleshooting.md` (symptom-to-cause tables), `admin-api-behind-tls-proxy.md`, `ca-and-leaf-rotation.md`, `backup-and-restore.md`, `upgrades-and-pins.md`, `build-and-publish.md`.
 
-**Reference (`reference/`)**: `seed.md` (every seed key), `environment.md`, `image.md` (ports, mounts, `/data` layout, egress), `admin-api.md`, `recording-wire-format.md` (receiver HTTP contract), `log-events.md`, `limitations.md`, `development.md`, `glossary.md`.
+**Reference (`reference/`)**: `seed.md` (every seed key), `environment.md`, `image.md` (ports, mounts, `/data` layout, egress), `admin-api.md`, `recording-wire-format.md` (receiver HTTP contract, line shapes, wire-format modes), `log-events.md`, `limitations.md`, `development.md`, `glossary.md`.
 
 **Architecture (`architecture/`)**: `README.md` (component map, design principles), `gateway-process.md` (rendering, pre-flight, drain-restart), `certificates.md`, `acme.md`, `reconciler.md`, `configuration-model.md`, `twingate-integration.md` (what it does on the tenant), `web-apps.md` (JWKS reachability, upstream TLS probe), `recording-pipeline.md`, `security-model.md`, `admin-api.md`, `health-and-observability.md`, `startup-and-shutdown.md`.
 
@@ -110,9 +111,11 @@ Base URL: `https://github.com/Twingate-Solutions/gwops/blob/main/`. Recipes are 
 
 - **Unsupported example project**: provided as-is under Apache 2.0 with no warranty or support
 - Admin API is plain HTTP; do not expose on a routable interface without a TLS proxy
-- Session recordings are not redacted — terminal output, URLs, and request headers are forwarded as-is
+- Session recordings are not redacted by gwops — terminal output, URLs, and request headers are forwarded as-is. With PostgreSQL shipping on, SQL text, bind parameters and role passwords are shipped and spooled too
 - The container does not join the Twingate network itself; clients reach it through a separate Connector
 - gwops only modifies resources it originally created; objects made via the Admin Console are never touched
 - gwops never creates groups, security policies, Remote Networks or Connectors; losing `/data/state.json` makes it forget which resources it owns — back up `/data`
 - CA and leaf keys are files on `/data`; no HSM/KMS/Vault integration (a secrets agent can write CA files into the mounts)
-- Gatorcast must be 0.6.0+ before upgrading gwops to Gateway 2.0.0, or recording lines are silently dropped
+- Gatorcast must be 0.6.0+ before upgrading gwops to Gateway 2.0.0, or recording lines are silently dropped. A Gatorcast release predating category-keyed line support needs `wire_format: legacy`; PostgreSQL audit needs Gatorcast 0.8.0+
+- A receiver that does not understand category-keyed lines may accept them with `2xx` and discard them in `gateway` mode; gwops cannot detect this, hence `legacy` is the default
+- `wire_format` and `ship_postgres` cannot be changed through the admin API (`422`); `/status` `shipper` now also reports `wire_format`, `shim_failed`, `unspliced`, and a fifth drop reason `postgres_disabled`

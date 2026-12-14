@@ -1,69 +1,69 @@
 ---
 source: https://help.twingate.com/articles/4097879304-browser-local-network-access-lna-blocking-twingate-resources
 type: help
-fetched: 2026-11-29
-source_version: df4ee14169ff5b8919bece45c35bae0e463d20165434e0424c8e30a654b4c370
+fetched: 2026-12-14
+source_version: 1ebd5e8b5fe14cff24347d91ceec087c5038fab2f419de4c1d1c8f537b9b3d61
 trust: official
 ---
 
 # Browser Local Network Access (LNA) Blocking Twingate Resources
 
 ## Summary
-Chrome/Chromium 142+ and Firefox (with LNA rolling out) treat Twingate Resources as local network targets, because Twingate routes traffic via CGNAT over loopback to its virtual interface. This triggers LNA permission prompts. If users click Block, they can lose browser access to Resources. Fixes include narrowing Resource scope, user self-service toggles, or enterprise policy.
+Chrome, Edge, and Firefox enforce Local Network Access (LNA), prompting users or blocking requests when a public site reaches a local-network address. The Twingate Client maps DNS Resources to CGNAT addresses (`100.96.0.0/12`), which browsers treat as local. A blocked or unanswered prompt stops that site from reaching Twingate Resources even though Twingate allows the connection.
 
 ## Key Information
-- **Applies to:** Chrome/Chromium 142+ (LNA on by default), Firefox Beta/Nightly/standard with ETP Strict (Nightly has LNA on by default); Mac, Windows, Linux.
-- **Symptoms:** Resources inaccessible after Block, elevated CORS errors, blocked images, "Not secure" label (Chrome).
-- **Admin workaround:** Narrow Resource definitions that unnecessarily cover public CDN domains (e.g., `*.amazonaws.com`, `*.microsoftonline.com`, `azureedge.net`, `*.azure.com`) when they can be resolved privately.
+- Applies to Chrome/Chromium 142+, Microsoft Edge, Firefox 151+ (earlier for Beta, Nightly, ETP Strict); Mac, Windows, Linux.
+- The permission belongs to the site in the address bar, not the Twingate Resource.
+- The check happens in the browser before traffic reaches Twingate, so Twingate cannot override it.
+- **Symptoms:** a previously working site fails to load data, images, or embeds; a prompt appears or was blocked earlier; CORS or network errors.
+- **Confirm via DevTools (F12) Console:**
+  - Chrome/Edge: `blocked by CORS policy: Permission was denied for this request to access the 'local' address space`
+  - Firefox: `Local Network Access permission required`
+  - Network tab/HAR: the request (or its `OPTIONS` preflight) fails with status `0`.
 
 ## Prerequisites
-- Chrome managed profiles required for Workspace policy (setup: Manage user profiles on Chrome browser, https://support.google.com/chrome/a/answer/9025411?hl=en).
-- Google Admin Console access or MDM (Intune, macOS .mobileconfig, Android managed config) for enterprise deployment.
+- Admin access to Twingate Resource definitions and to browser policy deployment (registry, plist, Intune, Google Admin, policies.json) for fleet workarounds.
+- Chrome/Edge 146+ for the IP override policy.
+- Firefox 145+ for the `LocalNetworkAccess` policy.
 
 ## Step-by-Step
+**1. Tune Resources (start here, keeps LNA fully intact).** Narrow broad wildcards to the specific hosts that need Twingate, such as `*.amazonaws.com`, `*.microsoftonline.com`, `azureedge.net`, `*.azure.com`, `*.googleapis.com`, `*.googleusercontent.com`, `*.run.app`, `*.appspot.com`. Users who already clicked Block still need to unblock.
 
-**Chrome, unmanaged (user):**
-1. Click "Not Secure" in the address bar.
-2. Toggle Local Network Access, or open Site settings > Local network access > Allow.
+**2. End-user resolution.** Allow only for work sites that need internal Resources; block unknown sites; ask IT if unsure.
+- Chrome/Edge: click Allow on the prompt. If blocked, click the site info icon, turn on **Local network** (or **Reset permission** and reload). Also under Site settings.
+- Firefox: check **Remember my choice for this site**, then Allow. If blocked, click the permissions icon, click the X beside Blocked for **Access local network devices**, reload, and Allow. Or go to Settings > Permissions and data > Local network devices.
 
-**Chrome, Google Workspace:**
-1. Admin console > Chrome Browser > Custom Configurations.
-2. Select the target OU.
-3. Add JSON: `{"LocalNetworkAccessAllowedForUrls": ["https://your-internal-domain.int"]}`
-4. Save, then check `chrome://policy` and click Reload policies.
-
-**Chrome, MDM:** Deploy `LocalNetworkAccessAllowedForUrls` using the platform format in the Chrome Enterprise policy reference (https://chromeenterprise.google/policies/#LocalNetworkAccessAllowedForUrls).
-
-**Firefox, unmanaged (user):**
-1. Click the permissions icon in the address bar.
-2. Next to "Access local network devices," click the X after Blocked.
-3. Refresh, then click Allow (check "Remember my choice for this site" to persist).
-
-Saved permissions: Settings > Privacy & Security > Permissions > Device apps and services / Local network devices > Settings...
+**3. Fleet workarounds (reduce protection; pick the narrowest).**
 
 ## Configuration Values
-**Chrome**
-- Policy: `LocalNetworkAccessAllowedForUrls`
-- Flag: `chrome://flags/#local-network-access-check` (disable LNA; advanced users)
-- Opt-out policies: `LocalNetworkAccessRestrictionsEnabled`, `LocalNetworkAccessRestrictionsTemporaryOptOut` (https://chromeenterprise.google/policies/#LocalNetworkAccessRestrictionsEnabled)
+Chrome/Edge, mark Twingate range public (146+, restart browser required):
+```json
+{ "LocalNetworkAccessIpAddressSpaceOverrides": ["100.96.0.0/12=public"] }
+```
+Windows registry: `HKLM\SOFTWARE\Policies\Google\Chrome\LocalNetworkAccessIpAddressSpaceOverrides` (Edge: `HKLM\SOFTWARE\Policies\Microsoft\Edge\...`), string value named `1` = `100.96.0.0/12=public`. Verify at `chrome://policy` or `edge://policy`.
 
-**Firefox (`about:config`)**
-- `network.lna.enabled` (bool, default true): false disables all LNA restrictions.
-- `network.lna.blocking` (bool, default true): false allows access without prompts.
-- `network.lna.block_trackers` (bool, default false, experimental): true blocks third-party trackers from local access.
-- `network.lna.skip-domains` (string, default empty): comma-separated domains that skip checks; wildcard prefix supported, e.g. `intranet.company.com,*.devices.local`.
-- Enterprise policy: `LocalNetworkAccess` (https://mozilla.github.io/policy-templates/)
+Chrome/Edge, pre-allow specific sites:
+```json
+{ "LocalNetworkAccessAllowedForUrls": ["https://app.example.com"] }
+```
+Firefox, skip domains:
+```json
+{ "policies": { "LocalNetworkAccess": { "SkipDomains": ["*.your-internal-domain.int"] } } }
+```
+Verify at `about:policies`.
 
 ## Gotchas
-- The Chrome opt-out policies are **deprecated as of Chrome v144**; prefer the allow-list policy.
-- Editing `chrome://flags` or `about:config` can affect stability and security; intended for advanced users.
-- The JSON example in the source contains a trailing comma; remove it for valid JSON.
-- Broad Resource definitions that match CDN domains increase LNA prompts and CORS errors.
-- Firefox "Don't ask again" remembers the decision, including a Block.
+- The IP override lets any website send requests to Twingate Resources without a prompt. Twingate still enforces access, but internal apps must require authentication.
+- `LocalNetworkAccessAllowedForUrls` lists the requesting sites, not Resource URLs; listing a Resource URL has no effect. Entries match the exact host; use `https://[*.]example.com` for subdomains. Avoid shared hosting domains.
+- Firefox cannot reclassify an address range. `SkipDomains` entries can be the requester or the destination; `*.` includes the domain itself. Any site can then reach the listed domains without a prompt.
+- Wildcard tuning does not help for Resources meant to be reached via Twingate.
 
 ## Related Docs
-- Chrome Enterprise policy reference (https://chromeenterprise.google/policies/#LocalNetworkAccessAllowedForUrls)
-- Configuring custom Chrome policies in Workspace (https://support.google.com/chrome/a/answer/14749672)
-- Chrome Browser quick start, Mac (https://support.google.com/chrome/a/answer/9020077)
-- Mozilla: Control local network permissions in Firefox (https://support.mozilla.org/en-US/kb/control-personal-device-local-network-permissions-firefox)
-- Firefox Enterprise Policy Documentation (https://mozilla.github.io/policy-templates/)
+- Chrome Enterprise policy, allowed URLs (https://chromeenterprise.google/policies/local-network-access-allowed-for-urls/)
+- Chrome IP override policy (https://chromeenterprise.google/policies/local-network-access-ip-address-space-overrides/)
+- Chrome policy deployment (https://support.google.com/chrome/a/answer/187202)
+- Edge LNA (https://learn.microsoft.com/en-us/deployedge/ms-edge-local-network-access)
+- Edge policy (https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/LocalNetworkAccessIpAddressSpaceOverrides)
+- Firefox user permissions (https://support.mozilla.org/en-US/kb/control-personal-device-local-network-permissions-firefox)
+- Firefox LocalNetworkAccess policy (https://firefox-admin-docs.mozilla.org/reference/policies/localnetworkaccess/)
+- Firefox policies.json (https://support.mozilla.org/en-US/kb/customizing-firefox-using-policiesjson)

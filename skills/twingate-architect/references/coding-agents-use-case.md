@@ -1,40 +1,41 @@
 ---
 source: https://www.twingate.com/docs/coding-agents-use-case
 type: docs
-fetched: 2026-12-06
-source_version: 1588a09b559faeabe037520cc6336a2401c5bae475e74e28612009515e8602d2
+fetched: 2026-12-14
+source_version: c0654388a560768d068e8fa17eaa2fbe9133fd3fcd4f38ba976071b14fe01531
 trust: official
 ---
 
 # Coding Agents Use Case
 
 ## Summary
-Twingate lets coding agents reach private Resources (internal package registries, staging APIs, dev databases, private Kubernetes API servers) without exposing them to the internet. How the agent connects depends on where it runs its commands: locally it uses the developer's Twingate Client, while cloud and self-hosted agents use the headless Client authenticated as a Service.
+Twingate lets coding agents reach private Resources (internal package registries, staging APIs, dev databases, self-hosted Git, internal MCP servers, private Kubernetes API servers) without exposing them to the internet. How the agent connects depends on where it runs: locally it uses the developer's Twingate Client; cloud and self-hosted agents use the headless Client authenticated as a Service.
 
 ## Key Information
-- **Example uses:** verify fixes against staging before opening a PR; read schemas, run migrations and integration tests on PostgreSQL, MySQL, or MongoDB; install from internal registries; clone from self-hosted Git; call internal MCP servers, LLM gateways, and ticketing/docs systems; run `kubectl` against non-public dev clusters.
+- **Example uses:** running the app against staging and E2E tests before a PR; schema reads, migrations and integration tests on PostgreSQL, MySQL, MongoDB; installing from internal registries and cloning from self-hosted Git; calling internal MCP servers, LLM gateways, ticketing/docs systems; `kubectl` against a non-public dev cluster.
 - **Local agents** (Claude Code, Codex CLI, Cursor): traffic goes through the developer's Client under the developer's Security Policies. No extra setup, but the agent inherits all of the developer's access and only works while the machine is awake.
-- **Cloud agents:** run in a VM or container sandbox hosted by someone else. Run the headless Client in the sandbox with a Service Key. Suited to unattended, parallel work.
-  - Devin and Cursor cloud agents host sandboxes that let you run the Client.
-  - Some platforms lock down sandboxes so the Client can't run. If the platform can send commands to a sandbox provider (e.g., Depot, Daytona), run the Client there.
-- **Self-hosted agents:** sandbox runs on infrastructure you manage (cloud VMs, Kubernetes). Examples: Devin Outposts, Cursor self-hosted machines. Headless Client setup is the same as in cloud sandboxes, but you maintain the infrastructure.
-- **Service:** a Twingate account for automated processes; authenticates with a Service Key rather than a user sign-in.
-
-## Benefits
-- Agent can only access Resources assigned to its Service (e.g., specific hostnames and ports); the sandbox gets no address on your private network.
-- Connectors are outbound-only: no inbound firewall ports and no allowlisting of agent platform IPs.
-- Per-platform Service Keys with expiration dates; revoke one without affecting others.
-- Doesn't change employees' existing remote access setup.
-- Manage Services and Keys via Terraform, Pulumi, or the Admin API.
+- **Cloud agents:** run in a hosted sandbox (VM or container). Run the headless Client there with a Service Key; the agent can access only Resources assigned to that Service. Suited to unattended, parallel work.
+  - Devin and Cursor cloud agents host the sandbox and let you run the Client in it.
+  - Platforms that lock down sandboxes block the Client. If the platform can send commands to a sandbox provider (e.g., Depot, Daytona), run the Client there instead.
+- **Self-hosted agents:** sandbox runs on infrastructure you manage (cloud VMs, Kubernetes). Examples: Devin Outposts, Cursor self-hosted machines. Headless Client setup is the same as in cloud; you maintain the infrastructure.
+- **Benefits:**
+  - Agents only reach Resources assigned to their Service (e.g., specific hostnames and ports); the sandbox gets no address on your private network.
+  - Connectors make outbound connections only, so no inbound firewall ports or agent-platform IP allowlists.
+  - One Service Key per agent platform, with an expiration date; revoke one without affecting others.
+  - Works alongside employees' existing remote access setup.
+  - Services and keys can be managed via Terraform, Pulumi, or the Admin API.
 
 ## Prerequisites
-- A Twingate network with Resources defined and a Connector deployed.
-- For cloud/self-hosted agents: a Service with assigned Resources and a Service Key.
+- A Twingate account with Resources defined for what the agent needs.
+- For cloud/self-hosted agents: a Service, Service Key, and Resources assigned to that Service.
 - A sandbox where the headless Client can run.
 
+## Configuration Values
+None specified on this page; see the platform-specific guides.
+
 ## Gotchas
-- Local agents inherit the developer's full access, so scope carefully.
-- Some agent platforms block the Client in their sandboxes; use a sandbox provider or self-hosting instead.
+- Local agents inherit the developer's full access.
+- Some agent platforms prevent the Client from running in their sandboxes; use a sandbox provider or self-hosting instead.
 - Self-hosting means you run and maintain the infrastructure.
 
 ## Related Docs
@@ -43,13 +44,6 @@ Twingate lets coding agents reach private Resources (internal package registries
 - Userspace Networking (https://www.twingate.com/docs/linux-userspace-networking)
 - Route Traffic from Kubernetes (https://www.twingate.com/docs/k8s-cluster-access)
 - Best Practices for Securing Access to Non-production Environments (https://www.twingate.com/docs/access-control-for-staging-environments)
-- Cursor Cloud Agents (https://www.twingate.com/docs/cursor-with-twingate)
-- Devin Sessions (https://www.twingate.com/docs/devin-with-twingate)
-- Factory Droid Sessions (https://www.twingate.com/docs/factory-with-twingate)
-- Daytona Sandboxes (https://www.twingate.com/docs/daytona-with-twingate)
-- Depot Managed Agents (https://www.twingate.com/docs/depot-with-twingate)
-- E2B Sandboxes (https://www.twingate.com/docs/e2b-with-twingate)
-- Modal Sandboxes (https://www.twingate.com/docs/modal-with-twingate)
-- RWX Sandboxes (https://www.twingate.com/docs/rwx-with-twingate)
-- Coding Agent Sandboxes (https://www.twingate.com/docs/coding-agents-with-twingate)
+- Coding Agent Sandboxes guide (https://www.twingate.com/docs/coding-agents-with-twingate)
+- Platform guides: Amp Orbs (https://www.twingate.com/docs/amp-with-twingate), Cursor (https://www.twingate.com/docs/cursor-with-twingate), Devin (https://www.twingate.com/docs/devin-with-twingate), Factory Droid (https://www.twingate.com/docs/factory-with-twingate), Daytona (https://www.twingate.com/docs/daytona-with-twingate), Depot (https://www.twingate.com/docs/depot-with-twingate), E2B (https://www.twingate.com/docs/e2b-with-twingate), Modal (https://www.twingate.com/docs/modal-with-twingate), RWX (https://www.twingate.com/docs/rwx-with-twingate)
 - Terraform (https://www.twingate.com/docs/terraform-getting-started), Pulumi (https://www.twingate.com/docs/pulumi-getting-started), Admin API (https://www.twingate.com/docs/api-overview)
