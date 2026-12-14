@@ -51,5 +51,5 @@ Collection of Infrastructure as Code templates and deployment guides for running
 - [OpenClaw Documentation](https://docs.openclaw.ai/)
 - [Twingate Documentation](https://docs.twingate.com)
 - [Docker Compose Deployment Guide](https://docs.twingate.com/docs/openclaw-docker-compose)
-- [DigitalOcean Deployment Guide](terraform/digitalocean/digital-ocean-deployment-guide.md)
+- [DigitalOcean Deployment Guide](https://github.com/Twingate-Community/openclaw-secure-access/blob/HEAD/terraform/digitalocean/digital-ocean-deployment-guide.md)
 - [GitHub Issues](https://github.com/Twingate-Community/openclaw-secure-access/issues)

@@ -1,29 +1,32 @@
 ---
 source: https://github.com/Twingate-Labs/Twingate-CLI
 type: github
-fetched: 2026-11-19
-source_version: 6a1573d063bfce166893a9773dc595d65b0f6ed8
+fetched: 2026-12-14
+source_version: 642e68ae2ec157faa8f2c3af21cc5ea4b3f6812d
 trust: official
 ---
 
 # Twingate Admin CLI
 
 ## Summary
-A Python command-line tool for the Twingate Admin GraphQL API. Covers CRUD operations on remote networks, resources, connectors, groups, users, service accounts, policies, access requests, gateways, certificate authorities, and DNS security settings. Supports multiple tenant sessions, three output formats, and bulk operations like synced-group migration, backup, restore, import, and remove. `resource bypass` converts network Resources to bypass Twingate in one step.
+A Python command-line tool for the Twingate Admin GraphQL API. Covers CRUD operations on remote networks, resources, connectors, groups, users, service accounts, policies, access requests, gateways, certificate authorities, and DNS security settings. Supports multiple tenant sessions, three output formats, and bulk operations like synced-group migration, backup, restore, import, and remove. `resource bypass` converts network Resources to bypass Twingate in one step. The README opens with a warning banner: this is a community tool, provided as-is with no support or warranty, not a supported Twingate product or official documentation, and it can change and delete things in a live tenant. Use a read-only API key unless changes are needed and try new commands on a non-production tenant first.
 
 ## Key Information
-- MIT licensed; Python 3.10+ (Python 3.9 dropped in v3.2.4; on 3.9 `pip` refuses to install this version and keeps the previous release)
+- Apache License 2.0 (as of v3.2.5; `LICENSE`, `pyproject.toml` and the README badge previously disagreed, with `LICENSE` holding GPL v3 and the others saying MIT); Python 3.10+ (Python 3.9 dropped in v3.2.4; on 3.9 `pip` refuses to install this version and keeps the previous release)
 - Built with Typer (requirement is `typer>=0.12.0`, no `all` extra); uses `keyring` for credential storage
 - Output formats: JSON (default), CSV, Pandas DataFrame
 - Auto-retries on HTTP 429 with `Retry-After` respect (3 retries max)
 - Multi-tenant support via named sessions (**`-s <session>` is required for every command that contacts Twingate; there is no default session**). After `auth login`, `tgcli` prints an example such as `tgcli -s NAME resource list` on stderr.
 - Bulk operations: group migration (Synced → Manual), device trust updates, serial-number allowlists, tenant backup, restore, import from backup or custom CSV/JSON files, bulk remove
 - `resource bypass -i <id>[,<id>...]`: removes the Security Policy, opens all TCP/UDP ports, allows ICMP and sets `BYPASS_TWINGATE` in one update. Dry run unless `--execute` is given. Output rows record the prior policy and port/ICMP settings. Non-network Resources, unknown or unreadable IDs are reported as blocked; Resources already bypassing are left alone; exit code 1 if any are blocked or refused. `resource routing -m BYPASS_TWINGATE` fails if the Resource has a Security Policy or port/ICMP restriction and now points at `resource bypass`.
+- `restore` devices and roles are opt-in (`--include devices`, `--include roles`). Without them nothing changes, but the "Not touched" line names the devices (with owner) and users that differ (up to ten, then "and N more") and says how many changes would loosen security (trusted, unblocked, unarchived, made ADMIN). With the flags, the summary adds a line like `Makes access less strict: ...`. `restore --only` with an unrecognized selector now lists every accepted kind (v3.2.5).
 - `import --ca-files` normalizes CRLF line endings to newlines when reading certificate files (v3.2.2)
 - CI: GitHub Actions runs tests on pull requests and pushes to `main`, on Linux, macOS and Windows with Python 3.10 and 3.13 (Windows does not block merges yet)
 - Shell completion via `tgcli --install-completion` (zsh, bash 4.4+, fish, PowerShell); `-s`/`--session` and `group migrate --group` complete their values
 - Standard output carries only results; progress and advice go to standard error. Exit code `0` = success; `1` = API refused a change (printed in full on stdout, reason repeated on stderr) or any failure in a multi-item operation
-- Current release: **v3.2.4**
+- `AGENTS.md` gives guidance for AI assistants that run `tgcli` or change its code: never put API keys in chat or commands, show and get approval for any command that changes the tenant, run dry runs before `--execute`, and use the narrowest API key. It also lists known API limits and the release checklist (version in `pyproject.toml`, `src/tgcli/__init__.py` and the README, matched by a CHANGELOG heading).
+- Repository layout: `src/tgcli/` holds `main.py`, `client/`, `commands/`, `queries/`, `output/`, `importer/`, `validators/`, `utils/` and modules for backup, backup diff, restore, removal, bypass, name resolution, pagination, completion and UTF-8 text I/O; `tests/` uses a fake tenant (`tests/fake_tenant.py`); `examples/` has import and remove templates; `scripts/` has helper scripts.
+- Current release: **v3.2.5**
 
 ## Prerequisites
 - Python 3.10 or later
@@ -42,7 +45,7 @@ pip install .
 
 To install a specific tagged release instead of latest `main`:
 ```
-pip install "git+https://github.com/Twingate-Labs/Twingate-CLI.git@v3.2.4"
+pip install "git+https://github.com/Twingate-Labs/Twingate-CLI.git@v3.2.5"
 ```
 
 **Windows (PowerShell):**

@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/gateway
 type: github
-fetched: 2026-12-06
-source_version: a467f79de2d31101dc1cec395f5b43633d68a0ea
+fetched: 2026-12-14
+source_version: 721f70a8bdb66cf8f7c5f578488b9110468cc68e
 trust: official
 ---
 
@@ -17,6 +17,8 @@ The Twingate Gateway is a Layer 7 reverse proxy, part of Twingate Privileged Acc
 - PAM is free for up to five Kubernetes, SSH or Web App resources; contact Twingate for further pricing.
 - Container images are published on Docker Hub (https://hub.docker.com/r/twingate/gateway).
 - Default branch: `master`.
+- Built with Go 1.27.5 (the release workflow and `.tool-versions` track the Go version).
+- Key defaults: keys generated without an explicit type or size are at least ECDSA P-384 or RSA 3072 (CNSA 1.0 interim sizes). The Helm self-signed CA and leaf use RSA 4096.
 - Latest release highlights:
   - Feature: the `TwingateGateway` address can be set in the Helm chart (#681).
   - Feature: HTTP/2 support for Kubernetes and Web App (#686).
@@ -34,9 +36,14 @@ The README has no install steps. Follow the per-protocol quick start guides in t
 ## Configuration Values
 Not documented in the README. The release notes confirm a Helm chart setting for the `TwingateGateway` address (#681), but no parameter name or values are given.
 
+`docs/config.reference.yaml` key settings (TLS automated-certificate key and SSH key):
+- Key type options: ed25519, ecdsa, rsa, or SSH key type identifiers. The SSH key type default is now `ecdsa` (previously `ed25519`).
+- Key size: 256, 384 or 521 for ECDSA; 2048, 3072 or 4096 for RSA. When omitted, the default is 384 for ECDSA and 3072 for RSA (previously 256 for ECDSA, and 2048 (TLS) or 4096 (SSH) for RSA).
+
 ## Gotchas
 - Configuration details live in the wiki, not the README.
 - The Helm chart address setting and HTTP/2 support are only available in releases that include #681 and #686.
+- Default key type and size changed (SSH default is now ECDSA P-384); configs relying on the old defaults will generate different keys.
 
 ## Related Docs
 - Wiki (https://github.com/Twingate/gateway/wiki)

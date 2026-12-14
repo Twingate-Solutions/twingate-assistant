@@ -1,25 +1,25 @@
 ---
 source: https://github.com/Twingate-Solutions/twingate-assistant
 type: github
-fetched: 2026-12-06
-source_version: 0baeeb57e9b0b50b948d02275aa62e8fe1fac2fd
+fetched: 2026-12-14
+source_version: d4f336b0181653b47785eecb0f034b7af01d29c7
 trust: official
 ---
 
 # twingate-assistant
 
 ## Summary
-A Claude Code plugin that adds Twingate ZTNA expertise to Claude Code sessions. It provides skills (auto-loaded domain knowledge) and agents (explicitly invoked workflows) for architecture design, deployment playbooks, IaC generation (Terraform, Pulumi), and troubleshooting on AWS, Azure, GCP, and Kubernetes.
+A Claude Code plugin that gives Claude Code Twingate ZTNA expertise: architecture design, deployment playbooks, IaC generation (Terraform, Pulumi), and troubleshooting. It adds skills that load automatically on relevant topics and agents invoked by name for end-to-end workflows on AWS, Azure, GCP, or Kubernetes.
 
 ## Key Information
-- **Skills** load automatically when relevant topics appear, or via `/skill <name>`. Available: `twingate-onboarding`, `twingate-architect`, `twingate-connectors`, `twingate-terraform`, `twingate-pulumi`, `twingate-kubernetes`, `twingate-pam`, `twingate-identity`, `twingate-api`, `twingate-dns-security`, `twingate-troubleshoot`.
-- **Agents** are invoked by name: `twingate-se`, `aws-deployer`, `azure-deployer`, `gcp-deployer`, `deployment-reviewer` (read-only plan review), `network-designer`, `pam-deployer`.
-- `twingate-onboarding` runs a guided multi-session rollout. It accepts diagrams, screenshots, transcripts, firewall/VPN exports, cloud inventory, or IdP group lists, and asks for approval before building anything. It can output a task list or perform the build via API, Python, or Terraform.
+- Skills: `twingate-onboarding`, `twingate-architect`, `twingate-connectors`, `twingate-terraform`, `twingate-pulumi`, `twingate-kubernetes`, `twingate-pam`, `twingate-identity`, `twingate-api`, `twingate-dns-security`, `twingate-troubleshoot`.
+- Agents: `twingate-se`, `aws-deployer`, `azure-deployer`, `gcp-deployer`, `deployment-reviewer` (read-only plan review), `network-designer`, `pam-deployer`.
+- `twingate-onboarding` runs a guided, multi-session rollout. It accepts diagrams, screenshots, transcripts, firewall/VPN exports, cloud inventory, or IdP group lists. It proposes a design and waits for approval before building anything.
 - Each skill has a `references/` directory of summarized Twingate docs, refreshed weekly by a GitHub Action from the Twingate docs site, help center, and the public Twingate, Twingate-Solutions, Twingate-Labs, and Twingate-Community GitHub orgs.
 - License: Apache 2.0.
 
 ## Prerequisites
-- Claude Code.
+- Claude Code with plugin support.
 
 ## Usage / Step-by-Step
 1. Add the marketplace: `/plugin marketplace add Twingate-Solutions/twingate-assistant`
@@ -29,21 +29,22 @@ A Claude Code plugin that adds Twingate ZTNA expertise to Claude Code sessions. 
    - `Use the twingate-se agent to help me deploy Twingate to my AWS environment.`
    - `Use the twingate-troubleshoot skill. My users can't reach a resource that was working yesterday.`
    - `Use the aws-deployer agent to generate Terraform for two HA connectors in us-east-1.`
-4. For an existing deployment, ask the `twingate-se` agent to document it as `twingate-context.md` and commit the file so future sessions skip re-asking.
+4. For an existing deployment, ask the `twingate-se` agent to document it as `twingate-context.md` and commit the file so future sessions pick it up. A template is at `docs/twingate-context-template.md`.
 5. To update, re-run the `/plugin install` command.
 
 ## Configuration Values
-No env vars or CLI flags documented. Files used:
-- `twingate-deployment/deployment.yaml` — onboarding progress state.
-- `twingate-context.md` — existing-deployment context file (template at `docs/twingate-context-template.md`).
+No environment variables or CLI flags are documented. Files used:
+- `twingate-deployment/deployment.yaml`: onboarding progress, so work can resume in later sessions.
+- `twingate-context.md`: context file for an existing deployment.
 
 ## Gotchas
-- `twingate-deployment/deployment.yaml` contains internal network details; keep it out of public repos.
-- Renamed in November 2026: `twingate-idfw` skill is now `twingate-pam`, and `idfw-deployer` agent is now `pam-deployer`. Update prompts or scripts using the old names.
-- Agents must be invoked explicitly by name; only skills auto-activate.
+- `deployment.yaml` contains internal network details; keep it out of public repos.
+- Renamed in November 2026: the `twingate-idfw` skill is now `twingate-pam`, and the `idfw-deployer` agent is now `pam-deployer`. Update prompts or scripts that use the old names.
+- Skills can also be invoked explicitly with `/skill <name>`.
+- Agents are not auto-invoked; call them by name.
 
 ## Related Docs
-- `docs/MAINTAINING.md` — forking, customizing, running the pipeline against your own docs
-- `CONTRIBUTING.md` — contributing upstream
-- `docs/twingate-context-template.md` — context file template
-- LICENSE
+- `docs/MAINTAINING.md`: forking, customizing, running the pipeline against your own docs.
+- `CONTRIBUTING.md`: contributing upstream.
+- `docs/twingate-context-template.md`: context file template.
+- `LICENSE`.

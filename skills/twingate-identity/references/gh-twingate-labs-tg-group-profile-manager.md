@@ -52,8 +52,8 @@ Cloud Run deployment stores all values as GCP Secrets automatically.
 - **No automatic reconnect needed**: Clients receive group updates without disconnecting, but inform users of the delay
 
 ## Related Docs
-- [`docs/SCHEMA.md`](./docs/SCHEMA.md) — Profile JSON schema reference
-- [`docs/MANUAL_DEPLOYMENT.md`](./docs/MANUAL_DEPLOYMENT.md) — Manual deployment instructions
-- [`manifest.yml`](./manifest.yml) — Slack app manifest
-- [`app.json`](./app.json) — Cloud Run deployment steps
-- [`tg-group-profile-manager.conf`](./tg-group-profile-manager.conf) — Example configuration file
+- [`docs/SCHEMA.md`](https://github.com/Twingate-Labs/tg-group-profile-manager/blob/HEAD/docs/SCHEMA.md) — Profile JSON schema reference
+- [`docs/MANUAL_DEPLOYMENT.md`](https://github.com/Twingate-Labs/tg-group-profile-manager/blob/HEAD/docs/MANUAL_DEPLOYMENT.md) — Manual deployment instructions
+- [`manifest.yml`](https://github.com/Twingate-Labs/tg-group-profile-manager/blob/HEAD/manifest.yml) — Slack app manifest
+- [`app.json`](https://github.com/Twingate-Labs/tg-group-profile-manager/blob/HEAD/app.json) — Cloud Run deployment steps
+- [`tg-group-profile-manager.conf`](https://github.com/Twingate-Labs/tg-group-profile-manager/blob/HEAD/tg-group-profile-manager.conf) — Example configuration file
