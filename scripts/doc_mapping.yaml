@@ -585,6 +585,10 @@ docs:
     skill: twingate-architect
     keywords: [Modal, sandbox, coding agents, runtime vm, gVisor, TUN device, modal.Secret, block_network, outbound_policy, Service Key]
 
+  - url: https://www.twingate.com/docs/amp-with-twingate
+    skill: twingate-architect
+    keywords: [Amp, orbs, coding agents, .agents/setup, .agents/resume, Pre-setup Script, snapshot, project secret, device_id, Service Key]
+
   - url: https://www.twingate.com/docs/homelab-step-by-step
     skill: twingate-architect
     keywords: [homelab, home network, remote access, family access, no port forwarding, zero trust, "self-hosted", NAS]

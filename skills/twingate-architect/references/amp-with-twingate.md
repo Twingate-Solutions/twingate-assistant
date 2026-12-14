@@ -6,8 +6,6 @@ source_version: 85c61f22bd9230c16ccd1fb70115fa85aab56be689e507d69e8692232f95fa94
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Access Private Resources from Amp Orbs
 
 ## Summary
