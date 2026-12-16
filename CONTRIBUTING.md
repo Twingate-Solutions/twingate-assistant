@@ -34,14 +34,15 @@ Each skill's `SKILL.md` contains hand-authored guidelines that the auto-update p
 - Step-by-step procedures — these belong in `references/`
 - Product descriptions — these belong in `references/`
 
-The identity format has exactly four sections:
+The identity format has exactly five sections:
 
 1. `## Role` — one paragraph, who this skill is and what it owns
 2. `## Decisions & Guidelines` — opinionated bullet list
-3. `## Routing` — when to hand off to another skill or agent
-4. `## References` — pointer to `references/`; key file names listed
+3. `## Search References First` — grep examples verified against the skill's references
+4. `## Routing` — when to hand off to another skill or agent
+5. `## References` — a routing table covering every file in `references/`
 
-Target: under 400 words in the body. (`twingate-troubleshoot` is an approved exception due to its decision tree.)
+Target: about 400 words of prose (Role plus Decisions & Guidelines). The routing table is exempt. (`twingate-troubleshoot` is an approved exception due to its decision tree.)
 
 ---
 
@@ -83,7 +84,7 @@ To add a mapping, find the canonical URL on the live Twingate docs site, pick th
 python scripts/test_pipeline.py --url <your-url>
 ```
 
-The pipeline auto-discovers new docs via sitemap diff. Any URL not in `doc_mapping.yaml` is routed to the `_triage/` directory for manual review.
+The pipeline auto-discovers new docs via sitemap diff. Any URL not in `doc_mapping.yaml` is matched against `auto_assign_patterns`; if none match, it goes to `skills/_triage/` for manual review.
 
 ---
 
@@ -136,9 +137,9 @@ For details on running the pipeline locally (with or without an API key), see [`
 Before opening a PR:
 
 - [ ] Tests pass: `pytest scripts/tests/ -q`
-- [ ] Lint passes: `ruff check scripts/`
-- [ ] Types pass: `mypy scripts/ --ignore-missing-imports`
-- [ ] Any changed `SKILL.md` follows the identity format (4 sections, under 400 words, no technical facts)
+- [ ] Lint passes: `ruff check scripts/ skills/twingate-onboarding/scripts/`
+- [ ] Types pass: `mypy scripts/ --ignore-missing-imports` and `mypy skills/twingate-onboarding/scripts/ --ignore-missing-imports`
+- [ ] Any changed `SKILL.md` follows the identity format (5 sections, about 400 words of prose, every reference in the routing table)
 - [ ] Every changed/added skill `description` is **≤ 1024 characters** and `name` is **≤ 64 characters** (hard spec caps — measure, don't eyeball)
 - [ ] Any new skill has `doc_mapping.yaml` entries and at least one `references/` file
 - [ ] Any `doc_mapping.yaml` change has been verified by running the pipeline locally

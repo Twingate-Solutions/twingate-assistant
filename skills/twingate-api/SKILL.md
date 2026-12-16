@@ -38,7 +38,7 @@ names live in the file bodies, so a filename scan alone will miss them:
 
 ```
 grep -ril "cloudwatch" references/     # -> gh-twingate-labs-tg-aws-tag-sync.md
-grep -ril "graphviz" references/       # -> gh-twingate-labs-tg-cli.md
+grep -ril "graphviz" references/       # -> includes gh-twingate-labs-tg-cli.md
 grep -ril "jupyter" references/        # -> gh-twingate-labs-twingate-api-intro-with-python.md, gh-twingate-solutions-health-report-generator.md
 ```
 
@@ -54,7 +54,7 @@ rules, deprecations). For ready-made snippets, start from `references/graphql-re
 - Input type structure for create/update mutations
 - Whether a given field exists, is nullable, or is deprecated
 
-For **CLI tooling** (Python `tgcli`, Deno `tg-cli`, `tgcli-web`, OpenClaw), read the
+For **CLI tooling** (Python `tgcli`, Deno `tg-cli`, `tgcli-web`), read the
 corresponding CLI reference before suggesting commands — flag names and subcommand
 structure differ between tools, and two of them share almost the same name.
 
@@ -76,6 +76,7 @@ persistent lifecycle management → **terraform**/**pulumi**.
 - **→ twingate-terraform / twingate-pulumi**: when the user wants persistent IaC management rather than API scripting — IaC provides drift detection, audit trail, and lifecycle management that raw API scripts do not
 - **→ twingate-architect**: for understanding what resources, remote networks, groups, and connectors are before writing API automation against them
 - **→ twingate-connectors**: for `connectorGenerateTokens` context — token provisioning is an API operation, but the Connector deployment specifics (runtime env vars, restart behavior) live in twingate-connectors
+- **→ twingate-ai-agents**: when the Service or Service Key is for an AI agent or agent sandbox — that skill owns scoping and per-platform setup; this skill owns the API calls
 - **→ twingate-onboarding**: when the API work is part of a guided new-tenant deployment driven by a deployment plan (deployment.yaml) — the onboarding skill owns sequencing, approvals and state; this skill owns the API detail
 
 ## References
@@ -101,10 +102,9 @@ never auto-regenerated):
 | Copy-and-adapt snippets for listing/creating networks, resources, groups, access; Python/curl helpers | `graphql-recipes.md` |
 | API overview, authentication, getting started | `api-overview.md`, `api.md`, `getting-started-with-the-api.md` |
 | Exploring the API, sample queries | `exploring-the-apis.md` |
-| Python CLI docs page (`tg-cli`) | `introduction-to-the-python-cli.md` |
+| Python CLI docs page (`tgcli`; prefer the repo reference below for current syntax) | `introduction-to-the-python-cli.md` |
 | JavaScript CLI docs page (`tg-cli`) | `introduction-to-tg-cli-javascript.md` |
 | The Client's own `twingate` command (connect, status, `resource auth`, service-key `account add`) — not an admin-API tool; owned by twingate-architect | `skills/twingate-architect/references/twingate-cli.md` |
-| OpenClaw automation tool (general, Docker Compose, DigitalOcean) | `openclaw.md`, `openclaw-docker-compose.md`, `openclaw-digitalocean.md` |
 | CI/CD pipeline patterns (docs page) | `example-cicd-configurations.md` |
 | **GitHub Action for CI runners** — installs the Client on a runner via a Service Key so workflow steps can reach IP-restricted/private resources | `gh-twingate-github-action.md` |
 | **AWS tag-driven resource automation** (`tg_resource`/`tg_groups` tags on EC2, ECS, RDS → Lambda creates/deletes Twingate resources via EventBridge/CloudWatch Events) | `gh-twingate-labs-tg-aws-tag-sync.md` |
@@ -112,7 +112,7 @@ never auto-regenerated):
 | **Browser web UI for the Python CLI** (`tgcli-web`) — FastAPI app wrapping the `tgcli` library; entity browsing, export/import with diff review, health dashboards, Docker/K8s/pip install | `gh-twingate-labs-tgcli-web-py.md` |
 | **Beginner Jupyter/Python tutorial** for the GraphQL API — queries, mutations, introspection, no prior GraphQL knowledge assumed | `gh-twingate-labs-twingate-api-intro-with-python.md` |
 | **Python admin CLI** (`tgcli`, Typer-based) — full CRUD on remote networks/resources/connectors/groups/users/service accounts, multi-tenant sessions, Synced→Manual group migration | `gh-twingate-labs-twingate-cli.md` |
-| **General operational scripts** (client deployment, Intune/Autopilot, gateway-as-DNS-server, Network Events CSV filtering, bulk group removal) — **LLM-assisted reference examples, not a supported product** | `gh-twingate-solutions-general-scripts.md` |
+| **General operational scripts** (client deployment, Intune/Autopilot, gateway-as-DNS-server, Network Events CSV filtering, bulk user removal from a Group) — **LLM-assisted reference examples, not a supported product** | `gh-twingate-solutions-general-scripts.md` |
 | **Network health/insights report generator** — Jupyter notebook that turns a Network Events export into resource/user/connector/remote-network health analysis | `gh-twingate-solutions-health-report-generator.md` |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,

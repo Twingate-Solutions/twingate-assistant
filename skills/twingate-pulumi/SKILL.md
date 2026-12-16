@@ -3,7 +3,7 @@ name: twingate-pulumi
 description: >
   Use when the user writes, debugs, or reviews Twingate Pulumi code in any language
   (TypeScript, Python, Go, C#/.NET). Activate on mentions of Pulumi, pulumi-twingate,
-  @pulumi/twingate, or pulumi_twingate, or when an existing Pulumi stack needs to add
+  @twingate/pulumi-twingate, @pulumi/twingate, or pulumi_twingate, or when an existing Pulumi stack needs to add
   Twingate resources. Also trigger when the user is migrating from Terraform to Pulumi
   for Twingate, or building a multi-language Pulumi stack that needs Twingate provisioning.
   Also trigger for local-plugin build/install errors (`pulumi plugin install`, 404 on
@@ -22,12 +22,12 @@ resource behavior, `twingate-terraform` is the authoritative reference.
 ## Decisions & Guidelines
 
 - **Read existing Twingate Pulumi resources before generating.** When operating in a Pulumi
-  program, read existing source files for `twingate.RemoteNetwork`, `twingate.Connector`,
-  `twingate.Resource`, or `twingate.Group` resource declarations before generating new code.
+  program, read existing source files for `TwingateRemoteNetwork`, `TwingateConnector`,
+  `TwingateResource`, or `TwingateGroup` resource declarations before generating new code.
   Understand the existing stack structure, naming patterns, and config access pattern (e.g.,
   `pulumi.Config`, environment variables). Generate additions that follow the existing
   patterns — do not produce a standalone program when one already exists.
-- **Always wrap `ConnectorTokens` and `ServiceAccountKey` outputs with `pulumi.secret()`
+- **Always wrap `TwingateConnectorTokens` and `TwingateServiceAccountKey` outputs with `pulumi.secret()`
   (TypeScript) or `pulumi.Output.secret()` (Python)** — without this, values appear in
   plaintext in `pulumi stack output`, Pulumi Cloud history, and state file backups.
 - **Always use `--secret` when setting `twingate:apiToken` via Pulumi config** — plain
@@ -54,10 +54,7 @@ strings live in the file bodies, so a filename scan alone will miss them:
 grep -ril "+dirty" references/          # -> gh-twingate-pulumi-twingate.md
 grep -ril "404" references/             # -> gh-twingate-pulumi-twingate.md (local build
                                          #    plugin-resolution failure)
-grep -ril "TwingateResourceAccess" references/   # -> pulumi-provider-overview.md
-                                                  #    (the resource that actually grants
-                                                  #    access — creating a Resource alone
-                                                  #    doesn't)
+grep -ril "TwingateConnectorTokens" references/  # -> pulumi-azure.md, pulumi-gcp.md
 ```
 
 Never answer from training-data memory for: specific SDK method names, argument names, or
@@ -101,14 +98,14 @@ file live there:
 
 | If the user asks about… | Read first |
 |---|---|
-| Provider config, getting started, secret-marking patterns (product doc) | `pulumi-provider-overview.md`, `pulumi-getting-started.md` |
+| Provider config, getting started, secret-marking patterns (product doc) | `pulumi-getting-started.md`, `gh-twingate-pulumi-twingate.md` |
 | **Provider source, package names per language, local dev build (`make development`), the 404-on-`pulumi up` / `+dirty` version-string gotcha** | `gh-twingate-pulumi-twingate.md` — this is `Twingate/pulumi-twingate`, the actively maintained provider (do not confuse with any `Twingate-Labs/pulumi-twingate`, which would be archived if it appears elsewhere) |
 | **SE quick-start / demo Pulumi scripts per cloud** (reference only, not production-hardened) | `gh-twingate-solutions-pulumi-scripts.md` |
 | AWS-specific Pulumi patterns (EC2/ECS + Twingate) | `pulumi-aws.md` (and `skills/twingate-connectors/references/aws-connector-patterns.md`) |
 | Azure-specific Pulumi patterns (ACI/VMs + Twingate) | `pulumi-azure.md` (and `skills/twingate-connectors/references/azure-connector-patterns.md`) |
 | GCP-specific Pulumi patterns (GCE/MIG + Twingate) | `pulumi-gcp.md` (and `skills/twingate-connectors/references/gcp-connector-patterns.md`) |
-| Resource semantics or API behavior the Pulumi docs don't cover | `skills/twingate-terraform/references/terraform-provider-overview.md` (underlying API is identical) |
-| Exact SDK method signatures per language | `gh-twingate-pulumi-twingate.md`, the provider source repo, and the Pulumi Registry |
+| Resource semantics or API behavior the Pulumi docs don't cover | `skills/twingate-terraform/references/gh-twingate-terraform-provider-twingate.md` and the Terraform Registry (underlying API is identical) |
+| Exact SDK method signatures per language | The Pulumi Registry and the provider source repo |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,
 grep `references/` before answering.

@@ -63,5 +63,4 @@ None; this page is diagnostic only.
 - Client logs guide (https://help.twingate.com/articles/8458642629-twingate-client-logs)
 - Connector logs guide (https://help.twingate.com/articles/2906603735-twingate-connector-logs)
 - Packet capture guide (https://help.twingate.com/articles/9900337970-collecting-and-exporting-a-packet-capture)
-- Self-Serve Troubleshooting Guide (https://help.twingate.com/articles/9287595551-self-serve-troubleshooting-guide)
 - Engaging Technical Support (https://help.twingate.com/articles/2672568245-engaging-technical-support)

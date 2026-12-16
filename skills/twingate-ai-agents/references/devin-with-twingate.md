@@ -26,14 +26,14 @@ Cloud Devin sessions run on a Linux VM outside your private network. This setup 
 2. **Store the key** as a repository secret named `TWINGATE_SERVICE_KEY` in the blueprint's Secrets tab. The value is the raw JSON from the key file. An organization secret works for multiple repositories.
 3. **Edit the blueprint** (add after any existing steps):
    - `initialize`: step "Install the Twingate Client" that runs the installer from `binaries.twingate.com` (`/client/linux/install.sh`). Use the exact install command from the source page, which uses Twingate's official installer host.
-   - `knowledge`: entry named `twingate` instructing Devin, at session start and whenever `twingate status` isn't `online`, to run with the secret bound: `printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless && sudo twingate start`
+   - `knowledge`: entry named `twingate` instructing Devin, at session start and whenever `twingate status` isn't `online`, to run with the secret bound: `printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless - && sudo twingate start`
    - Save in the Devin app or commit as `.devin/blueprint.yaml` and sync. Saving starts a new build.
 4. **Verify**: in a session, run `twingate status` (expect `online`), `twingate resources`, and `curl -sS -o /dev/null -w '%{http_code}\n' <web Resource URL>`. For non-web Resources, use a protocol-specific client.
 
 ## Configuration Values
 - Secret: `TWINGATE_SERVICE_KEY` (raw JSON Service Key)
 - Blueprint file: `.devin/blueprint.yaml`
-- Commands: `twingate setup --headless`, `twingate start`, `twingate status`, `twingate resources`
+- Commands: `twingate setup --headless -`, `twingate start`, `twingate status`, `twingate resources`
 - Logs: `sudo journalctl -u twingate`
 - Other `twingate setup` options (e.g. log level) are documented in Linux Headless Mode.
 

@@ -13,9 +13,9 @@ A Claude Code plugin made up of:
 - **Skills** — domain expertise modules (one per Twingate domain) that load automatically when relevant topics come up in a Claude Code session.
 - **Agents** — orchestrating sub-agents that combine multiple skills for end-to-end deployment workflows.
 - **Reference files** — auto-generated summaries of the live Twingate documentation, refreshed weekly by a GitHub Action.
-- **Pipeline scripts** — Python scripts that fetch the docs sitemap, summarize changed pages via the Claude API, and write summaries to the right skill's `references/` directory.
+- **Pipeline scripts** — Python scripts that fetch the docs and help-center sitemaps plus GitHub repos and wikis, summarize changed pages via the Claude API, and write summaries to the right skill's `references/` directory.
 
-The plugin is just files — no server, no MCP component, no built-in live API calls (any Twingate API call runs only in the admin's session after their explicit approval — see CLAUDE.md rule 7). Everything ships as Markdown, YAML, and a handful of Python scripts that only run inside the GitHub Action.
+The plugin is just files — no server, no MCP component, no built-in live API calls (any Twingate API call runs only in the admin's session after their explicit approval — see CLAUDE.md rule 7). Everything ships as Markdown, YAML, and a handful of Python scripts that run inside the GitHub Action, plus `twingate-onboarding/scripts/status.py`, which runs read-only in the user's session.
 
 ---
 
@@ -25,7 +25,7 @@ The plugin is just files — no server, no MCP component, no built-in live API c
 twingate-assistant/
 ├── .claude-plugin/
 │   └── plugin.json               # Plugin manifest
-├── skills/                       # 10 domain expertise skills + twingate-onboarding (process skill)
+├── skills/                       # 11 domain expertise skills + twingate-onboarding (process skill)
 │   ├── twingate-{domain}/
 │   │   ├── SKILL.md              # Evergreen identity + guidelines (hand-authored)
 │   │   └── references/           # Auto-generated doc summaries (pipeline-managed)
@@ -44,6 +44,12 @@ twingate-assistant/
 │   ├── fetch_sitemap.py         # Sitemap XML parser
 │   ├── summarize_docs.py        # Claude API summarizer
 │   ├── diff_docs.py             # New/removed doc detection
+│   ├── github_repos.py          # GitHub repo and wiki discovery
+│   ├── github_summarize.py      # GitHub summarization
+│   ├── reference_links.py       # Truncation check + link maintenance
+│   ├── reference_lint.py        # Unsafe-content scan before each write
+│   ├── url_safety.py            # Fetch allowlist
+│   ├── pipeline_metrics.py      # Per-run metrics
 │   ├── doc_mapping.yaml         # Doc URL → skill routing
 │   ├── test_pipeline.py         # Local test harness (no API key required)
 │   └── requirements.txt
@@ -59,7 +65,7 @@ twingate-assistant/
 1. **Evergreen knowledge is hand-authored and never overwritten.** SKILL.md files contain only identity, guidelines, and routing rules. The pipeline writes only to `references/`.
 2. **Skills are expertise; agents are orchestrators.** Agents reference skills; they do not duplicate skill content.
 3. **GitHub repos are referenced at runtime, not bundled.** Skills instruct Claude Code to clone or inspect external repos when needed.
-4. **The sitemap is the source of truth for doc discovery.** `doc_mapping.yaml` routes known docs; the sitemap diff catches new ones.
+4. **The two sitemaps and the GitHub API are the sources of truth for discovery.** `doc_mapping.yaml` routes known docs and repos; new ones are caught on each run.
 5. **The pipeline is idempotent.** It commits nothing when nothing has changed.
 
 ---
@@ -70,10 +76,10 @@ A weekly GitHub Action (`.github/workflows/update-docs.yml`) keeps every skill's
 
 Each run:
 
-1. Fetches the Twingate documentation sitemap.
+1. Fetches the docs and help-center sitemaps, and lists repos in the four Twingate GitHub orgs.
 2. Diffs it against the previous sitemap snapshot and `doc_mapping.yaml`.
 3. For each new or changed doc, crawls the page and extracts the canonical text.
-4. Summarizes the page via the Claude API (Sonnet model, ~500 output tokens).
+4. Summarizes the page via the Claude API (Sonnet model, summaries under 500 words).
 5. Writes the summary to the appropriate skill's `references/` directory.
 6. Opens a PR if anything changed; exits silently if nothing did.
 
@@ -124,7 +130,7 @@ export ANTHROPIC_API_KEY=your_key_here          # Linux/macOS
 python update_references.py
 ```
 
-Cost: each page summarization is ~500 output tokens. A full first-run seed (~286 docs) costs roughly $0.50–1.00. Steady-state weekly runs only re-summarize the 6–10 pages that typically change, keeping incremental cost under $0.05.
+Cost: a full first-run seed covers more than 400 pages plus the GitHub repos. Weekly runs re-summarize only what changed. Actual token counts and cost per run are recorded in `docs/metrics/`.
 
 ---
 
@@ -165,8 +171,8 @@ python scripts/test_pipeline.py --url https://www.twingate.com/docs/some-feature
 
 If you're forking for a Twingate-adjacent product or a private documentation source:
 
-1. Edit `scripts/fetch_sitemap.py` to point at your sitemap URL.
-2. Replace `scripts/doc_mapping.yaml` with mappings appropriate to your docs.
+1. Add your docs host to `_ALLOWED_ORIGINS` in `scripts/url_safety.py`, and set your sitemap under `sources:` in `scripts/doc_mapping.yaml`.
+2. Replace the `docs:` entries in `scripts/doc_mapping.yaml` with mappings appropriate to your docs.
 3. Re-run `python scripts/update_references.py` (or wait for the weekly Action).
 
 ### Change the update cadence

@@ -61,11 +61,28 @@ resource "aws_security_group" "twingate_connector" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Relay connections
   egress {
-    from_port   = 443
-    to_port     = 443
+    from_port   = 30000
+    to_port     = 31000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Peer-to-peer connections
+  egress {
+    from_port   = 1
+    to_port     = 65535
     protocol    = "udp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Resources this Connector serves; narrow to the ports you publish
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = [var.vpc_cidr]
   }
 }
 
@@ -118,7 +135,9 @@ resource "aws_ecs_service" "connector_1" {
 
 ---
 
-## IAM — ECS Task Role
+## IAM — ECS Task Execution Role
+
+ECS reads container `secrets` with the execution role (`execution_role_arn`), not the task role.
 
 ```json
 {

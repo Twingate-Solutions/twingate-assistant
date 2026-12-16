@@ -33,12 +33,12 @@ leaking credentials.
 - **Never hardcode `api_token` in `.tf` files** — provide it via the documented
   Twingate API token environment variable, or via a Terraform variable marked
   `sensitive = true`. Committing a token to version control is a credential
-  exposure incident. Current env var name and provider config block are in
-  `references/terraform-provider-overview.md`.
+  exposure incident. Start from `references/terraform-getting-started.md` and confirm the
+  provider block in the Terraform Registry docs.
 - **Always mark `twingate_connector_tokens` outputs as `sensitive = true`** — omitting this
   causes Terraform to print tokens in plaintext during apply and store them unredacted in
   plan files; restrict access to the Terraform state backend.
-- **Never create a `twingate_resource` without an `access` block** — a resource with no
+- **Never create a `twingate_resource` without an `access_group` or `access_service` block** — a resource with no
   group assignment is valid Terraform but unreachable by anyone; always assign at least one
   group or service account.
 - **Use `data "twingate_group"` for SCIM-provisioned groups** — creating a
@@ -46,20 +46,17 @@ leaking credentials.
   reconciliation; never manage SCIM-owned lifecycle in Terraform.
 - **Pin to a recent provider version** that includes 429/5xx retry logic and
   the latest resource types. Older majors have breaking schema differences and
-  miss resources introduced later. Current minimum and recent release notes
-  are in `references/terraform-provider-overview.md` — check it before pinning
-  a `required_providers` constraint.
+  miss resources introduced later. When crossing a major version, read that version's
+  migration guide in the provider repo (`docs/guides/migration-*`) first.
 - **Add explicit `depends_on = [twingate_connector_tokens.this]` on compute resources that
   receive connector tokens** — when tokens are passed through `templatefile()` or local
   values, Terraform cannot always infer the dependency and may create the compute resource
   before tokens exist.
-- **Never use `twingate_gateway_config` in a standard connector deployment** — it generates
-  gateway config YAML locally and makes no API call; it does not create or register a
-  connector. It is a Privileged Access Management (PAM)-only resource.
-- **Check `references/gh-twingate-terraform-provider-twingate.md` for the current stable
-  release and any open schema gotchas before pinning `required_providers` or writing HCL
-  from memory** — e.g. the `access_group`/`security_policy_id` inconsistency-after-apply
-  bug that was only fixed in v4.3.1.
+- **`twingate_gateway_config` no longer exists (removed in provider v5.0.0).** Render the
+  Gateway YAML with `templatefile()` instead. v5 also removed `protocols` from the SSH and
+  Kubernetes resources. See the provider's `docs/guides/migration-v4-to-v5-guide.md`.
+- **Check `references/gh-twingate-terraform-provider-twingate.md` for the current release
+  before pinning `required_providers` or writing HCL from memory.**
 - **`references/gh-twingate-solutions-terraform-scripts.md` is SE demo/reference material,
   not a hardened production module** — point users to it for quick-start patterns per
   cloud, but flag that it isn't security-reviewed for production use.
@@ -76,12 +73,8 @@ find.** Filenames reveal only the topic — resource/argument names, error strin
 version numbers live in the file bodies, so a filename scan alone will miss them:
 
 ```
-grep -ril "group_ids" references/       # -> the group_ids/access-block migration error,
-                                         #    terraform-provider-overview.md, and the
-                                         #    provider repo changelog note, all three
-grep -ril "v4.3.1" references/          # -> gh-twingate-terraform-provider-twingate.md
-grep -ril "access_group" references/    # -> gh-twingate-terraform-provider-twingate.md
-                                         #    (the inconsistency-after-apply bug note)
+grep -ril "group_ids" references/       # -> the group_ids migration error article
+grep -ril "twingatetunnel" references/  # -> the userspace tunnel provider
 grep -ril "ephemeral" references/       # -> gh-twingate-solutions-twingate-client-userspace-terraform-cloud.md
 ```
 
@@ -114,8 +107,9 @@ infra → **pam**; K8s Helm token passing → **kubernetes**; field missing from
   or C#
 - **→ twingate-kubernetes**: when passing connector tokens to a Helm release via the
   `helm_release` resource
-- **→ twingate-pam**: for `twingate_gateway_config` usage — only relevant in PAM
-  deployments
+- **→ twingate-pam**: for `twingate_gateway`, `twingate_ssh_resource`,
+  `twingate_kubernetes_resource`, `twingate_web_app_resource` and the CA resources
+- **→ twingate-ai-agents**: when the Service or Service Key is for an AI agent
 - **→ twingate-api**: when a Terraform data source doesn't expose a needed field and a
   direct GraphQL call is required
 - **→ twingate-troubleshoot**: when the user reports a terraform apply error or unexpected
@@ -137,15 +131,15 @@ of file live there:
 
 | If the user asks about… | Read first |
 |---|---|
-| Provider config, version pinning, env var name, getting started (product doc) | `terraform-provider-overview.md`, `terraform-getting-started.md` |
-| **Provider source, current stable release/changelog, build/test workflow, the `access_group`/`security_policy_id` bug fixed in v4.3.1** | `gh-twingate-terraform-provider-twingate.md` — note the `gh-` prefix; the old unprefixed filename no longer exists |
-| **"An argument named `group_ids` is not expected here"** — top-level `group_ids` moved into an `access { }` block in provider v1.0.0+ | `4693640683-terraform-error-an-argument-named-group-ids-is-not-expected-here.md` (retired) |
+| Provider config, getting started (product doc) | `terraform-getting-started.md` |
+| **Provider source, version pinning, latest release, build/test workflow** | `gh-twingate-terraform-provider-twingate.md` |
+| **"An argument named `group_ids` is not expected here"** — top-level `group_ids` moved into an `access { }` block in v1.0.0, which v3.0.0 replaced with `access_group` / `access_service` blocks. The article shows only the older syntax | `4693640683-terraform-error-an-argument-named-group-ids-is-not-expected-here.md` (retired) |
 | **SE quick-start / demo Terraform scripts per cloud** (reference only, not production-hardened) | `gh-twingate-solutions-terraform-scripts.md` |
 | **HCP Terraform / Terraform Cloud runs reaching private resources** — custom `twingatetunnel` provider runs the Twingate Client in **userspace mode** on hosted workers (no root, no self-hosted agent); `twingatetunnel_tcp` / `twingatetunnel_http_proxy` ephemeral resources feed `local_host`/`local_port`/`proxy_url` to Postgres, Kubernetes, and other providers. Unsupported reference example, self-built (no registry release) | `gh-twingate-solutions-twingate-client-userspace-terraform-cloud.md` |
 | AWS-specific Terraform patterns (ECS/EC2 + Twingate) | `terraform-aws.md` (and `skills/twingate-connectors/references/aws-connector-patterns.md`) |
 | Azure-specific Terraform patterns (ACI/VMs + Twingate) | `terraform-azure.md` (and `skills/twingate-connectors/references/azure-connector-patterns.md`) |
 | GCP-specific Terraform patterns (GCE/MIG + Twingate) | `terraform-gcp.md` (and `skills/twingate-connectors/references/gcp-connector-patterns.md`) |
-| Resource argument schemas, attribute references, exact field names | `gh-twingate-terraform-provider-twingate.md`, the provider source repo (`internal/provider/`), or the Terraform Registry |
+| Resource argument schemas, attribute references, exact field names | The Terraform Registry, or the provider repo (`docs/resources/`, `internal/provider/`) |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,
 grep `references/` before answering.

@@ -3,7 +3,7 @@
   HAND-AUTHORED REFERENCE — SE field notes for SCIM sync failures. It carries no
   `source:` frontmatter, so the auto-update pipeline does not own it. Where a
   generated summary shows a SCIM endpoint host without a shard (e.g. the generic
-  `<tenant>.twingate.com` form in `identity-provider-setup.md`), this file governs
+  `<tenant>.twingate.com` form), this file governs
   for shard-based tenants.
 -->
 # SCIM Sync Troubleshooting — SE Notes

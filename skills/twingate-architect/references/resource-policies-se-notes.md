@@ -20,7 +20,7 @@ Resource Policies define security requirements (authentication, device, location
 - Managed under **Policies → Resource Policies** tab in Admin Console
 - A **Default Policy** is auto-assigned to all new Resources; editable but not deletable
 - Three requirement types: Authentication, Device Security, Location (all optional)
-- Least permissive policy applies when a user belongs to multiple Groups with different Group-level policies
+- When a user's Groups carry different policies, Twingate uses one the user already satisfies, otherwise the easiest to satisfy, so a lenient override can win over a stricter policy
 - Session prompt appears ~10 minutes before expiry if user is actively accessing the Resource
 
 ## Prerequisites
@@ -68,8 +68,8 @@ Resource Policies define security requirements (authentication, device, location
 - Embargoed countries (Cuba, Iran, North Korea, Syria) cannot be unblocked via allowlist
 
 ## Related Docs
-- [Device Profiles](https://www.twingate.com/docs/device-profiles)
+- [Device Security](https://www.twingate.com/docs/device-security-guide)
 - [Location Requirements](https://www.twingate.com/docs/location-requirements)
-- [Multi-Factor Authentication](https://www.twingate.com/docs/mfa)
+- [Multi-Factor Authentication](https://www.twingate.com/docs/two-factor-authentication)
 - [Device-only Resource Policies](https://www.twingate.com/docs/device-only-resource-policies)
-- [How Sessions Work](https://www.twingate.com/docs/sessions)
+- [How Sessions Work](https://www.twingate.com/docs/how-sessions-work)

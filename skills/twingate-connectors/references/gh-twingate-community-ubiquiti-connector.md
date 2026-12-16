@@ -3,6 +3,7 @@ source: https://github.com/Twingate-Community/ubiquiti-connector
 type: github
 fetched: 2026-08-06
 source_version: 11cc1546a1db1a9a3976f3af888289f1a0a66d19
+trust: community
 ---
 
 # Twingate Ubiquiti Connector

@@ -8,7 +8,7 @@ description: |
   over-broad access, missing connector HA, sensitive resources on weak policies —
   and returns blocking and advisory findings. It never changes files or the tenant.
 tools: Read, Grep, Glob, Bash
-skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-identity, twingate-api, twingate-pam
+skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-identity, twingate-api, twingate-pam, twingate-ai-agents
 ---
 
 ## Role

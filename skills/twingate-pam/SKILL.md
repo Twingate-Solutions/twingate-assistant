@@ -56,12 +56,10 @@ capabilities. You need a gateway.
 - **Use HashiCorp Vault as the SSH CA in production** — local CA mode keeps the private
   key on the Gateway host, which is a single point of compromise. Vault SSH secrets engine
   keeps keys off-disk with full audit logging. Local CA is explicitly for dev/test only.
-- **Two CAs are required, not one** — an X.509 CA secures the Client↔Gateway
-  TLS connection; a separate SSH CA issues and validates user certificates.
-  Both must be configured in the admin console's Certificate Authorities
-  section before the Gateway will function. Current navigation path and
-  setup steps are in `references/ssh-privileged-access-overview.md` and
-  `references/ssh-installation.md`.
+- **SSH needs two CAs; Kubernetes and web apps need one.** Every Gateway needs an X.509 CA
+  for Client↔Gateway TLS. SSH Resources also need an SSH CA that issues short-lived user
+  certificates. Navigation path and setup steps are in
+  `references/ssh-privileged-access-overview.md` and `references/ssh-installation.md`.
 - **A single gateway instance is a SPOF** for all SSH and K8s access to the resources it
   serves — deploy at least two behind a load balancer.
 - **The rename is marketing-only.** API, GraphQL, Terraform and Pulumi identifiers did not
@@ -75,7 +73,7 @@ capabilities. You need a gateway.
 - **All three components are "Available Now"** (Kubernetes, SSH, Web Apps); the docs point
   customers to Twingate for a free trial. The earlier "free for up to 5 Resources" tier and
   the SSH "Early Access" / Web Apps "Beta" labels were removed upstream in November 2026 —
-  a reference summarized before then may still show them, so do not repeat them as current.
+  the Gateway repo README may still show the old tier, so do not repeat it as current.
   The component references may lag behind this; when they conflict, the live page at
   `https://www.twingate.com/docs/privileged-access-management` is authoritative.
 - **The feature set is actively expanding.** Check
@@ -128,10 +126,10 @@ find.** Filenames reveal only the topic — Helm value names, env vars, and erro
 live in the file bodies, so a filename scan alone will miss them:
 
 ```
-grep -ril "asciicast" references/      # -> privileged-access-management.md, gh-twingate-gateway-wiki.md, gh-twingate-solutions-gatorcast.md
-grep -ril "vault" references/          # -> ssh-privileged-access-overview.md, ssh-installation.md
+grep -ril "asciicast" references/      # -> includes privileged-access-management.md, gh-twingate-gateway-wiki.md, gh-twingate-solutions-gatorcast.md
+grep -ril "vault" references/          # -> includes ssh-privileged-access-overview.md, ssh-installation.md
 grep -ril "jwks" references/           # -> web-app-*.md (JWT verification for web apps)
-grep -ril "X-WEBAUTH-USER" references/ # -> web-app-grafana.md (exact trusted-header env var)
+grep -ril "X-WEBAUTH-USER" references/ # -> web-app-grafana.md (exact trusted-header name)
 ```
 
 Never answer from training-data memory for: gateway config YAML keys and structure
@@ -142,7 +140,7 @@ Vault secrets engine paths or policy syntax, Smallstep CA configuration syntax, 
 chart values for kubectl proxy mode or session recording, the supported SSH/protocol
 matrix and PAM roadmap, or web-app integration specifics — the JWKS endpoint path, JWT
 `typ`/`alg` values, header template variables (`{{jwt}}`/`{{username}}`/`{{groups}}`),
-and per-framework middleware config (library names, exact env vars like `X-JWT-Assertion`,
+and per-framework middleware config (library names, exact header names like `X-JWT-Assertion`,
 Grafana/Jenkins plugin IDs). These drift; read the `web-app-*` references. Config keys and CA setup steps drift, and an out-of-date YAML
 key fails at gateway startup. If the user asks whether tooling exists for reviewing or
 archiving session recordings, **search before saying no.**
@@ -171,6 +169,8 @@ connectors**.
   Web App gateway-wide header injection and per-`TwingateResource` header rewrites
 - **→ twingate-identity**: for Group membership management, JIT access, and time-bounded
   access patterns used in contractor SSH flows
+- **→ twingate-ai-agents**: when an AI agent is the caller, or the web app was AI-built — agent
+  Service scoping, sandbox setup, MCP and LLM servers
 - **→ twingate-architect**: for foundational questions about Remote Network topology and
   how the gateway fits into the broader Twingate deployment design
 - **→ twingate-troubleshoot**: when the symptom is network-layer (client can't reach the
@@ -216,7 +216,7 @@ of file live there, plus one hand-authored field guide:
 | **Session-recording browse/replay UI** (Gatorcast) — ingests Gateway asciicast fragments via HTTP/syslog, reassembles by connection, flags dangerous commands and secret exposure; **example/reference project, not a supported product** | `gh-twingate-solutions-gatorcast.md`, `gh-twingate-solutions-gatorcast-wiki.md` |
 | **Self-managed Gateway container** (gwops) — Gateway 2.0 binary wrapped by a Python control plane: generated/BYO CAs, ACME via Cloudflare, declarative seed that syncs resources to the tenant, recording to an NDJSON receiver/SIEM; gateway-binary limits; a map of 19 deployment recipes (cloud VM, homelab, multi-network, GitOps, restricted egress, third-party access, in-cluster). **Example project, not supported.** Open the repo docs it maps for detail | `gh-twingate-solutions-gwops.md`, then `https://github.com/Twingate-Solutions/gwops` |
 | **Gateway lab / demo box** (Twingate in a Box) — Terraform stands up a Remote Network, Connector and Gateway as Docker containers on one Ubuntu VM; `docker/` (bundled apps: Open WebUI via `X-Twingate-User` header, Grafana via signed token, Uptime Kuma, IT Tools, keyless SSH with recording) or `proxy/` (front existing homelab apps); `install.sh`, `TG_SERVICES`, cloud-init. Terraform state holds the CA/Gateway keys and Connector tokens in plaintext, and the box CA is not name-constrained. **Community lab tool, not a production deployment** | `gh-twingate-community-twingate-in-a-box.md` |
-| Remote development with SSH (VS Code, JetBrains Gateway, Cursor) | `ssh-remote-development.md` |
+| Remote development over SSH with VS Code Remote-SSH | `ssh-remote-development.md` |
 | Smallstep CA integration | `ssh-smallstep.md` |
 | Gateway config YAML schema, exact field names | Gateway repo: `https://github.com/Twingate/gateway` (`deploy/` directory) |
 

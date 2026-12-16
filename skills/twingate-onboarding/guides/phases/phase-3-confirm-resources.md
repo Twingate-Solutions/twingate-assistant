@@ -17,7 +17,7 @@ resources, DNS behaviour — grep its references for "alias", "wildcard", "overl
 3. Ports: confirm app and admin ports separately. `["*"]` only when the admin explicitly wants all
    ports — note the trade-off.
 4. Record owner and sensitivity; sensitivity drives the policy tier in Phase 4.
-5. Mark anything the admin defers as `in_scope: false` with a note rather than leaving it inferred.
+5. Mark anything the admin defers as `in_scope: false` with the reason in `description` rather than leaving it inferred.
 
 ## Exit gate
 

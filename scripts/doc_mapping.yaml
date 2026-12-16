@@ -17,7 +17,7 @@
 # First matching pattern wins; unmatched docs go to _triage/ for review.
 # A discovered GitHub repo not listed in `repos:` also routes to _triage/.
 #
-# Last updated: 2026-11-23 (409 entries; docsTemplate, unlisted, WIP excluded)
+# Last updated: 2026-12-16
 
 # ── Exclude ─────────────────────────────────────────────────────────────────
 # URLs present in a sitemap but with no usable content (dead/unlisted/placeholder
@@ -28,6 +28,8 @@ exclude:
   # Renamed to /docs/privileged-access-management (2026-11-20). The docs site
   # still serves a cached copy, so drop it here or it re-routes as "new".
   - https://www.twingate.com/docs/identity-firewall
+  # Moved to /docs/grok-build-with-twingate; only a "has moved" stub remains.
+  - https://www.twingate.com/docs/cursor-with-twingate
 
 # GitHub repos discovered by github_repos.discover_org_repos that carry no
 # Twingate product content (org-profile `.github` repos). Skipped before
@@ -37,11 +39,20 @@ exclude_repos:
   - Twingate-Community/.github
   - Twingate-Labs/.github
   - Twingate-Solutions/.github
+  # Archived upstream.
+  - Twingate-Labs/connector-init-container
+  - Twingate-Labs/kasm-registry
+  - Twingate-Labs/kasm-workpsace-images
+  - Twingate-Labs/pulumi-twingate
+  - Twingate-Labs/pulumi-twingate-smallstep
+  - Twingate-Labs/tg-ip-lookup
+  - Twingate-Labs/tg-netbox
 
 # ── Retired ─────────────────────────────────────────────────────────────────
 # Mapped URLs whose source page was unpublished (404, absent from its sitemap,
-# no replacement article). Removed from `docs:` so the pipeline stops fetching
-# them; their reference files are kept, flagged as retired, and never refreshed.
+# no replacement article) or renamed. Removed from `docs:` so the pipeline stops
+# fetching them. Unpublished pages keep their reference file, flagged as retired and
+# never refreshed; renamed pages live on under the new slug.
 # Not read by the pipeline — a record only.
 retired:
   - url: https://help.twingate.com/articles/2110427262-windows-checking-network-interfaces
@@ -97,6 +108,10 @@ retired:
   - url: https://www.twingate.com/docs/identity-firewall
     skill: twingate-pam
     retired: "2026-11-20"
+  # Cursor cloud agents guide moved to /docs/grok-build-with-twingate.
+  - url: https://www.twingate.com/docs/cursor-with-twingate
+    skill: twingate-ai-agents
+    retired: "2026-12-16"
   # GitHub repo deleted or made private (API 404); removed from `repos:`.
   - url: https://github.com/Twingate-Solutions/connector-local-ui
     skill: twingate-connectors
@@ -135,6 +150,7 @@ link_aliases:
   https://www.twingate.com/docs/aws-database-access: https://www.twingate.com/docs/database-access-aws
   https://www.twingate.com/docs/gcp-database-access: https://www.twingate.com/docs/database-access-gcp
   https://www.twingate.com/docs/identity-firewall: https://www.twingate.com/docs/privileged-access-management
+  https://www.twingate.com/docs/cursor-with-twingate: https://www.twingate.com/docs/grok-build-with-twingate
   https://www.twingate.com/docs/active-directory: https://www.twingate.com/docs/using-active-directory-with-twingate
   https://www.twingate.com/docs/auto-lock: https://www.twingate.com/docs/usage-based-auto-lock
   https://www.twingate.com/docs/cancel-subscription: https://www.twingate.com/docs/subscription-cancellation
@@ -168,8 +184,7 @@ link_aliases:
 # ── Sources ─────────────────────────────────────────────────────────────────
 # Sitemaps the pipeline crawls. Each source pairs a sitemap URL with the URL
 # path substring that selects its pages (path_filter) and a type tag. This is a
-# declarative, additive key: Session 19 / Task B5 wires update_references.py to
-# read `sources`; until then fetch_sitemap defaults to the docs source below.
+# declarative key read by load_sources() in update_references.py.
 #   - docs uses the same URL as fetch_sitemap.DEFAULT_SITEMAP_URL + /docs/ filter
 #   - help adds help.twingate.com's flat urlset with an /articles/ filter
 sources:
@@ -201,6 +216,9 @@ repos:
     skill: twingate-kubernetes
     track_releases: true
   # Repos hand-routed from _triage after the Session 23 baseline seed.
+  # --- twingate-ai-agents ---
+  - full_name: Twingate-Community/openclaw-secure-access
+    skill: twingate-ai-agents
   # --- twingate-api ---
   - full_name: Twingate-Labs/Twingate-API-Intro-with-Python
     skill: twingate-api
@@ -218,8 +236,6 @@ repos:
     skill: twingate-api
     track_releases: true
   # --- twingate-architect ---
-  - full_name: Twingate-Community/openclaw-secure-access
-    skill: twingate-architect
   - full_name: Twingate-Solutions/railway-private-web-app
     skill: twingate-architect
   - full_name: Twingate-Solutions/twingate-assistant
@@ -544,51 +560,6 @@ docs:
     skill: twingate-architect
     keywords: [platform resiliency, SLA, 99.95% uptime, active-active, control plane, Relays, outage behavior, token validity, read-only mode, availability]
 
-  # Coding agents — local / cloud-sandbox / self-hosted agents reaching private Resources as a Service
-  - url: https://www.twingate.com/docs/coding-agents-use-case
-    skill: twingate-architect
-    keywords: [coding agents, AI agents, Claude Code, Codex, Cursor, Devin, sandbox, Service, Service Key, headless Client, least privilege]
-
-  - url: https://www.twingate.com/docs/daytona-with-twingate
-    skill: twingate-architect
-    keywords: [Daytona, sandbox, coding agents, Daytona SDK, Service Key, headless setup, twingate setup --headless, service-start, networkBlockAll, Invalid service key]
-
-  - url: https://www.twingate.com/docs/rwx-with-twingate
-    skill: twingate-architect
-    keywords: [RWX, sandbox, coding agents, rwx sandbox exec, sandbox.yml, twingate/setup, vault, Service Key, headless Client, ready-check]
-
-  - url: https://www.twingate.com/docs/coding-agents-with-twingate
-    skill: twingate-architect
-    keywords: [coding agents, sandbox, generic sandbox, build stage, start stage, Service Key, TWINGATE_SERVICE_KEY, twingate setup --headless, service-start, userspace networking, not-running]
-
-  - url: https://www.twingate.com/docs/cursor-with-twingate
-    skill: twingate-architect
-    keywords: [Cursor, cloud agents, coding agents, environment.json, Runtime Secret, Build Secret, Allow all network access, Service Key, headless Client]
-
-  - url: https://www.twingate.com/docs/depot-with-twingate
-    skill: twingate-architect
-    keywords: [Depot, Managed Agents, coding agents, run secret, setup script, Send only to hosts, network policy, 401 Unauthorized, Service Key]
-
-  - url: https://www.twingate.com/docs/devin-with-twingate
-    skill: twingate-architect
-    keywords: [Devin, coding agents, blueprint, blueprint.yaml, initialize, knowledge entry, snapshot build, Partial build, Service Key, headless Client]
-
-  - url: https://www.twingate.com/docs/e2b-with-twingate
-    skill: twingate-architect
-    keywords: [E2B, sandbox, coding agents, E2B SDK, E2B template, E2B secrets, connect_to_twingate, BYOP proxy, Service Key]
-
-  - url: https://www.twingate.com/docs/factory-with-twingate
-    skill: twingate-architect
-    keywords: [Factory, Droid, Droid Computer, coding agents, Environment setup script, Computer not found, factory-user, Service Key, headless Client]
-
-  - url: https://www.twingate.com/docs/modal-with-twingate
-    skill: twingate-architect
-    keywords: [Modal, sandbox, coding agents, runtime vm, gVisor, TUN device, modal.Secret, block_network, outbound_policy, Service Key]
-
-  - url: https://www.twingate.com/docs/amp-with-twingate
-    skill: twingate-architect
-    keywords: [Amp, orbs, coding agents, .agents/setup, .agents/resume, Pre-setup Script, snapshot, project secret, device_id, Service Key]
-
   - url: https://www.twingate.com/docs/homelab-step-by-step
     skill: twingate-architect
     keywords: [homelab, home network, remote access, family access, no port forwarding, zero trust, "self-hosted", NAS]
@@ -640,18 +611,6 @@ docs:
   - url: https://www.twingate.com/docs/strongdm-cloaking
     skill: twingate-architect
     keywords: [strongDM, cloaking, SSH, RDP, gateway, private network, no public IP, zero trust]
-
-  - url: https://www.twingate.com/docs/llms
-    skill: twingate-architect
-    keywords: [LLM, AI, machine learning, Ollama, vLLM, MCP, remote access, zero trust]
-
-  - url: https://www.twingate.com/docs/remote-llm-access
-    skill: twingate-architect
-    keywords: [LLM, Continue, VS Code, remote AI, Ollama, vLLM, secure access, zero trust]
-
-  - url: https://www.twingate.com/docs/remote-mcp-access
-    skill: twingate-architect
-    keywords: [MCP, Model Context Protocol, AI, IDE, remote server, secure access, zero trust, LLM]
 
   - url: https://www.twingate.com/docs/twingate-performance
     skill: twingate-architect
@@ -1553,19 +1512,98 @@ docs:
     keywords: [sessions, re-authentication, session lifetime, IdP session, authentication frequency, offboarding, SCIM, security policy]
 
 
-  # ── twingate-api ────────────────────────────────────────────────────────────
+  # ── twingate-ai-agents ──────────────────────────────────────────────────────
+
+  - url: https://www.twingate.com/docs/coding-agents-use-case
+    skill: twingate-ai-agents
+    keywords: [coding agents, AI agents, Claude Code, Codex, Cursor, Devin, sandbox, Service, Service Key, headless Client, least privilege]
+
+  - url: https://www.twingate.com/docs/coding-agents-with-twingate
+    skill: twingate-ai-agents
+    keywords: [coding agents, sandbox, generic sandbox, build stage, start stage, Service Key, TWINGATE_SERVICE_KEY, twingate setup --headless, service-start, userspace networking, not-running]
+
+  - url: https://www.twingate.com/docs/amp-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Amp, orbs, coding agents, .agents/setup, .agents/resume, Pre-setup Script, snapshot, project secret, device_id, Service Key]
+
+  - url: https://www.twingate.com/docs/daytona-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Daytona, sandbox, coding agents, Daytona SDK, Service Key, headless setup, twingate setup --headless, service-start, networkBlockAll, Invalid service key]
+
+  - url: https://www.twingate.com/docs/depot-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Depot, Managed Agents, coding agents, run secret, setup script, Send only to hosts, network policy, 401 Unauthorized, Service Key]
+
+  - url: https://www.twingate.com/docs/devin-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Devin, coding agents, blueprint, blueprint.yaml, initialize, knowledge entry, snapshot build, Partial build, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/e2b-with-twingate
+    skill: twingate-ai-agents
+    keywords: [E2B, sandbox, coding agents, E2B SDK, E2B template, E2B secrets, connect_to_twingate, BYOP proxy, Service Key]
+
+  - url: https://www.twingate.com/docs/factory-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Factory, Droid, Droid Computer, coding agents, Environment setup script, Computer not found, factory-user, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/modal-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Modal, sandbox, coding agents, runtime vm, gVisor, TUN device, modal.Secret, block_network, outbound_policy, Service Key]
+
+  - url: https://www.twingate.com/docs/rwx-with-twingate
+    skill: twingate-ai-agents
+    keywords: [RWX, sandbox, coding agents, rwx sandbox exec, sandbox.yml, twingate/setup, vault, Service Key, headless Client, ready-check]
+
+  - url: https://www.twingate.com/docs/llms
+    skill: twingate-ai-agents
+    keywords: [LLM, AI, machine learning, Ollama, vLLM, MCP, remote access, zero trust]
+
+  - url: https://www.twingate.com/docs/remote-llm-access
+    skill: twingate-ai-agents
+    keywords: [LLM, Continue, VS Code, remote AI, Ollama, vLLM, secure access, zero trust]
+
+  - url: https://www.twingate.com/docs/remote-mcp-access
+    skill: twingate-ai-agents
+    keywords: [MCP, Model Context Protocol, AI, IDE, remote server, secure access, zero trust, LLM]
+
+  - url: https://www.twingate.com/docs/openclaw
+    skill: twingate-ai-agents
+    keywords: [OpenClaw, AI assistant, WhatsApp, Telegram, zero trust, secure deployment, MFA, audit logging]
 
   - url: https://www.twingate.com/docs/openclaw-digitalocean
-    skill: twingate-api
+    skill: twingate-ai-agents
     keywords: [OpenClaw, DigitalOcean, AI assistant, WhatsApp, Telegram, Droplet, zero trust, secure deployment]
 
   - url: https://www.twingate.com/docs/openclaw-docker-compose
-    skill: twingate-api
+    skill: twingate-ai-agents
     keywords: [OpenClaw, Docker Compose, AI assistant, local deployment, Caddy, zero trust, remote access, MFA]
 
-  - url: https://www.twingate.com/docs/openclaw
-    skill: twingate-api
-    keywords: [OpenClaw, AI assistant, WhatsApp, Telegram, zero trust, secure deployment, MFA, audit logging]
+  - url: https://www.twingate.com/docs/claude-code-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Claude Code, coding agents, local sandbox, sandbox.network.allowedDomains, excludedCommands, self-hosted environments, self-hosted runner, cloud environments, NO_PROXY, Service Key]
+
+  - url: https://www.twingate.com/docs/openai-codex-with-twingate
+    skill: twingate-ai-agents
+    keywords: [OpenAI Codex, Codex CLI, Codex cloud, coding agents, workspace-write, network_access, config.toml, sandbox provider, Service Key]
+
+  - url: https://www.twingate.com/docs/github-copilot-with-twingate
+    skill: twingate-ai-agents
+    keywords: [GitHub Copilot, Copilot CLI, Copilot cloud agent, coding agents, copilot-setup-steps, Agents secret, firewall allowlist, self-hosted runners, ARC, Service Key]
+
+  - url: https://www.twingate.com/docs/grok-build-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Grok Build, Cursor, cloud agents, coding agents, environment.json, Runtime Secret, Build Secret, Allow all network access, Service Key, headless Client]
+
+  - url: https://www.twingate.com/docs/boxlite-with-twingate
+    skill: twingate-ai-agents
+    keywords: [BoxLite, sandbox, microVM, coding agents, privileged box, mknod, TUN device, BoxLite Secret, checkpoints, Service Key]
+
+  - url: https://www.twingate.com/docs/novita-with-twingate
+    skill: twingate-ai-agents
+    keywords: [Novita, sandbox, coding agents, Novita SDK, novita sandbox exec, connect_to_twingate, Novita Secret, templates, snapshots, Service Key]
+
+
+  # ── twingate-api ────────────────────────────────────────────────────────────
 
   - url: https://www.twingate.com/docs/example-cicd-configurations
     skill: twingate-api
@@ -1958,6 +1996,8 @@ auto_assign_patterns:
     skill: twingate-connectors
   - pattern: "/docs/k8s"
     skill: twingate-kubernetes
+  - pattern: "/docs/kubernetes-access"
+    skill: twingate-pam
   - pattern: "/docs/kubernetes"
     skill: twingate-kubernetes
   - pattern: "/docs/ssh-"
@@ -1989,9 +2029,19 @@ auto_assign_patterns:
   - pattern: "/docs/api"
     skill: twingate-api
   - pattern: "/docs/openclaw"
+    skill: twingate-ai-agents
+  - pattern: "/docs/coding-agent"
+    skill: twingate-ai-agents
+  - pattern: "/docs/introduction-to-tg-cli"
     skill: twingate-api
-  - pattern: "/docs/introduction-to-"
+  - pattern: "/docs/introduction-to-the-"
     skill: twingate-api
+  - pattern: "/docs/oss-"
+    skill: twingate-architect
+  - pattern: "/docs/windows-client"
+    skill: twingate-architect
+  - pattern: "/docs/macos"
+    skill: twingate-architect
   - pattern: "/docs/saas-app"
     skill: twingate-identity
   - pattern: "/docs/entra-id"
@@ -2058,7 +2108,7 @@ auto_assign_patterns:
   # so a keyword can never be anchored directly after "/articles/". Each override
   # matches a HYPHEN-ANCHORED slug fragment (e.g. "-connector") that appears in
   # the hyphenated slug. The leading hyphen keeps these disjoint from real /docs/
-  # routing: all 307 docs pages are explicitly mapped (auto_assign is never
+  # routing: all known docs pages are explicitly mapped (auto_assign is never
   # called for them), and any new /docs/ page that legitimately contains a
   # fragment like "-kubernetes" routes to the matching skill, which is correct.
   # The bare /articles/ catch-all MUST stay last — it is the fallback for every

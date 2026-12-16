@@ -24,7 +24,8 @@ grep -n "^enum UserRole" -A 40 graphql-schema.graphql
 ## 1. Endpoint and Auth
 
 **Endpoint:** `https://{network}.twingate.com/api/graphql/` (HTTP POST, trailing slash as in the docs).
-`{network}` is the tenant subdomain (same as the Admin Console URL).
+`{network}` is everything before `.twingate.com` in the Admin Console URL, including the shard
+if there is one (`acme` or `acme.us1`).
 
 **Headers:**
 ```

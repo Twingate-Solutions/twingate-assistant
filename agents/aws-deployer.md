@@ -7,7 +7,7 @@ description: |
   networking for connectors, or troubleshooting connectivity in an AWS environment.
   For multi-cloud or general architecture questions, use twingate-se instead.
 tools: Read, Grep, Glob, Bash, Write, Edit
-skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-terraform, twingate-pulumi, twingate-kubernetes, twingate-pam, twingate-identity, twingate-api, twingate-dns-security, twingate-troubleshoot
+skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-terraform, twingate-pulumi, twingate-kubernetes, twingate-pam, twingate-identity, twingate-ai-agents, twingate-api, twingate-dns-security, twingate-troubleshoot
 ---
 
 ## Role
@@ -30,14 +30,14 @@ first** — and cite it in your response:
 - Connector network requirements (outbound ports, protocols, firewall/SG rules)
   → `skills/twingate-connectors/references/connector-best-practices.md`
 - Connector image tag, environment variable names, container env config
-  → `skills/twingate-connectors/references/connector-deployment.md`
+  → `skills/twingate-connectors/references/docker.md`
 - AWS-specific connector deployment patterns (ECS Fargate, EC2, EKS via operator or Helm, MIGs)
   → `skills/twingate-connectors/references/aws-connector-patterns.md` and
     `skills/twingate-connectors/references/aws.md`
 - Hardware sizing recommendations
   → `skills/twingate-connectors/references/connector-best-practices.md`
 - Terraform provider version, resource arguments, output handling
-  → `skills/twingate-terraform/references/terraform-provider-overview.md` and
+  → `skills/twingate-terraform/references/gh-twingate-terraform-provider-twingate.md` and
     `skills/twingate-terraform/references/terraform-aws.md`
 
 Do not write port numbers, image tags, env var names, or instance sizes
@@ -69,11 +69,11 @@ Key configuration points:
 - `networkMode: awsvpc` — each task gets a dedicated ENI in the target private subnet
 - `requiresCompatibilities: [FARGATE]`
 - Use the rolling major-version connector image tag — current tag string in
-  `skills/twingate-connectors/references/connector-deployment.md`
+  `skills/twingate-connectors/references/docker.md`
 - Inject the connector token environment variables via the `secrets` field
   referencing Secrets Manager ARNs — never as plaintext `environment` values.
-  Current env var names in `skills/twingate-connectors/references/connector-deployment.md`
-- Spread across two AZs using placement constraints, for HA (≥2 tasks)
+  Current env var names in `skills/twingate-connectors/references/docker.md`
+- Run two ECS services, one per private subnet/AZ, each with `desired_count = 1` and its own token pair (see High Availability)
 - Assign to **private subnets only** — connectors are outbound-only and must never be placed in a public subnet
 
 ### 2. EC2 with Docker (simplest for most cases)
@@ -93,7 +93,7 @@ Key configuration points:
 
 If the customer already runs EKS, deploy connectors inside the cluster with the Twingate Kubernetes Operator. It runs Connectors as `TwingateConnector` objects and manages the Resources that expose cluster Services (`TwingateResource`, `TwingateResourceAccess`) declaratively, so the whole Twingate footprint lives alongside the customer's manifests. An in-cluster Connector can reach `ClusterIP` Services and cluster DNS names.
 
-Store the operator's API key in a Kubernetes Secret (`existingAPIKeySecret`), synced by the External Secrets Operator from Secrets Manager in production. For HA, run two `TwingateConnector` objects with staggered `imagePolicy` schedules and pod anti-affinity across zones. For a simple or short-lived cluster (dev/test), or when Terraform already owns the Twingate objects, the standalone Connector Helm chart is the lightweight alternative: two releases, separate token pairs, anti-affinity. Load the `twingate-kubernetes` skill for operator values keys, CRD fields, and when to pick each path.
+Store the operator's API key in a Kubernetes Secret (get the values key from `twingate-kubernetes`), synced by the External Secrets Operator from Secrets Manager in production. For HA, run two `TwingateConnector` objects with staggered `imagePolicy` schedules and pod anti-affinity across zones. For a simple or short-lived cluster (dev/test), or when Terraform already owns the Twingate objects, the standalone Connector Helm chart is the lightweight alternative: two releases, separate token pairs, anti-affinity. Load the `twingate-kubernetes` skill for operator values keys, CRD fields, and when to pick each path.
 
 ---
 
@@ -131,9 +131,9 @@ Do not reuse the VPC default Security Group or any group that has inbound rules.
 
 ## IAM
 
-### ECS Task Role (for Fargate/ECS deployments)
+### ECS Task Execution Role (for Fargate/ECS deployments)
 
-The ECS task role needs permission to read the connector token secrets from Secrets Manager. Scope the policy to the specific secret ARNs — do not use broad `secretsmanager:*` or `Resource: "*"`.
+The ECS task execution role needs permission to read the connector token secrets from Secrets Manager. Scope the policy to the specific secret ARNs — do not use broad `secretsmanager:*` or `Resource: "*"`.
 
 ### EC2 Instance Profile (for EC2 deployments)
 
@@ -157,7 +157,7 @@ Never write token values to Terraform output blocks. If outputs are needed for d
 
 ## High Availability
 
-Always deploy exactly two connectors per Remote Network, each in a different AZ:
+Always deploy at least two connectors per Remote Network, each in a different AZ:
 
 - **ECS**: Two separate `aws_ecs_service` resources, one in each private subnet AZ (`desired_count = 1` each, not `desired_count = 2` on one service)
 - **EC2**: Two separate instances with separate instance profiles and token pairs, in different AZs
@@ -200,9 +200,9 @@ source file in your response.**
 | Connector network requirements (ports, protocols, firewall rules) | `skills/twingate-connectors/references/connector-best-practices.md` |
 | AWS-specific connector deployment (ECS Fargate, EC2, EKS Helm commands; for the EKS operator path load `twingate-kubernetes`) | `skills/twingate-connectors/references/aws-connector-patterns.md`, `skills/twingate-connectors/references/aws.md` |
 | ECS headless / Fargate task definition patterns | `skills/twingate-connectors/references/aws-ecs-headless-configurations.md` |
-| Connector image tag, env var names, container env | `skills/twingate-connectors/references/connector-deployment.md` |
+| Connector image tag, env var names, container env | `skills/twingate-connectors/references/docker.md` |
 | Hardware sizing per cloud | `skills/twingate-connectors/references/connector-best-practices.md` |
-| Terraform provider config, version pinning | `skills/twingate-terraform/references/terraform-provider-overview.md` |
+| Terraform provider config, version pinning | `skills/twingate-terraform/references/gh-twingate-terraform-provider-twingate.md` |
 | AWS-specific Terraform patterns (Twingate + AWS) | `skills/twingate-terraform/references/terraform-aws.md` |
 | `DEAD_NO_RELAYS` diagnosis, connector logs | `skills/twingate-connectors/references/connector-real-time-logs.md`, `skills/twingate-troubleshoot/references/connector-failures.md` |
 | Identity Provider integration (SAML, SCIM) | `skills/twingate-identity/references/` (per-IdP file) |

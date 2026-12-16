@@ -3,6 +3,7 @@ source: https://github.com/Twingate-Community/openclaw-secure-access
 type: github
 fetched: 2026-08-06
 source_version: c138604bd7e83b370288efb8c32b69429b2e4062
+trust: community
 ---
 
 # Twingate-Community/openclaw-secure-access

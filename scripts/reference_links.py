@@ -105,8 +105,9 @@ def http_probe(url: str) -> tuple[ProbeStatus, str | None]:
 def find_truncation(text: str) -> str | None:
     """Return why ``text`` looks cut off mid-output, or ``None`` if it looks whole.
 
-    Checks for an unclosed code fence anywhere, and for an unclosed markdown
-    link or bracket on the last non-empty line.
+    Checks for an unclosed code fence anywhere, and for a last non-empty line
+    that is an empty bullet, a bare heading, or leaves a link, bracket,
+    parenthesis or inline code span open.
 
     Args:
         text: A summary body (frontmatter already removed).
@@ -125,6 +126,14 @@ def find_truncation(text: str) -> str | None:
         return "unclosed markdown link on the last line"
     if last.count("[") > last.count("]"):
         return "unclosed bracket on the last line"
+    if last.count("`") % 2:
+        return "unclosed inline code on the last line"
+    if last.count("(") > last.count(")"):
+        return "unclosed parenthesis on the last line"
+    if last.strip() in {"-", "*"}:
+        return "empty bullet on the last line"
+    if last.startswith("#") and last != stripped:
+        return "heading with no content at the end"
     return None
 
 

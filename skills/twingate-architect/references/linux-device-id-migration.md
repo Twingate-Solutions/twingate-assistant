@@ -43,4 +43,4 @@ done < serial-numbers.txt
 **Related Docs:**
 - /docs/trusted-devices -- Trusted Profile configuration
 - /docs/device-security-guide -- Device trust overview
-- /docs/graphql-api -- API alternative for automation
+- /docs/api-overview -- API alternative for automation

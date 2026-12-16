@@ -31,9 +31,9 @@ why it stopped, this skill answers those questions.
   Connectors. Tokens are tied to one Connector's identity; sharing causes authentication
   conflicts and unpredictable behavior.
 - **Always use the rolling major-version tag, never pin to a patch version.**
-  The rolling tag self-updates on restart. Pinned images accumulate
-  vulnerabilities and miss bug fixes. Current tag string is in
-  `references/connector-deployment.md`.
+  Pinned images accumulate vulnerabilities and miss bug fixes. The tag alone doesn't update a
+  running Connector: ECS needs a forced deployment, ACI a delete and recreate, Docker a re-pull
+  and recreate. Current tag and steps are in `references/docker.md`.
 - **Scale by adding more Connectors, not by sizing up the host.** Connectors are
   lightweight — a small instance handles hundreds of concurrent users. Achieve HA through
   parallelism, not vertical scale.
@@ -53,7 +53,7 @@ why it stopped, this skill answers those questions.
   recovers after host reboots without manual intervention. Current Docker flag
   and Compose / systemd equivalents are in `references/docker.md`,
   `references/deploy-connector-with-docker-compose.md`, and
-  `references/systemd-service.md`.
+  `references/connectors-on-linux.md`.
 - **For hosting Docker-based Connectors, consider a container manager** such as
   [Portainer](https://www.portainer.io/) or [DockMin](https://github.com/Sphexi/DockMin) —
   for Fleet Commander hosts, individually hosted Docker Compose Connectors, or headless
@@ -104,6 +104,7 @@ so err toward consulting more, not fewer. Common cross-cutting clusters here: DE
 - **→ twingate-kubernetes**: for any Connector inside a Kubernetes cluster — the Twingate operator (default) or the standalone Helm chart
 - **→ twingate-terraform / twingate-pulumi**: for IaC-automated token generation
 - **→ twingate-troubleshoot**: when a Connector is DEAD or a user cannot reach a resource
+- **→ twingate-ai-agents**: when the Connector serves an MCP server, self-hosted LLM or AI agent
 - **→ twingate-onboarding**: when connector deployment is one step of a larger new-tenant
   rollout — onboarding sequences it after the IdP and Remote Networks and tracks connector
   state in the deployment plan; this skill supplies the platform detail.
@@ -128,20 +129,20 @@ of file live there:
 | Cloud deployment overview (universal pattern, all providers) | `cloud-providers-guide.md` |
 | AWS-specific deployment (ECS, EC2, EKS) | `aws-connector-patterns.md`, `aws.md`, `aws-ecs-headless-configurations.md` |
 | Azure-specific deployment (ACI, VMs, AKS); **Docker Hub rate limits blocking ACI deploy/restart** (`RegistryErrorResponse`, `index.docker.io`) | `azure-connector-patterns.md`, `azure.md`, `6965244612-azure-container-docker-hub-rate-limits-block-connector-deployment-or-restart.md` |
-| GCP-specific deployment (GCE, GKE, Cloud Run, MIG) | `gcp-connector-patterns.md`, `gcp.md` |
-| Docker / Docker Compose deployment | `docker.md`, `deploy-connector-with-docker-compose.md` |
-| Linux / systemd deployment | `connectors-on-linux.md`, `systemd-service.md` |
+| GCP-specific deployment (GCE, GKE, MIG) | `gcp-connector-patterns.md`, `gcp.md` |
+| Docker / Docker Compose deployment | `connectors-on-linux.md`, `deploy-connector-with-docker-compose.md` |
+| Linux / systemd deployment | `connectors-on-linux.md` |
 | PaaS / managed container platforms (Aptible) | `aptible.md` |
-| Homelab / NAS overview, getting started | `homelabs-guide.md`, `home-assistant-getting-started.md`, `headless-iot-gateway.md` |
+| Homelab / NAS overview, getting started | `homelabs-guide.md`, `home-assistant-getting-started.md` |
 | NAS, homelab, on-prem (Synology, QNAP, TrueNAS, Proxmox, Unraid, Firewalla, CasaOS, ZimaOS, Ubiquiti) — official doc pages | `how-to-set-up-twingate-on-a-synology-nas-dsm-7.md`, `how-to-set-up-twingate-on-a-synology-nas-dsm-6.md`, `nas-qnap-install.md`, `truenas-container-deployment.md`, `proxmox-container-deployment.md`, `proxmox-getting-started.md`, `unraid-getting-started.md`, `deploy-connector-on-firewalla.md`, `casaos-getting-started.md`, `zimaos-getting-started.md`, `deploy-connector-on-ubiquiti.md` |
-| Connector image tag, container env vars, deployment commands | `connector-deployment.md`, `connector-metadata.md`, `connector-details.md` |
+| Connector image tag, container env vars, run flags, status fields, choosing a method | `docker.md`, `connector-metadata.md`, `connector-details.md`, `connector-deployment.md` |
 | Semi-automated / scripted deployment (Terraform, API) | `deployment-semi-automation.md` |
-| Connector upgrades; **`apt upgrade` fails with `NO_PUBKEY` GPG error** | `upgrading-connectors.md`, `5202917932-connector-upgrade-produces-gpg-error-in-apt.md` |
-| `DEAD_NO_RELAYS`, `DEAD_NO_HEARTBEAT`, health diagnosis | `connector-real-time-logs.md`, `connector-monitoring.md`, `connector-health-checks.md` |
+| Connector upgrades; **`apt upgrade` fails with `NO_PUBKEY` GPG error** | `upgrading-connectors.md`, `docker.md` (ECS, ACI, Docker), `systemd-service.md`, `5202917932-connector-upgrade-produces-gpg-error-in-apt.md` |
+| `DEAD_NO_RELAYS`, `DEAD_NO_HEARTBEAT`, health diagnosis | `skills/twingate-troubleshoot/references/connector-failures.md`, `connector-real-time-logs.md`, `connector-monitoring.md`, `connector-health-checks.md`. The `DEAD_*` strings are API enum values, so grepping these files for them finds nothing |
 | Logs, metrics, monitoring, SIEM integration; **enabling debug-level (`TWINGATE_LOG_LEVEL=7`) logging and exporting logs** | `connector-metrics.md`, `connector-monitoring.md`, `connector-real-time-logs.md`, `siem-guide.md`, `2906603735-twingate-connector-logs.md` |
 | **Real-time connection logs to S3 fail with "Your S3 sync is experiencing issues" (SSE-KMS)** | `5872386799-using-sse-kms-s3-realtime-connector-logs-sync-results-in-your-s3-sync-is-experiencing-issues.md` |
 | Hardware sizing, HA topology, placement | `connector-best-practices.md`, `connector-placement-best-practices.md` |
-| Headless / service account clients | `services-headless-clients.md`, `aws-ecs-headless-configurations.md` |
+| Headless / service account clients | `skills/twingate-architect/references/services.md`, `skills/twingate-architect/references/linux-headless.md`, `services-headless-clients.md`, `aws-ecs-headless-configurations.md`, `headless-iot-gateway.md` (gateway for devices that can't run the Client) |
 | Connector shutdown, restart, lifecycle | `connector-shutdown-process.md`, `advanced-connector-management.md` |
 
 ### Connector offline / flapping diagnostics (symptom-shaped help articles)
@@ -183,7 +184,7 @@ recommending one, and flag community/Labs/SE-example status per the guideline ab
 | **render.com** | One-click "Deploy to Render" button that stands up a Connector as a render.com service using tokens generated in the Admin Console | `gh-twingate-labs-tg-render.md` |
 | **Spacelift CI runners** | Runs Twingate's **userspace HTTP proxy mode** plus `proxytunnel` inside an unprivileged Spacelift runner container — no root, no TUN device, no `NET_ADMIN` — to bridge Postgres/MySQL/SSH through Twingate's HTTP CONNECT proxy | `gh-twingate-solutions-twingate-client-userspace-spacelift.md` |
 | **HCP Terraform / Terraform Cloud workers** | Same userspace-client pattern packaged as a custom Terraform provider (`twingatetunnel`) whose ephemeral resources open TCP tunnels or an HTTP CONNECT proxy during plan/apply — owned by twingate-terraform | `skills/twingate-terraform/references/gh-twingate-solutions-twingate-client-userspace-terraform-cloud.md` |
-| **Coding-agent sandboxes (Daytona, RWX, E2B, Modal, Depot, Cursor cloud agents, Devin, Factory, Amp orbs)** | Official docs: headless Client authenticated as a Service inside each agent sandbox (Daytona SDK helper, RWX `twingate/setup` package, per-platform secrets and start hooks) — owned by twingate-architect | `skills/twingate-architect/references/coding-agents-use-case.md`, `skills/twingate-architect/references/coding-agents-with-twingate.md`, then the per-platform `skills/twingate-architect/references/{daytona,rwx,e2b,modal,depot,cursor,devin,factory,amp}-with-twingate.md` |
+| **Coding agents and agent sandboxes** (Claude Code, Codex, Copilot, Cursor / Grok Build, Devin, Factory, Amp, Daytona, E2B, Modal, Depot, RWX, Novita, BoxLite) | Official docs: headless Client authenticated as a Service inside each agent sandbox — owned by twingate-ai-agents | `skills/twingate-ai-agents/references/coding-agents-use-case.md`, then that skill's per-platform guide |
 
 **Observability, ops, and fleet automation:**
 

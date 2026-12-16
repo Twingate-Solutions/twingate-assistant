@@ -121,6 +121,8 @@ depth, and grep its references first.
 - **→ twingate-pam**: SSH, Kubernetes or internal web apps needing per-user identity or session
   recording.
 - **→ twingate-dns-security**: DNS filtering, exit networks, fixed egress, DNS-product conflicts.
+- **→ twingate-ai-agents**: AI coding agents, agent sandboxes, MCP servers or self-hosted LLMs in
+  scope.
 - **→ twingate-troubleshoot**: anything failing in Phases 6–8 — grep the literal error first.
 
 ## Agents

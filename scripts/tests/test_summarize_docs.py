@@ -405,6 +405,19 @@ def test_normalize_for_hash_preserves_non_footer_lines_byte_for_byte() -> None:
     assert normalize_for_hash(text) == text
 
 
+@pytest.mark.parametrize("line", ["Updated 2 months ago", "Last updated 1 day ago", "Updated yesterday"])
+def test_normalize_for_hash_strips_single_line_age(line: str) -> None:
+    """Help-center articles carry the label and age on one line."""
+    assert normalize_for_hash(f"Title\n{line}\nBody text.") == "Title\nBody text."
+
+
+def test_normalize_for_hash_keeps_prose_starting_with_updated() -> None:
+    """Only a line that is nothing but the age stamp is dropped."""
+    text = "Updated 2 months ago to cover Windows 11."
+
+    assert normalize_for_hash(text) == text
+
+
 def test_normalize_for_hash_removes_open_with_ai_line() -> None:
     """The standalone 'Open with AI' footer line is removed."""
     text = "Connector Deployment\nDeploy connectors.\nOpen with AI"

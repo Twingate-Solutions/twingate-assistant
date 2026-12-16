@@ -48,6 +48,10 @@ def test_find_truncation_accepts_complete_text(text):
         ("## Related Docs\n- [Configuration](documentation/", "unclosed markdown link"),
         ("## Related Docs\n- [Manage Chrome user profiles", "unclosed bracket"),
         ("```bash\necho hi\n", "unclosed code fence"),
+        ("## Gotchas\n- Do not use `--no-create", "unclosed inline code"),
+        ("## Related\n- Security Policies (MFA, device", "unclosed parenthesis"),
+        ("## Related Docs\n- Guide\n-", "empty bullet"),
+        ("- Last gotcha\n\n## Related", "heading with no content"),
     ],
 )
 def test_find_truncation_flags_cut_off_text(text, reason):
