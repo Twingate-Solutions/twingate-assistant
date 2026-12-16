@@ -72,7 +72,7 @@ Use the azure-deployer agent to deploy connectors as Azure Container Instances w
 
 ## Skills
 
-Skills load automatically when Twingate topics are detected, or you can invoke explicitly with `/skill <name>`.
+Skills load automatically when Twingate topics are detected, or you can invoke one explicitly with `/twingate-assistant:<skill-name>`.
 
 | Skill | What it covers |
 | --- | --- |
@@ -84,6 +84,7 @@ Skills load automatically when Twingate topics are detected, or you can invoke e
 | `twingate-kubernetes` | Helm chart, Kubernetes operator, CRDs, traffic routing |
 | `twingate-pam` | Privileged Access Management (PAM) — the Twingate Gateway for Kubernetes, SSH and web apps, session recording |
 | `twingate-identity` | IdP integration, SCIM, security policies, device trust, JIT |
+| `twingate-ai-agents` | AI coding agents and sandboxes, MCP servers, self-hosted LLMs, AI-built internal apps |
 | `twingate-api` | GraphQL API, CLI tools, automation scripts |
 | `twingate-dns-security` | DNS filtering, exit networks, DNS-over-HTTPS |
 | `twingate-troubleshoot` | Diagnostics — connector failures, access failures, policy issues |
@@ -99,7 +100,7 @@ Agents orchestrate multiple skills for end-to-end workflows. Invoke them by name
 | `twingate-se` | Starting any Twingate deployment or major change — environment assessment, network design, end-to-end deployment |
 | `aws-deployer` | Deploying connectors on AWS (ECS, EC2, IAM, Secrets Manager) |
 | `azure-deployer` | Deploying connectors on Azure (ACI, VMs, Key Vault, Entra ID) |
-| `gcp-deployer` | Deploying connectors on GCP (Cloud Run, GCE, Secret Manager, Google Workspace) |
+| `gcp-deployer` | Deploying connectors on GCP (GCE, GKE, Secret Manager, Google Workspace) |
 | `deployment-reviewer` | Read-only review of a deployment plan before Remote Networks or Resources are built: unconfirmed items, broad access, missing connector HA |
 | `network-designer` | Planning a new Twingate network before writing IaC — resource strategy, security tiers, output tables |
 | `pam-deployer` | Deploying the Twingate Gateway: SSH with short-lived certificates, identity-aware kubectl, web-app identity injection |

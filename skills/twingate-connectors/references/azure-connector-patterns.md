@@ -53,6 +53,8 @@ resource "azurerm_container_group" "connector_1" {
   resource_group_name = azurerm_resource_group.twingate.name
   os_type             = "Linux"
   restart_policy      = "Always"
+  ip_address_type     = "Private"
+  subnet_ids          = [var.connector_subnet_id] # delegated to Microsoft.ContainerInstance/containerGroups
 
   container {
     name   = "twingate-connector"
@@ -73,17 +75,16 @@ resource "azurerm_container_group" "connector_1" {
   }
 }
 
-# Deploy connector_2 as a second azurerm_container_group in a different region or zone
+# Deploy connector_2 as a second azurerm_container_group in a different zone, in a subnet of the same VNet
 ```
 
 **Key Vault token storage** is an optional additive step if you want tokens stored for
 audit or rotation tracking, but the ACI container group always injects them directly
 via `secure_environment_variables` — the two approaches are not mutually exclusive.
 
-**VNet integration note:** ACI VNet integration requires a subnet delegated to
-`Microsoft.ContainerInstance/containerGroups`. Without VNet integration, ACI uses
-public egress, which is acceptable for outbound-only connectors but less secure than
-private placement.
+**VNet integration is required to reach private Resources.** Use a dedicated subnet delegated to
+`Microsoft.ContainerInstance/containerGroups`. Without it the Connector runs outside the VNet. Add
+Docker Hub credentials (`image_registry_credential`) to avoid pull rate limits.
 
 ---
 
@@ -140,15 +141,6 @@ pod anti-affinity to spread across nodes in different zones
 
 ---
 
-## Entra ID Integration Notes
+## Entra ID Integration
 
-**SSO (SAML):** Create a new Enterprise Application in Entra ID for Twingate. Configure
-SAML SSO using the Twingate SAML metadata or the manual ACS URL / Entity ID from the
-Twingate admin console. Assign users and groups to the Enterprise Application.
-
-**SCIM Provisioning:** In the same Enterprise Application, enable Provisioning (Automatic
-mode). Use the Twingate SCIM endpoint and a Twingate API key as the tenant URL and secret
-token. Entra ID security groups sync to Twingate Groups via SCIM.
-
-This is the recommended pattern for Entra ID customers. See the `twingate-identity` skill
-for full IdP configuration steps.
+See `skills/twingate-identity/references/entra-id-configuration.md`.

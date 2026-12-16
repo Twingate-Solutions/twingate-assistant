@@ -2,15 +2,16 @@
 
 ## What This Project Is
 
-A public Claude Code plugin that turns Claude Code into a Twingate implementation specialist. Customers install the plugin and their sessions gain deep ZTNA domain expertise — architecture knowledge, deployment playbooks, IaC generation, troubleshooting, and current documentation awareness. The plugin contains 11 skills (10 domain expertise modules plus the `twingate-onboarding` process skill that runs guided end-to-end deployments), 7 agents (orchestrating subagents), reference files (auto-updated doc summaries), and Python scripts for a GitHub Action that refreshes doc summaries weekly via the Claude API. Hosted at `Twingate-Solutions` org, Apache 2.0 license.
+A public Claude Code plugin that turns Claude Code into a Twingate implementation specialist. Customers install the plugin and their sessions gain deep ZTNA domain expertise — architecture knowledge, deployment playbooks, IaC generation, troubleshooting, and current documentation awareness. The plugin contains 12 skills (11 domain expertise modules plus the `twingate-onboarding` process skill that runs guided end-to-end deployments), 7 agents (orchestrating subagents), reference files (auto-updated doc summaries), and Python scripts for a GitHub Action that refreshes doc summaries weekly via the Claude API. Hosted at `Twingate-Solutions` org, Apache 2.0 license.
 
 ## Architecture
 
 ```
 twingate-assistant/
 ├── .claude-plugin/
+│   ├── marketplace.json                # Marketplace listing
 │   └── plugin.json                     # Plugin manifest
-├── skills/                             # 10 domain skills + 1 process skill
+├── skills/                             # 11 domain skills + 1 process skill
 │   ├── twingate-onboarding/            # Guided end-to-end deployment (process skill)
 │   │   ├── SKILL.md
 │   │   ├── guides/                     # Hand-authored process guides + phases/ playbooks (never pipeline-written)
@@ -26,6 +27,7 @@ twingate-assistant/
 │   ├── twingate-kubernetes/            # K8s operator, Helm, routing
 │   ├── twingate-pam/                   # Privileged Access Management (Gateway: K8s, SSH, web apps)
 │   ├── twingate-identity/              # IdP, SCIM, policies, device trust
+│   ├── twingate-ai-agents/             # AI agents, sandboxes, MCP, LLMs
 │   ├── twingate-api/                   # GraphQL API & automation
 │   ├── twingate-dns-security/          # DNS filtering, exit networks
 │   └── twingate-troubleshoot/          # Diagnostics decision tree
@@ -46,8 +48,13 @@ twingate-assistant/
 │   ├── github_summarize.py             # GitHub delta/full summarization (LLM)
 │   ├── pipeline_metrics.py             # Per-run token/time/cost metrics
 │   ├── reference_links.py              # Truncation check + Twingate link maintenance (zero-LLM)
+│   ├── reference_lint.py               # Prompt-injection / unsafe-content scan before each write
+│   ├── url_safety.py                   # Fetch allowlist + safe_get
+│   ├── run_batch.py                    # Manual batch runner
+│   ├── test_pipeline.py                # Local test harness (no API key)
 │   ├── backfill_frontmatter.py         # One-time frontmatter backfill (dry-run default)
 │   ├── doc_mapping.yaml                # Multi-source (sources:) + doc/repo → skill routing
+│   ├── requirements.in                 # Source for requirements.txt
 │   └── requirements.txt
 ├── .github/workflows/
 │   └── update-docs.yml                 # Weekly cron GH Action
@@ -91,6 +98,7 @@ twingate-assistant/
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── .claude-plugin/
+│   ├── marketplace.json
 │   └── plugin.json
 ├── skills/
 │   ├── twingate-onboarding/
@@ -122,6 +130,9 @@ twingate-assistant/
 │   ├── twingate-identity/
 │   │   ├── SKILL.md
 │   │   └── references/
+│   ├── twingate-ai-agents/
+│   │   ├── SKILL.md
+│   │   └── references/
 │   ├── twingate-api/
 │   │   ├── SKILL.md
 │   │   └── references/
@@ -151,11 +162,17 @@ twingate-assistant/
 │   ├── github_summarize.py
 │   ├── pipeline_metrics.py
 │   ├── reference_links.py
+│   ├── reference_lint.py
+│   ├── url_safety.py
+│   ├── run_batch.py
+│   ├── test_pipeline.py
 │   ├── backfill_frontmatter.py
 │   ├── doc_mapping.yaml
 │   ├── .repo_state.json          # per-repo GitHub state, generated at runtime
+│   ├── requirements.in
 │   ├── requirements.txt
 │   └── tests/
+│       ├── conftest.py
 │       ├── test_fetch_sitemap.py
 │       ├── test_diff_docs.py
 │       ├── test_summarize_docs.py
@@ -166,6 +183,9 @@ twingate-assistant/
 │       ├── test_github_summarize.py
 │       ├── test_onboarding_status.py
 │       ├── test_pipeline_metrics.py
+│       ├── test_reference_lint.py
+│       ├── test_test_pipeline.py
+│       ├── test_url_safety.py
 │       └── test_reference_links.py
 ├── .github/
 │   └── workflows/
@@ -325,7 +345,7 @@ Then a `| If the user asks about… | Read first |` routing table covering EVERY
 {
   "name": "twingate-assistant",
   "description": "Twingate ZTNA implementation assistant — architecture, deployment, IaC, troubleshooting",
-  "version": "1.0.0",
+  "version": "YYYY.DOY.patch",
   "author": { "name": "Twingate Solutions Engineering" },
   "repository": "https://github.com/Twingate-Solutions/twingate-assistant",
   "license": "Apache-2.0"
@@ -334,26 +354,27 @@ Then a `| If the user asks about… | Read first |` routing table covering EVERY
 
 ## Skill Quick Reference
 
-| Skill | Docs Owned | Key Topics |
-|---|---|---|
-| twingate-onboarding | none (process; `guides/`) | Guided end-to-end deployment: intake, Q&A, state file, phase gates, admin tasks, agent delegation |
-| twingate-architect | ~15 | Architecture, how it works, DNS, P2P, encryption, use cases |
-| twingate-connectors | ~20 | Deployment (all platforms), upgrades, metrics, logging, HA |
-| twingate-terraform | ~3+repo | Provider resources, SE reference modules |
-| twingate-pulumi | ~2+repo | Pulumi provider, reference scripts |
-| twingate-kubernetes | ~7+repos | Helm chart, operator, CRDs, routing, kubectl |
-| twingate-pam | ~16+repos | Gateway, K8s/SSH/web-app privileged access, CAs, session recording, Gateway TF |
-| twingate-identity | ~18 | IdP configs, SCIM, security policies, device trust, groups, JIT |
-| twingate-api | ~6+SDL | GraphQL API, CLI tools, schema, Twingate Labs |
-| twingate-dns-security | ~7 | DNS filtering, exit networks, DoH, browser security |
-| twingate-troubleshoot | ~6 | Failure diagnostics: device, DNS, connector, firewall |
+| Skill | Key Topics |
+|---|---|
+| twingate-onboarding | Guided end-to-end deployment: intake, Q&A, state file, phase gates, admin tasks, agent delegation |
+| twingate-architect | Architecture, how it works, DNS, P2P, encryption, use cases |
+| twingate-connectors | Deployment (all platforms), upgrades, metrics, logging, HA |
+| twingate-terraform | Provider resources, SE reference modules |
+| twingate-pulumi | Pulumi provider, reference scripts |
+| twingate-kubernetes | Helm chart, operator, CRDs, routing, kubectl |
+| twingate-pam | Gateway, K8s/SSH/web-app privileged access, CAs, session recording, Gateway TF |
+| twingate-identity | IdP configs, SCIM, security policies, device trust, groups, JIT |
+| twingate-ai-agents | Coding agents, agent sandboxes, MCP, self-hosted LLMs, vibe-coded apps, agent identity |
+| twingate-api | GraphQL API, CLI tools, schema, Twingate Labs |
+| twingate-dns-security | DNS filtering, exit networks, DoH, browser security |
+| twingate-troubleshoot | Failure diagnostics: device, DNS, connector, firewall |
 
 ## Agent Quick Reference
 
 | Agent | Role | Skills Preloaded |
 |---|---|---|
 | twingate-se | Senior SE orchestrator, environment assessment | all |
-| deployment-reviewer | Read-only pre-build review of a deployment plan | onboarding, architect, connectors, identity, api, pam |
+| deployment-reviewer | Read-only pre-build review of a deployment plan | onboarding, architect, connectors, identity, api, pam, ai-agents |
 | aws-deployer | AWS deployment specialist | all |
 | azure-deployer | Azure deployment specialist | all |
 | gcp-deployer | GCP deployment specialist | all |

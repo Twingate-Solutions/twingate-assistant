@@ -15,6 +15,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Twingate Gateway Troubleshooting Guide
 
+> Field-tested on Gateway 1.x. Logger names, recording settings, upstream TLS, SSH forwarding
+> and the GraphQL query were corrected for Gateway 2.x from the product docs on 2026-12-16.
+> Confirm config key names in §4 against the Gateway repo before relying on them.
+
 A field guide to diagnosing problems with the Twingate Gateway (the zero-trust L7
 access gateway for SSH, Kubernetes API, and web app resources). It covers the stock
 gateway as shipped from `Twingate/gateway` `master`, organized by failure type, with
@@ -65,9 +69,9 @@ Key facts that shape every diagnosis:
   nothing, and log shippers configured to watch only the stdout stream (for
   example, routing on Docker's json-file `stream` tag) will miss every record,
   including session recordings and API audit events.
-- Every line carries a `logger` field: `gateway` for operational logs,
-  `gateway.audit` for audit records (session recordings, per-request API audit).
-  Filter on it to separate the streams.
+- Filter on the `logger` field to separate the streams. Gateway 2.x uses `system` for
+  operational logs, `audit` for per-request API audit, and `session_recording` for
+  recordings. Gateway 1.x used `gateway` and `gateway.audit`.
 - Every line carries the `version` field — confirm the running version first; many
   issues are already fixed in newer releases.
 
@@ -82,7 +86,7 @@ docker logs --since 1h <container>
 kubectl logs -n <namespace> deploy/<release>-gateway --since=1h
 
 # Split the streams
-journalctl -u twingate-gateway -o cat | grep '"logger":"gateway.audit"'   # audit/recordings
+journalctl -u twingate-gateway -o cat | grep -E '"logger":"(audit|session_recording)"'   # audit/recordings
 journalctl -u twingate-gateway -o cat | grep '"levelname":"error"'        # errors only
 ```
 
@@ -365,9 +369,8 @@ re-signed by Vault, not a gateway restart.
 
 The gateway deliberately rejects certain SSH features; these appear as
 `SSH channel rejected` / `SSH global request rejected` warnings and are policy, not
-bugs: X11 forwarding, reverse forwarding (`tcpip-forward` / `forwarded-tcpip`), and
-upstream-initiated sessions. Users reporting "`-R` doesn't work through the
-gateway" are hitting design, not failure.
+bugs: X11 forwarding and upstream-initiated sessions. Local (`-L`) and remote (`-R`)
+port forwarding are supported; on an older Gateway that rejects `-R`, upgrade.
 
 ### 7.4 Vault-backed SSH CA
 
@@ -443,13 +446,15 @@ GAT group).
 ### 8.1 kubectl gets `InternalError ("")` — the port-443 assumption
 
 The gateway dials the API server at exactly the resource's address with `https://`
-— meaning **port 443 when the address has no port**. The resource address field
-does not accept `host:port`, and there is no gateway-side port override. Managed
+— meaning **port 443 unless an upstream port is set on the Resource**. The address field
+does not accept `host:port`. Managed
 clusters (EKS/GKE/AKS) serve on 443; **bare k3s/kubeadm clusters serve on 6443**
 and fail with this signature: gateway TLS fine, CONNECT authenticated, then the
 upstream dial fails and kubectl prints `InternalError ("")`.
 
-Workarounds:
+Fix: set the Kubernetes Resource's upstream port (`upstream.port` in the GraphQL API).
+
+Workarounds for older Gateways:
 
 ```bash
 # (a) Quick, per-user: point kubectl at the real port
@@ -487,18 +492,18 @@ kubectl auth whoami    # shows Username + Groups as the API server sees them
 - Missing both `bearerToken` and `bearerTokenFile` fails validation at startup;
   a wrong `caFile` (API server presents a cert the gateway can't verify) fails at
   request time — check the gateway error log and the audit line's status code.
-- Every kubectl call is audited: `API request completed` on `gateway.audit` with
+- Every kubectl call is audited: `API request completed` on the `audit` logger with
   method, URL, user, and status code. This is the fastest way to see whether
   requests reach the gateway and what the upstream answered:
 
   ```bash
-  journalctl -u twingate-gateway -o cat | grep '"gateway.audit"' | grep 'API request'
+  journalctl -u twingate-gateway -o cat | grep '"logger":"audit"' | grep 'API request'
   ```
 
 ## 9. Web app resource issues
 
-- The gateway proxies web app resources to the upstream over **plain HTTP** (the
-  TLS you see is client↔gateway). Don't point it at an HTTPS-only upstream.
+- HTTP and HTTPS upstreams both work from Gateway 2.0. Gateway 1.x supports **plain HTTP**
+  upstreams only. For HTTPS, the Gateway must trust the app's certificate.
 - Custom `webApp.headers` are templates evaluated per request with identity
   variables. **A bad template makes every request fail with HTTP 500** and an
   `API request failed` error in the audit log — if a web app breaks immediately
@@ -507,13 +512,13 @@ kubectl auth whoami    # shows Username + Groups as the API server sees them
 ## 10. Session recording issues
 
 Stock recording captures interactive sessions as asciicast v2 and emits them
-**through the audit log stream** (`logger: gateway.audit`):
+**through the log stream** (`logger: session_recording`; `gateway.audit` before 2.0):
 
 - In-progress flushes log `session recording` with the asciicast payload and an
   `asciicast_sequence_num`; the final flush logs **`session finished`**.
-- Flushes happen on a size threshold (`auditLog.flushSizeThreshold`, default 1 MB)
-  or interval (`auditLog.flushInterval`, default 10 min) — long-idle sessions
-  produce output in bursts, not continuously.
+- A segment is flushed when it reaches `maxSize` (default 64KiB, maximum 256KiB) or
+  `maxDuration`. See `gateway-session-recordings.md` for where these keys go. Long-idle
+  sessions produce output in bursts, not continuously.
 
 Common failure modes:
 
@@ -567,7 +572,7 @@ required** — with an `X-API-KEY` header):
 
 ```graphql
 # 1. Find your gateway and its current CA binding
-query { gateways { edges { node { id name x509CertificateAuthority { id name fingerprint } } } } }
+query { gateways { edges { node { id address x509CA { id name fingerprint } } } } }
 
 # 2. Register the new CA (console: Settings → Certificate Authorities, or API)
 mutation { x509CertificateAuthorityCreate(certificate: "<PEM>", name: "gateway-ca-2026") { ok } }
@@ -616,7 +621,7 @@ kubectl logs -n <ns> deploy/<release>-gateway --since=1h   # kubernetes
 
 ## Filter
 ... | grep '"levelname":"error"'                           # errors
-... | grep '"logger":"gateway.audit"'                      # audit + recordings
+... | grep -E '"logger":"(audit|session_recording)"'       # audit + recordings
 ... | grep '<conn_id>'                                     # trace one session
 ... | jq -r 'select(.asciicast) | .asciicast'              # extract session recordings (see §10.1)
 

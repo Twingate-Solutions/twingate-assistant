@@ -13,8 +13,7 @@
         "source": "github",
         "repo": "Twingate-Solutions/twingate-assistant"
       },
-      "description": "Twingate ZTNA implementation assistant — architecture, deployment, IaC, troubleshooting. Use when working with Twingate, zero trust network access, connectors, remote networks, security policies, identity providers, device trust, DNS filtering, exit networks, Twingate API, Terraform provider, Pulumi provider, Kubernetes operator, Twingate Gateway, or Privileged Access Management (PAM).",
-      "version": "1.0.0",
+      "description": "Twingate ZTNA implementation assistant — architecture, deployment, IaC, troubleshooting. Use when working with Twingate, zero trust network access, connectors, remote networks, security policies, identity providers, device trust, DNS filtering, exit networks, Twingate API, Terraform provider, Pulumi provider, Kubernetes operator, Twingate Gateway, Privileged Access Management (PAM), or AI coding agents, MCP servers and self-hosted LLMs that need private access.",
       "author": {
         "name": "Twingate Solutions Engineering"
       },

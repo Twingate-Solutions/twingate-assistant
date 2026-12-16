@@ -3,6 +3,7 @@ source: https://github.com/Twingate-Community/twindeck
 type: github
 fetched: 2026-08-06
 source_version: 9c603b9d5f2029eab0af8f204fd646069cd3709f
+trust: community
 ---
 
 # Twindeck

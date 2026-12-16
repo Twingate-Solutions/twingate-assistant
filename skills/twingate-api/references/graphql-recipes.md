@@ -27,7 +27,7 @@ Copy-and-adapt snippets for common onboarding operations. Verified against
 ```python
 import json, os, time, urllib.error, urllib.request
 
-NETWORK = os.environ["TWINGATE_NETWORK"]          # tenant subdomain, e.g. "acme"
+NETWORK = os.environ["TWINGATE_NETWORK"]          # Admin Console host before .twingate.com, shard included: "acme" or "acme.us1"
 API_KEY = os.environ["TWINGATE_API_KEY"]          # never hardcode
 URL = f"https://{NETWORK}.twingate.com/api/graphql/"
 

@@ -3,6 +3,7 @@ source: https://github.com/Twingate-Community/home-assistant-add-on
 type: github
 fetched: 2026-08-06
 source_version: 44f6d226ae3148eaeefb138c2d60bce1a148c4ab
+trust: community
 ---
 
 # Twingate Connector Home Assistant Add-on

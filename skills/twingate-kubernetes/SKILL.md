@@ -87,7 +87,7 @@ strings live in the file bodies, so a filename scan alone will miss them:
 ```
 grep -ril "kopf" references/               # -> gh-twingate-kubernetes-operator-wiki.md
 grep -ril "sidecar" references/            # -> gh-twingate-labs-tg-client-k8s-sidecar.md
-grep -ril "TwingateGateway" references/    # -> gh-twingate-kubernetes-operator-wiki.md
+grep -ril "TwingateGateway" references/    # -> gh-twingate-kubernetes-operator-wiki.md, gh-twingate-kubernetes-operator.md
 ```
 
 Never answer from training-data memory for: Helm chart values keys, CRD field names and
@@ -117,6 +117,8 @@ kubectl identity enforcement (gateway) → **pam**; registration / pod failures 
 - **→ twingate-pam**: for the Kubernetes gateway (kubectl proxy mode with Twingate
   identity enforcement) — the operator deploys it via `TwingateGateway`, but gateway
   config, CAs, and session recording are owned there
+- **→ twingate-ai-agents**: when the workload is an AI agent — choosing where it runs, scoping
+  its Service, and other Resources it needs besides the cluster
 - **→ twingate-architect**: for architectural questions about Remote Network topology and
   how K8s deployments fit into the broader network design
 - **→ twingate-troubleshoot**: when the user reports connector registration failures, pod
@@ -130,24 +132,26 @@ file live there:
 - **`{slug}.md`** — summaries of `twingate.com/docs` pages (product documentation).
 - **`gh-{org}-{repo}.md`** — summaries of public Twingate GitHub repos: the Helm charts and
   operator source, the operator wiki (CRD/API reference), and community tooling.
+- **`kubernetes-kubeconfig-sync-se-notes.md`** — hand-authored, never auto-refreshed.
 
 | If the user asks about… | Read first |
 |---|---|
 | Twingate on Kubernetes overview — operator as the recommended deployment method, Privileged Access for K8s (product doc) | `k8s.md` |
 | **Operator quick start, `values.yaml` keys (`apiKey`, `network`, `remoteNetworkId`), full CRD list and schema** (`TwingateConnector`, `TwingateResource`, `TwingateResourceAccess`, `TwingateGroup`, `TwingateGateway`, `TwingateCertificateAuthority`), immutable fields, `kopf`-based reconciliation, `imagePolicy` auto-update, operator HA | `gh-twingate-kubernetes-operator-wiki.md` — authoritative for operator values keys and CRD fields |
-| **Operator install (OCI vs. git clone), API token Provision permission, "CRDs are not auto-updated on Helm upgrade" gotcha** | `gh-twingate-kubernetes-operator.md` — its "connectors deployed via Helm chart" prerequisite and `apiToken`/`account` keys predate `TwingateConnector` and the current values file; prefer the wiki where they disagree |
+| **Operator install (OCI vs. git clone), API token Provision permission, "CRDs are not auto-updated on Helm upgrade" gotcha** | `gh-twingate-kubernetes-operator.md` — it doesn't list individual values keys; use the wiki for those |
 | Connector Helm chart deployment, values keys, install commands (product doc) | `k8s-helm-chart.md` |
 | Connector Helm chart upgrades and chart version handling | `k8s-helm-chart-upgrades.md` |
 | **Helm chart repo structure, `helm repo add`, contributing a chart** | `gh-twingate-helm-charts.md` |
 | Cluster service exposure (private services to Twingate users) — product doc walks the Helm chart path; the operator equivalent is a `TwingateConnector` plus `TwingateResource` per Service | `k8s-private-services.md` |
 | Public service exposure patterns | `k8s-public-services.md` |
-| kubectl access via Twingate (non-PAM) | `k8s-cluster-access.md`, `k8s-kubectl.md` |
+| kubectl access via Twingate (non-PAM) | `k8s-kubectl.md` |
+| **Pods reaching private Resources outside the cluster** — GKE example that routes pod traffic through a headless Client. For one workload, use the sidecar row | `k8s-cluster-access.md` |
 | Kubeconfig sync automation | `kubernetes-kubeconfig-sync.md` (product doc; fresher for current values), `kubernetes-kubeconfig-sync-se-notes.md` (hand-authored CLI command tables, client/connector minimum versions) |
 | **AI agent access to a cluster** (agent host runs the Headless Client, Gateway injects a Service Account identity, RBAC targets the Service Account name, never grant `bind`/`escalate`, per-key or per-account revocation) | `kubernetes-agent-access.md` |
 | **`kubectl` can't reach a cluster through Privileged Access for Kubernetes** — connection resets (Connector-to-Gateway reachability, TLS mismatch), kubeconfig sync failures, known issues with session recording and `kubectl` | `kubernetes-troubleshooting.md`, then `skills/twingate-pam/references/gateway-troubleshooting.md` for Gateway-side log signatures |
 | **Running the Twingate client as a pod sidecar** (service-account key injection, `privileged: true` requirement, example-only — not a hardened chart) | `gh-twingate-labs-tg-client-k8s-sidecar.md` |
-| Helm values schema (exact field names) | `gh-twingate-helm-charts.md`, or clone `https://github.com/Twingate/helm-charts` and inspect `charts/connector/values.yaml` |
-| CRD schemas (exact field names) | `gh-twingate-kubernetes-operator-wiki.md`, or clone `https://github.com/Twingate/kubernetes-operator` and check `config/crd/` |
+| Connector Helm values schema (exact field names) | `k8s-helm-chart.md`, then `stable/connector/values.yaml` in `https://github.com/Twingate/helm-charts` |
+| CRD schemas (exact field names) | `gh-twingate-kubernetes-operator-wiki.md`, or clone `https://github.com/Twingate/kubernetes-operator` and check `deploy/twingate-operator/crds/` |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,
 grep `references/` before answering.

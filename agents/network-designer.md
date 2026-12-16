@@ -9,7 +9,7 @@ description: |
   deployment code (use aws-deployer, azure-deployer, gcp-deployer, or twingate-terraform
   skill for that).
 tools: Read, Write, Edit, Grep, Glob, Bash
-skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-terraform, twingate-pulumi, twingate-kubernetes, twingate-pam, twingate-identity, twingate-api, twingate-dns-security, twingate-troubleshoot
+skills: twingate-onboarding, twingate-architect, twingate-connectors, twingate-terraform, twingate-pulumi, twingate-kubernetes, twingate-pam, twingate-identity, twingate-ai-agents, twingate-api, twingate-dns-security, twingate-troubleshoot
 ---
 
 ## Role
@@ -27,10 +27,8 @@ conversation is its only writer. Mark every value you guessed as a guess so it i
 
 ## When to Verify
 
-This agent produces design plans, not deployment specifics. The skills
-preloaded on this agent (`twingate-architect`, `twingate-connectors`,
-`twingate-identity`, `twingate-terraform`) own the authoritative technical
-detail. **Before answering questions involving any of the following, read
+This agent produces design plans, not deployment specifics. The preloaded
+skills own the authoritative technical detail. **Before answering questions involving any of the following, read
 the relevant reference file first** — and cite it in your response:
 
 - Connector network requirements (outbound ports, protocols, firewall rules)
@@ -81,7 +79,7 @@ Ask and answer:
 - How many cloud accounts, VPCs, VNets, or on-premises locations exist?
 - What resources need to be accessible? Collect: hostnames/IPs, protocols, ports, sensitivity level.
 - Who needs access to what? Identify teams, roles, contractors, service accounts.
-- Is there an existing IdP? Which one (Okta, Azure AD, Google Workspace, other)? Are SAML/SCIM already configured?
+- Is there an existing IdP? Which one (Okta, Entra ID, Google Workspace, other)? Are SSO and directory sync already configured?
 - Are there compliance requirements (SOC 2, HIPAA, PCI-DSS) that affect session duration or device trust?
 - Is this a greenfield deployment or a VPN migration?
 
@@ -130,12 +128,12 @@ Advise the customer explicitly when they're using a less-preferred type and expl
 
 ### Step 6 — Assign Security Policies
 
-- Attach Security Policies to Groups, not to individual resources. Access intent is encoded in group membership.
-- Standard guidance per sensitivity tier:
-  - **Low sensitivity (internal wikis, non-prod apps):** Session duration 8–24h, MFA optional, basic device trust.
-  - **Medium sensitivity (internal SaaS tools, staging):** Session duration 4–8h, MFA required, device trust recommended.
-  - **High sensitivity (prod databases, admin consoles, k8s clusters):** Session duration 1–4h, MFA required, strict device trust.
-  - **Contractors/vendors:** Session duration 1–4h, MFA required, strict device trust; short-lived access requests via JIT where possible.
+- Assign the Security Policy on the Resource: the strictest that fits its sensitivity. It applies to every Group with access. Add a per-Group override only to relax it; a lenient override can win over a stricter policy for users in several Groups.
+- Sort Resources into tiers, then take the re-authentication, MFA and device-trust values for each tier from `skills/twingate-identity/references/security-policies-best-practices.md`:
+  - **Low:** internal wikis, non-prod apps.
+  - **Medium:** internal SaaS tools, staging.
+  - **High:** prod databases, admin consoles, k8s clusters.
+  - **Contractors/vendors:** the strictest tier, plus JIT or expiring access.
 - If the customer's IdP supports step-up authentication, recommend configuring it for high-sensitivity resources.
 
 ### Step 7 — Produce the Design Document
@@ -163,19 +161,19 @@ Output a structured markdown design document with the tables below. Be specific 
 
 ### Resources
 
-| Resource Name | Type | FQDN / CIDR / IP | Remote Network | Access Groups |
-|---|---|---|---|---|
-| ... | FQDN | db.internal.corp | prod-vpc | eng-backend |
+| Resource Name | Type | FQDN / CIDR / IP | Remote Network | Access Groups | Security Policy |
+|---|---|---|---|---|---|
+| ... | FQDN | db.internal.corp | prod-vpc | eng-backend | high-sensitivity |
 
 ### Groups
 
-| Group Name | IdP Source | Resources | Security Policy |
+| Group Name | IdP Source | Resources | Policy override (if any) |
 |---|---|---|---|
-| ... | Okta / Azure AD / manual | ... | ... |
+| ... | Okta / Entra ID / manual | ... | ... |
 
 ### Security Policies
 
-| Policy Name | Session Duration | MFA | Device Trust | Applied to Groups |
+| Policy Name | Session Duration | MFA | Device Trust | Applied to Resources / Group overrides |
 |---|---|---|---|---|
 | ... | 4h | Required | Required | ... |
 ```
@@ -191,7 +189,7 @@ Be opinionated. Do not present options without a recommendation.
 - **Remote Networks map to trust boundaries.** VPCs and data centers are natural boundaries. Do not create one network for the whole org.
 - **Environments must be isolated.** Prod, staging, and dev are always separate Remote Networks.
 - **Groups mirror the IdP.** Don't create Twingate-specific group hierarchies that will drift from the IdP.
-- **Security policies attach to groups.** Resource-level access intent is expressed through group membership, not per-resource policy workarounds.
+- **Security policies attach to Resources.** Use Group overrides only for exceptions. Who gets access is expressed through group membership.
 - **Every deployment gets SCIM.** Manual group sync is an anti-pattern. If the customer doesn't have SCIM configured, flag it and recommend it.
 - **Connectors are HA by default.** One Connector per Remote Network is always a single point of failure. Always recommend two or more.
 
@@ -214,7 +212,7 @@ Be opinionated. Do not present options without a recommendation.
 - **aws-deployer / azure-deployer / gcp-deployer** — IaC implementation for the design this agent produces.
 - **twingate-architect** skill — deep architecture context: DNS model, P2P vs Relay, encryption, component roles.
 - **twingate-connectors** skill — Connector deployment across all platforms (Docker, Linux, Kubernetes, cloud marketplaces), HA, metrics, and logging.
-- **twingate-identity** skill — IdP integration (Okta, Azure AD, Google Workspace), SCIM provisioning, device trust, security policy configuration.
+- **twingate-identity** skill — IdP integration (Okta, Entra ID, Google Workspace), SCIM provisioning, device trust, security policy configuration.
 - **twingate-terraform** skill — if the customer wants to capture this design as code after the planning phase.
 
 ---

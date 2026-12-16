@@ -21,12 +21,12 @@ This skill owns Twingate's Internet Security product area: DNS filtering, exit n
 
 ## Decisions & Guidelines
 
-- **Confirm Internet Security entitlement before designing any solution around DNS filtering or exit networks.** Internet Security is a separate product area and may require a different license tier. If the customer doesn't have entitlement, DNS Security Profiles and exit network configuration won't appear in the admin console.
-- **Exit networks route traffic to a fixed egress point — they do not block destinations.** If the goal is to prevent access to a website, use DNS filtering. If the goal is to ensure traffic exits from a fixed IP, use an exit network. These are not substitutes.
+- **Confirm Internet Security entitlement before designing any solution around DNS filtering or exit networks.** DNS filtering is a paid add-on for Business and Enterprise; Exit Networks need a Home, Business or Enterprise plan. If the customer doesn't have entitlement, DNS Security Profiles and exit network configuration won't appear in the admin console.
+- **Exit networks route traffic to a fixed egress point — they do not block destinations.** If the goal is to prevent access to a website, use DNS filtering. Exit Networks are toggled by the user and can't be enforced. For SaaS IP allowlisting, publish the SaaS or IdP hostname as a Resource behind a Connector with a static IP instead (`references/configuring-aws-exit-nodes.md`, or IdP-based gating in `skills/twingate-identity/references/saas-app-gating.md`).
 - **Priority is numeric, and lower number = higher priority.** This is the most commonly confused aspect of DNS Security Profile assignment. A permissive Engineering profile at priority 1 beats a restrictive Corporate profile at priority 2, even when the user is in both groups.
-- **Always configure the "Everyone" group as a baseline with the high-confidence threat categories blocked at minimum.** Users not in any group with a profile receive no filtering at all. "Everyone" is the safety net. Current category names and recommended baseline categories are in `references/dns-security-overview.md` and `references/dns-filtering.md`.
-- **Enable STRICT fallback mode only after pre-populating the allow list with the customer's known-good domains.** STRICT mode (deny-by-default) will block legitimate SaaS tools until they are explicitly allowed. Always roll out STRICT to a pilot group first.
-- **DNS-over-HTTPS in Twingate covers only DNS queries that flow through the Twingate Client.** It does not encrypt OS-level DNS for non-Twingate traffic or queries made before the Client starts. If full-device DoH is required, configure it at the OS or network level in addition to Twingate.
+- **Always configure the "Everyone" group as a baseline with the high-confidence threat categories blocked at minimum.** Users not in any group with a profile receive no filtering at all. "Everyone" is the safety net. Current category names and recommended baseline categories are in `references/dns-filtering.md`.
+- **Pilot Strict fallback before rolling it out.** Strict means the Client never falls back to regular DNS when the DoH resolver fails. It is not an allow-list mode. A wrong custom resolver URL plus Strict breaks DNS for everyone, and private names a public resolver can't answer stop resolving.
+- **DNS-over-HTTPS covers every application on the device, but only while the Client is running it.** It works on macOS, Windows and Linux. Signed-out devices are covered only with a Machine Key. Check `references/dns-security.md` before promising full-device coverage.
 - **Treat Filtering Analytics and AI Usage as partial views, not audit truth.** Both see only DNS queries Twingate resolved: devices not running the Client, other resolvers, and (for AI Usage) blocked queries are invisible, and device counts are not user counts. Before using either for compliance reporting, push the Client to run Internet Security always-on (Machine Key) so signed-out devices are covered.
 - **To answer "why was this domain blocked?", start in Filtering Analytics before touching profile config.** The blocked-event detail names the profile and rule that fired; most "wrong block" reports are a profile-priority or group-assignment issue, not a bad rule.
 - **A "DNS conflict" symptom is usually a CGNAT range collision or a competing DNS-modifying tool, not a Twingate misconfiguration.** Twingate claims the entire `100.96/12` range and acts as a transparent DNS proxy on only one interface (the default gateway's). Before redesigning a DNS Security Profile, rule out a third-party DNS filter/AV product or a multi-NIC environment — the help-center corpus documents the specific known conflicts and their workarounds.
@@ -64,7 +64,8 @@ so err toward consulting more, not fewer. Common cross-cutting clusters here: pr
 mapping → **identity**; split-DNS interception model → **architect**; filtering breaking
 access → **troubleshoot**.
 
-- **→ twingate-identity**: DNS Security Profiles attach to Groups; for group management, SCIM provisioning, or understanding how group membership determines which profile applies
+- **→ twingate-identity**: DNS Security Profiles attach to Groups; for group management, SCIM provisioning, understanding how group membership determines which profile applies, or IdP-based SaaS app gating
+- **→ twingate-ai-agents**: when the question moves from which AI tools employees use to giving agents, MCP servers or self-hosted LLMs private access
 - **→ twingate-architect**: for split DNS model questions — understanding which DNS queries Twingate intercepts before configuring Internet Security
 - **→ twingate-troubleshoot**: when DNS filtering appears to be interfering with private resource access or general connectivity, or the symptom is a client-side bug rather than a DNS Security Profile design question
 
@@ -81,11 +82,12 @@ of file live there:
 
 | If the user asks about… | Read first |
 |---|---|
-| DNS Security overview, profile design, exit-node config, DoH enforcement | `dns-security-overview.md`, `dns-security.md` |
+| DNS-over-HTTPS — resolver choice, custom resolver URL, Strict vs Automatic fallback | `dns-security.md` |
 | DNS filtering categories, allow/block lists, profile priority | `dns-filtering.md` |
 | Internet Security product scope, licensing, client config | `internet-security.md`, `internet-security-client-configuration.md` |
-| Exit networks (egress IPs, configuration, AWS-specific patterns) | `exit-networks.md`, `configuring-aws-exit-nodes.md` |
-| **Filtering Analytics** — Secure DNS reporting: query charts, top block reasons, top domains/devices, Recent DNS Activity log, finding why a domain was blocked, signed-out device naming ("No hostname" on older clients) | `filtering-analytics.md` |
+| Exit Networks (plans, 12-hour session limit, can't be enforced) | `exit-networks.md` |
+| SaaS IP allowlisting through AWS-hosted Connectors with static IPs (a Resource, not an Exit Network) | `configuring-aws-exit-nodes.md`, then `skills/twingate-identity/references/saas-app-gating.md` |
+| **Filtering Analytics** — Secure DNS reporting: query charts, top block reasons, top domains/devices, Recent DNS Activity log, finding why a domain was blocked, how signed-out devices are named | `filtering-analytics.md` |
 | **AI Usage / shadow-AI visibility** — which AI tools (ChatGPT, Claude, Cursor, Granola) devices use, AI Exposure chart, AI Usage Summary Report CSV columns, what is *not* tracked (blocked queries, AI features inside existing products like Copilot) | `ai-services.md` |
 | Browser security features | `browser-security.md` |
 | DNS over HTTPS (Cloudflare integration) | `doh-cloudflare.md` |
@@ -93,8 +95,8 @@ of file live there:
 | Cisco AnyConnect with Umbrella alongside Twingate | `configuring-anyconnect-with-umbrella.md` |
 | Zscaler alongside Twingate | `configuring-zscaler-with-twingate.md` |
 | Netskope DLP alongside Twingate | `netskope-dlp-config.md` |
-| Comprehensive DNS guide | `dns-ultimate-guide.md` |
-| **Personal/DIY exit-network VPN** — Terraform deploys for Minikube, DigitalOcean Droplets, or DigitalOcean Kubernetes; requires Home/Enterprise plan (Exit Networks unavailable on Starter) | `gh-twingate-community-diy-vpn.md` |
+| Index of Twingate DNS docs (no detail) | `dns-ultimate-guide.md`, then `skills/twingate-architect/references/how-dns-works-with-twingate.md` |
+| **Personal/DIY exit-network VPN** — Terraform deploys for Minikube, DigitalOcean Droplets, or DigitalOcean Kubernetes; requires a Home, Business or Enterprise plan | `gh-twingate-community-diy-vpn.md` |
 | **Headless client on Ubiquiti UniFi gateways** — systemd-nspawn container intercepting a VLAN's DNS via iptables + bind9 and forwarding through Twingate split-DNS resolvers, for whole-VLAN access with no per-device client | `gh-twingate-community-ubiquiti-headless-gateway.md` |
 | **Third-party DNS filter / AV conflicts** — DNSFilter, AdGuard for Mac, Avast Real Site Protection running alongside Twingate | `5745151855-dns-using-dnsfilter-alongside-twingate.md`, `8487611740-dns-using-adguard-for-mac-alongside-twingate.md`, `6928700605-dns-avast-real-site-protection.md` |
 | **CGNAT range & multi-interface DNS conflicts** — `100.96/12` collisions, Windows client only honoring the default-gateway interface's DNS, general multi-NIC DNS/resource-access issues | `4359531030-cgnat-ip-conflicts-dns-resolution-resource-access-issues-with-twingate.md`, `1402124326-windows-client-limitations-with-multiple-network-interfaces-with-differing-dns.md`, `3556574910-potential-dns-or-resource-access-issues-on-devices-with-multiple-network-interfaces-connected.md` |

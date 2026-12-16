@@ -37,7 +37,7 @@ Ask narrowing questions first, then diagnose only the branch the answers point t
 | Question | Options | What the answer tells you |
 |---|---|---|
 | Who is affected? | One user · Several users · Everyone | Everyone points to Steps 4–5 (Connector or Resource). One user points to Steps 1–2 and 6 (Client, device, policy). |
-| Does the Resource appear in the user's Client? | Yes · No · Don't know | No means Step 2: group membership or device trust. |
+| Does the Resource appear in the user's Client? | Yes · No · Don't know | No means Step 2: group membership first. If the whole list is empty, check DNS (Step 3). |
 | What happens when they try? | Times out · Name won't resolve · Access denied or blocked · An error message | Name won't resolve means Step 3. Access denied means Step 6. For an error message, ask for the exact text and grep `references/` before anything else. |
 | Did it ever work? | Worked before · New Resource or user · After a client update | After an update, ask for the client version (version regression). New Resource, check the Resource definition first. |
 
@@ -52,13 +52,13 @@ alone is insufficient. If the client is installed but not signed in, resources w
 appear and DNS will not be intercepted.
 
 **Step 2 — Is the resource visible in the user's resource list?**
-If absent: check group membership and device trust policy.
-**Device trust failures are silent — the resource disappears with no error message.**
+If absent: check group membership. If the whole list is empty while connected, suspect DNS.
+**Device trust failures usually show "Device security not met"** when the user tries to
+connect, so a missing Resource is rarely a device trust problem.
 
 **Step 3 — Is DNS resolving correctly?**
 Managed FQDNs should resolve to a Twingate-internal address (the Client uses a
-CGNAT-style range — current address space documented in
-`references/troubleshooting-overview.md` and `references/dns-failures.md`).
+CGNAT-style range — current address space documented in `references/dns-failures.md`).
 If the response is the real backend IP, the client is not intercepting. If
 the response is the Twingate-internal address but the connection still times
 out, the DNS layer is healthy — the problem is downstream (Connector or policy).
@@ -83,14 +83,15 @@ approval status.
 
 Additional guidelines:
 
-- **Both Connectors DEAD emergency:** Deploy a new Connector from any machine
-  with outbound internet access that meets the connector network requirements
-  in `skills/twingate-connectors/references/connector-best-practices.md`. You
+- **Both Connectors DEAD emergency:** Deploy a new Connector, with a new token pair, in the
+  same Remote Network, on any host that can reach the affected Resources and meets the
+  outbound requirements in
+  `skills/twingate-connectors/references/connector-best-practices.md`. You
   do not need an existing working Connector to deploy a replacement.
 - **Platform-specific first steps:** Each OS has its own first-line check
   (network extension approval on macOS, virtual adapter on Windows, service
   status on Linux). Current per-platform diagnostic steps and component names
-  are in `references/troubleshooting-overview.md` — open that file before
+  are in `skills/twingate-identity/references/device-failures.md` — open that file before
   walking a user through OS-specific commands.
 - **Always test Connector → Resource connectivity from the Connector host.** Never from the
   user's machine.
@@ -99,7 +100,8 @@ Additional guidelines:
 - **Check Connector logs before running network diagnostics.** Logs contain the exact
   failure reason — expired token, relay unreachable, TLS handshake failure.
 - **`DEAD_NO_RELAYS` often means DPI, not just a blocked port.** If outbound 443 is
-  nominally permitted but the Connector cannot reach Twingate Relays, check for a DPI
+  nominally permitted but the Connector cannot reach Twingate Relays, first confirm the Relay
+  port range is open (`3646943674-checking-for-blocked-outbound-ports.md`), then check for a DPI
   appliance terminating TLS. Add a bypass rule for `*.twingate.com`.
 - **Relay fallback is a latency concern, not a security concern.** Both P2P and Relay paths
   are encrypted. Never treat Relay fallback as a security incident.
@@ -159,6 +161,8 @@ failures → **pam**.
   `skills/twingate-pam/references/gateway-troubleshooting.md`; for `kubectl` failures
   through the Gateway, also read
   `skills/twingate-kubernetes/references/kubernetes-troubleshooting.md`
+- **→ twingate-ai-agents**: when the failing Client runs in an agent sandbox or runner
+  (`Invalid or unreadable service key`, `not-running` after sleep, a sandbox blocking a hostname)
 - **→ twingate-onboarding**: when the failure happens mid-rollout (connectors not coming up,
   pilot users failing) and a `deployment.yaml` exists — record the outcome back into the
   deployment plan once diagnosed.
@@ -180,7 +184,7 @@ of file live there:
 
 | If the user asks about… | Read first |
 |---|---|
-| General diagnostic walkthrough, platform-specific first steps, error messages | `troubleshooting-overview.md`, `how-to-troubleshoot.md`, `troubleshooting.md` |
+| General diagnostic walkthrough, platform-specific first steps, error messages | `how-to-troubleshoot.md`, `troubleshooting.md`, `skills/twingate-identity/references/device-failures.md` |
 | DNS resolution failures, internal-IP responses, split-DNS misbehaviour | `dns-failures.md` |
 | `DEAD` Connector states, Connector reachability, error-code reference table | `connector-failures.md` (also `skills/twingate-connectors/references/connector-best-practices.md` for network requirements) |
 | Firewall rules, egress policy, DPI / SSL inspection issues | `firewalls-and-twingate.md`, `firewall-failures.md` |
@@ -189,22 +193,22 @@ of file live there:
 | SCIM sync: users/groups created but memberships never apply, `User not found` on profile updates, IdP reports `SUCCESS` | `skills/twingate-identity/references/scim-sync-troubleshooting-se-notes.md` |
 | **Community diagnostic scripts** — shell/Python utilities for DNS lookups, connectivity checks, and traceroute-style analysis in Twingate environments (read-only, no unified CLI) | `gh-twingate-solutions-network-utilities.md` |
 
-**Help-center corpus, by symptom cluster** (72 articles — filenames listed in full so
-every one is reachable; a row groups several files under one theme):
+**Help-center corpus, by symptom cluster** (filenames listed in full so every one is
+reachable; a row groups several files under one theme):
 
 | Symptom cluster | Files |
 |---|---|
-| **Windows client** — service not running, freezes on join, TAP adapter, network-interface checks, nslookup failures, Intune/Jamf upgrade regressions, setup-wizard failures, two version-scoped crash bugs (v2025.138–232 `AccessViolationException` on wake; v2026.7 DNS-detection freeze on boot/sleep), AWS WorkSpaces pool termination, event-log export, apps (Microsoft Store, Spotify) reporting "no internet" while connected (NCSI probe, `UseGlobalDns`) | `9526675912-windows-client-applications-report-no-internet-connection-while-twingate-is-connected.md`, `1111227325-windows-troubleshooting-the-twingate-tap-adaptor.md`, `1639815268-windows-client-aws-workspaces-pools-terminates-20-minutes-after-starting-twingate.md`, `1666262145-windows-how-to-generate-a-windows-system-report.md`, `2020664128-windows-client-system-service-is-not-running.md`, `2110427262-windows-checking-network-interfaces.md` (retired), `3973356701-windows-client-freezes-after-clicking-join-network.md`, `4982245028-using-nslookup-with-manually-defined-nameserver-fails-on-windows-with-twingate-client-running.md`, `5666924507-device-security-windows-screen-lock-is-activated-but-not-detected-by-the-posture-check.md`, `5986942828-windows-client-v2025-138-232-unexpected-re-authentication-prompts-or-windows-twingate-service-stopped.md` (retired), `6334957429-windows-how-to-export-windows-event-logs.md`, `8044397985-windows-client-upgrades-via-intune-from-2024-63-and-older-to-2024-142-fail-to-honor-network-param.md` (retired), `9261433921-installation-of-the-windows-twingate-client-fails-with-setup-wizard-ended-prematurely.md`, `9546556496-vpn-clients-with-installed-tap-adapter.md` (retired), `9756496886-windows-client-v2026-7-client-fails-connect-unexpected-disconnections-or-client-unresponsive.md`, `9784439823-windows-checking-the-client-service.md` |
-| **macOS client** — menu bar icon missing, no resources after update, DNS resolution to twingate.com, Docker host access, screen-lock posture check false negatives/positives, CrowdStrike verification, Jamf VPN profile deployment, notification prompts, uninstall steps, IP-resource access | `2009351280-macos-crowdstrike-device-verification-not-working-even-though-data-zta-is-present.md`, `2024206011-crowdstrike-is-not-detected.md`, `2367000005-unable-to-access-local-service-on-macos-docker-host.md`, `3181164424-macos-client-no-resources-available-after-client-update.md` (retired), `3201241878-vpn-profile-fails-to-deploy-for-macos-using-jamf-pro.md` (retired), `4209242719-macos-client-enabling-notifications-for-additional-authentication-prompts.md`, `7690090540-macos-client-unable-to-resolve-twingate-com.md` (retired), `8531799362-macos-client-uninstalling-twingate.md`, `8616217757-troubleshooting-access-issues-to-twingate-ip-resources-on-macos.md`, `8933604231-access-being-denied-to-macos-users-due-to-screen-lock-posture-check.md`, `9450787885-macos-client-twingate-menu-bar-icon-not-visible.md` |
+| **Windows client** — service not running, freezes on join, TAP adapter, network-interface checks, nslookup failures, Intune upgrade regressions, setup-wizard failures, two version-scoped crash bugs (v2025.138–232 `AccessViolationException` on wake; v2026.7 DNS-detection freeze on boot/sleep), AWS WorkSpaces pool termination, event-log export, apps (Microsoft Store, Spotify) reporting "no internet" while connected (NCSI probe, `UseGlobalDns`) | `9526675912-windows-client-applications-report-no-internet-connection-while-twingate-is-connected.md`, `1111227325-windows-troubleshooting-the-twingate-tap-adaptor.md`, `1639815268-windows-client-aws-workspaces-pools-terminates-20-minutes-after-starting-twingate.md`, `1666262145-windows-how-to-generate-a-windows-system-report.md`, `2020664128-windows-client-system-service-is-not-running.md`, `2110427262-windows-checking-network-interfaces.md` (retired), `3973356701-windows-client-freezes-after-clicking-join-network.md`, `4982245028-using-nslookup-with-manually-defined-nameserver-fails-on-windows-with-twingate-client-running.md`, `5666924507-device-security-windows-screen-lock-is-activated-but-not-detected-by-the-posture-check.md`, `5986942828-windows-client-v2025-138-232-unexpected-re-authentication-prompts-or-windows-twingate-service-stopped.md` (retired), `6334957429-windows-how-to-export-windows-event-logs.md`, `8044397985-windows-client-upgrades-via-intune-from-2024-63-and-older-to-2024-142-fail-to-honor-network-param.md` (retired), `9261433921-installation-of-the-windows-twingate-client-fails-with-setup-wizard-ended-prematurely.md`, `9546556496-vpn-clients-with-installed-tap-adapter.md` (retired), `9756496886-windows-client-v2026-7-client-fails-connect-unexpected-disconnections-or-client-unresponsive.md`, `9784439823-windows-checking-the-client-service.md` |
+| **macOS client** — menu bar icon missing, no resources after update, DNS resolution to twingate.com, Docker host access, biometric posture check failing in clamshell mode (the filename says screen-lock), CrowdStrike verification, Jamf VPN profile deployment, notification prompts, uninstall steps, IP-resource access | `2009351280-macos-crowdstrike-device-verification-not-working-even-though-data-zta-is-present.md`, `2024206011-crowdstrike-is-not-detected.md`, `2367000005-unable-to-access-local-service-on-macos-docker-host.md`, `3181164424-macos-client-no-resources-available-after-client-update.md` (retired), `3201241878-vpn-profile-fails-to-deploy-for-macos-using-jamf-pro.md` (retired), `4209242719-macos-client-enabling-notifications-for-additional-authentication-prompts.md`, `7690090540-macos-client-unable-to-resolve-twingate-com.md` (retired), `8531799362-macos-client-uninstalling-twingate.md`, `8616217757-troubleshooting-access-issues-to-twingate-ip-resources-on-macos.md`, `8933604231-access-being-denied-to-macos-users-due-to-screen-lock-posture-check.md`, `9450787885-macos-client-twingate-menu-bar-icon-not-visible.md` |
 | **Linux client** — distro-specific crashes and auth failures | `2349456124-linux-client-crashes-on-fedora-40-if-the-disk-is-encrypted.md` (retired), `8310367817-linux-nixos-twingate-not-detecting-firewall-on-nixos.md`, `8503680533-linux-client-unable-to-authenticate-on-ubuntu-24-04.md` |
 | **Mobile / other platforms** — ChromeOS device-security gate, Android Auto refusing to start | `6848754023-login-to-chromebook-fails-with-device-security-not-met.md`, `9474557518-android-auto-refuses-to-start-when-twingate-is-connected-error-21.md` (retired) |
 | **Device posture edge cases** — attached USB storage falsely tripping the disk-encryption check; device unverified after a major OS upgrade (Device Trust allowlists major OS versions); Windows antivirus check failing while Microsoft Defender is on (Defender platform bug, fixed in 4.18.26080.4) | `1384415743-when-hard-disk-encryption-is-activated-in-device-posture-attached-usb-storage-devices-may-cause-the-check-to-fail.md`, `2880693199-device-showing-as-unverified-after-os-upgrade.md`, `4988248176-windows-client-antivirus-posture-check-fails-while-microsoft-defender-is-enabled.md` |
 | **Network interfaces, CGNAT & port/scan issues** — outbound allowlist requirements, blocked-port checks, passive FTP timeouts, port-scan false readings, unsupported regions, consumer router (Netgear) interference, ping-fails-but-other-ports-work | `1198271128-allowlist-for-outbound-connections-to-twingate-infrastructure.md`, `3353935754-connectivity-timeout-issues-when-using-passive-pasv-ftp-mode.md`, `3646943674-checking-for-blocked-outbound-ports.md`, `4186450837-tcp-ip-port-tests-or-scans-produce-inaccurate-results.md`, `4838955865-netgear-router-blocking-twingate-connectivity.md`, `6310565542-unable-to-ping-a-twingate-resource-though-it-is-accessible-on-other-ports.md`, `8648750331-checking-network-interfaces.md` (retired), `9841905042-unsupported-regions.md` |
 | **Third-party software conflicts & known incompatibilities** — Zscaler, embedded-browser/IDE certificate warnings, browser DoH, browser Local Network Access (LNA) blocking, consumer VPN clients, and the master known-incompatibility list (Zscaler, Umbrella, DNSFilter, AdGuard, Avast — CGNAT range `100.96/12`) | `1139605544-zscaler.md`, `1782897307-untrusted-certificate-warning-when-accessing-websites-through-embedded-browsers-in-ides.md`, `1933606039-disabling-browser-doh.md`, `4097879304-browser-local-network-access-lna-blocking-twingate-resources.md`, `5946128544-known-incompatibility-overview.md`, `6706399509-consumer-vpns.md` |
-| **Access denied / resource ambiguity / unable-to-access** — including Resources that stop responding while the Client still shows Connected (reconnect restores access; open investigation) | `7737674798-twingate-client-resources-stop-responding-while-the-client-shows-connected.md`, `1268656324-self-service-resources.md`, `2783921459-checking-resource-definitions.md` (retired), `5098803549-checking-for-resource-ambiguity.md`, `5974826840-unable-to-access-a-resource.md` |
+| **Access denied / resource ambiguity / unable-to-access** — including Resources that stop responding while the Client still shows Connected (reconnect restores access; open investigation) | `7737674798-twingate-client-resources-stop-responding-while-the-client-shows-connected.md`, `2783921459-checking-resource-definitions.md` (retired), `5098803549-checking-for-resource-ambiguity.md`, `5974826840-unable-to-access-a-resource.md` |
 | **Network join, P2P, auth & connection-event diagnostics** — "unable to join network", P2P internal-as-draft-then-public flow, TOTP reset, "unknown network name", connection-event log reading, AD/ADUC slowness over Twingate, `.local` domain handling | `2009013512-joining-a-twingate-network-fails-with-unable-to-join-network.md`, `2740543226-internal-as-draft-then-public-peer-to-peer-connection-troubleshooting.md` (retired), `3391673762-reset-totp-two-factor-authentication-2fa.md`, `3992697531-client-connection-fails-with-unknown-network-name.md`, `6183198873-checking-connection-events.md`, `8595638268-active-directory-users-and-computer-aduc-is-slow-over-twingate.md`, `7071403289-handling-internal-domains-ending-in-local.md` |
 | **Diagnostics & log collection** — packet capture, client log locations, admin-console reporting bugs | `1834259102-admin-console-network-events-report-is-blank-when-using-safari.md`, `8458642629-twingate-client-logs.md`, `9900337970-collecting-and-exporting-a-packet-capture.md` |
-| **Support process & account/tenant administration** — entitlement, coverage hours, priority levels, escalation, help-center sign-in, client version downloads, system requirements, deleting a tenant, updating a user's email | `1239565250-technical-support-entitlement.md`, `2672568245-engaging-technical-support.md`, `3657481671-technical-support-coverage-hours.md`, `6581096205-signing-into-the-twingate-help-center.md`, `7488571404-technical-support-priority-levels.md`, `9287595551-self-serve-troubleshooting-guide.md` (retired), `6847496306-where-can-i-download-a-previous-version-of-the-twingate-client.md`, `1900346829-twingate-client-system-requirements-and-supported-operating-systems.md`, `5428888738-updating-an-existing-user-s-email-address.md`, `5856392229-how-do-i-delete-my-twingate-network-tenant.md`, `2331236562-security-information-for-the-twingate-network.md` |
+| **Support process & account/tenant administration** — entitlement, coverage hours, priority levels, escalation, help-center sign-in, client version downloads, system requirements, deleting a tenant, updating a user's email | `1268656324-self-service-resources.md`, `1239565250-technical-support-entitlement.md`, `2672568245-engaging-technical-support.md`, `3657481671-technical-support-coverage-hours.md`, `6581096205-signing-into-the-twingate-help-center.md`, `7488571404-technical-support-priority-levels.md`, `9287595551-self-serve-troubleshooting-guide.md` (retired), `6847496306-where-can-i-download-a-previous-version-of-the-twingate-client.md`, `1900346829-twingate-client-system-requirements-and-supported-operating-systems.md`, `5428888738-updating-an-existing-user-s-email-address.md`, `5856392229-how-do-i-delete-my-twingate-network-tenant.md`, `2331236562-security-information-for-the-twingate-network.md` |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,
 or names an error string not shown above, grep `references/` before answering.

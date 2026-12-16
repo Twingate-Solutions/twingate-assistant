@@ -15,7 +15,7 @@
     "pushed_at": "2026-02-02T06:26:20Z"
   },
   "Twingate-Community/openclaw-secure-access": {
-    "doc_path": "skills/twingate-architect/references/gh-twingate-community-openclaw-secure-access.md",
+    "doc_path": "skills/twingate-ai-agents/references/gh-twingate-community-openclaw-secure-access.md",
     "last_sha": "c138604bd7e83b370288efb8c32b69429b2e4062",
     "pushed_at": "2026-02-13T18:51:40Z"
   },
@@ -64,26 +64,6 @@
     "last_sha": "012eb5f14ca539989cd1857d7db175985e9463fb",
     "pushed_at": "2025-06-28T00:12:21Z"
   },
-  "Twingate-Labs/connector-init-container": {
-    "doc_path": "skills/_triage/gh-twingate-labs-connector-init-container.md",
-    "pushed_at": "2023-02-21T18:18:36Z"
-  },
-  "Twingate-Labs/kasm-registry": {
-    "doc_path": "skills/_triage/gh-twingate-labs-kasm-registry.md",
-    "pushed_at": "2025-07-21T21:40:34Z"
-  },
-  "Twingate-Labs/kasm-workpsace-images": {
-    "doc_path": "skills/_triage/gh-twingate-labs-kasm-workpsace-images.md",
-    "pushed_at": "2025-07-21T21:04:51Z"
-  },
-  "Twingate-Labs/pulumi-twingate": {
-    "doc_path": "skills/_triage/gh-twingate-labs-pulumi-twingate.md",
-    "pushed_at": "2024-06-10T21:32:06Z"
-  },
-  "Twingate-Labs/pulumi-twingate-smallstep": {
-    "doc_path": "skills/_triage/gh-twingate-labs-pulumi-twingate-smallstep.md",
-    "pushed_at": "2024-01-18T01:33:07Z"
-  },
   "Twingate-Labs/saml_service_provider": {
     "doc_path": "skills/twingate-identity/references/gh-twingate-labs-saml_service_provider.md",
     "last_sha": "1489b6a33fcdd7d9242837db383c1c426e84e9a0",
@@ -124,14 +104,6 @@
     "last_sha": "60affada2a8e6be465c3dab35ec456e62b278826",
     "pushed_at": "2024-12-09T14:33:12Z"
   },
-  "Twingate-Labs/tg-ip-lookup": {
-    "doc_path": "skills/_triage/gh-twingate-labs-tg-ip-lookup.md",
-    "pushed_at": "2023-01-13T13:29:16Z"
-  },
-  "Twingate-Labs/tg-netbox": {
-    "doc_path": "skills/_triage/gh-twingate-labs-tg-netbox.md",
-    "pushed_at": "2023-01-27T12:25:35Z"
-  },
   "Twingate-Labs/tg-render": {
     "doc_path": "skills/twingate-connectors/references/gh-twingate-labs-tg-render.md",
     "last_sha": "8c63c22583d2d3bc074b9adcdf999000304f64db",
@@ -146,11 +118,6 @@
     "doc_path": "skills/twingate-connectors/references/gh-twingate-labs-twingate-pagerduty.md",
     "last_sha": "eaa08cd4b6cd5e8c6d746041cf066e824879dbc7",
     "pushed_at": "2023-02-08T10:31:30Z"
-  },
-  "Twingate-Solutions/connector-local-ui": {
-    "doc_path": "skills/twingate-connectors/references/gh-twingate-solutions-connector-local-ui.md",
-    "last_sha": "66a2dbe67d5885fc0a6b379f1989ea4d0b9765dd",
-    "pushed_at": "2024-04-01T17:10:31Z"
   },
   "Twingate-Solutions/gatorcast": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-solutions-gatorcast.md",

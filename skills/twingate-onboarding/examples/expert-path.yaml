@@ -64,7 +64,7 @@ remote_networks:
     source_ref: src-1
 resources:
   - {id: res-warehouse, name: "Redshift warehouse", address: warehouse.aws.example.com, ip_hint: "", remote_network: "AWS Prod VPC", service_type: postgres, description: "Analytics warehouse", environment: prod, sensitivity: high, owner: "Data platform lead", ports: {tcp: ["5439"], udp: [], icmp: false}, personas: [data-eng], in_scope: true, provenance: stated, source_ref: src-1, twingate_id: null}
-  - {id: res-bastion, name: "Bastion", address: bastion.aws.example.com, ip_hint: 10.50.1.10, remote_network: "AWS Prod VPC", service_type: ssh, description: "SSH jump host", environment: prod, sensitivity: high, owner: "Platform lead", ports: {tcp: ["22"], udp: [], icmp: true}, personas: [platform], in_scope: true, provenance: stated, source_ref: src-1, twingate_id: null}
+  - {id: res-bastion, name: "Bastion", address: bastion.aws.example.com, ip_hint: 10.50.1.10, remote_network: "AWS Prod VPC", service_type: ssh-host, description: "SSH jump host", environment: prod, sensitivity: high, owner: "Platform lead", ports: {tcp: ["22"], udp: [], icmp: true}, personas: [platform], in_scope: true, provenance: stated, source_ref: src-1, twingate_id: null}
   - {id: res-lab, name: "Lab network", address: "192.168.40.0/24", ip_hint: "", remote_network: "Office Lab", service_type: unknown, description: "Whole lab subnet", environment: dev, sensitivity: low, owner: "", ports: {tcp: ["*"], udp: [], icmp: true}, personas: [platform, data-eng], in_scope: true, provenance: stated, source_ref: src-1, twingate_id: null}
 personas:
   - {id: data-eng, name: "Data Engineers", description: "Build and query pipelines", idp_search_hint: "data, analytics", policy_tier: elevated, groups: ["Data-Engineering"], provenance: stated}

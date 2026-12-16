@@ -43,24 +43,12 @@ resource "twingate_connector_tokens" "connector_2" {
 Create a dedicated service account — do not reuse the default Compute Engine service
 account or any service account with broad permissions.
 
-```hcl
-resource "google_service_account" "twingate_connector" {
-  account_id   = "twingate-connector"
-  display_name = "Twingate Connector Service Account"
-}
-```
+The GCE module below declares it as `google_service_account.twingate_connector`.
 
 ### Secret Manager Access
 
-Scope the binding to the specific secrets — not a project-wide binding.
-
-```hcl
-resource "google_secret_manager_secret_iam_member" "connector_1_access" {
-  secret_id = google_secret_manager_secret.connector_1_access.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${google_service_account.twingate_connector.email}"
-}
-```
+Scope the binding to the specific secrets — not a project-wide binding. The GCE module below does
+this with `google_secret_manager_secret_iam_member`.
 
 ---
 
@@ -140,8 +128,8 @@ resource "google_compute_instance" "connector_1" {
 # Deploy connector_2 in zone "${var.region}-b" with its own secrets
 ```
 
-GCE instances without external IPs require Cloud NAT for outbound access to
-`*.twingate.com:443`. Verify a Cloud NAT gateway is configured on the subnet's router
+GCE instances without external IPs require Cloud NAT for outbound access on every
+port listed in `connector-best-practices.md`, not only 443. Verify a Cloud NAT gateway is configured on the subnet's router
 before deployment.
 
 ---
@@ -165,15 +153,6 @@ zones (`topology.kubernetes.io/zone`).
 
 ---
 
-## Google Workspace Integration Notes
+## Google Workspace Integration
 
-**SSO (SAML):** In the Google Workspace Admin Console, go to Apps → Web and mobile apps
-and create a new SAML app for Twingate. Configure SAML SSO using the Twingate SAML
-metadata or the manual ACS URL and Entity ID from the Twingate admin console. Assign the
-app to the organizational units or groups that should have Twingate access.
-
-**SCIM Provisioning:** In the Twingate SAML app settings in Google Workspace, enable
-automatic provisioning. Use the Twingate SCIM endpoint and a Twingate API key as the
-tenant URL and secret token. Google Workspace Groups sync to Twingate Groups via SCIM.
-
-See the `twingate-identity` skill for full IdP configuration steps.
+See `skills/twingate-identity/references/google-workspace-configuration.md`.

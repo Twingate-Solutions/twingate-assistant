@@ -14,7 +14,7 @@
 | IaC root path | {path in repo, e.g., `infra/twingate/`} |
 | Identity provider | {Okta / Entra ID / Google Workspace / other} |
 | SCIM provisioning | Configured / Not configured |
-| Terraform provider version | {e.g., `~> 3.0`} |
+| Terraform provider version | {e.g., `~> 5.0`} |
 
 ## Remote Networks
 
@@ -62,14 +62,14 @@ State backend: {S3 / Terraform Cloud / local}
 
 ## Security Policies
 
-| Policy Name | Terraform Resource | Groups | Session Duration | MFA | Device Trust |
+| Policy Name | Terraform Data Source | Resources / Group overrides | Session Duration | MFA | Device Trust |
 |---|---|---|---|---|---|
-| {e.g., employees-standard} | `twingate_security_policy.standard` | engineering, ops | 8h | Required | Recommended |
+| {e.g., employees-standard} | `data.twingate_security_policy.standard` | prod-db, staging-api | 8h | Required | Recommended |
 
 ## Open Items
 
 - [ ] {e.g., SCIM not yet configured — manual group management in place}
-- [ ] {e.g., Connector upgrade to v3 pending}
+- [ ] {e.g., Connector upgrade pending}
 
 ## Change Log
 

@@ -60,7 +60,7 @@ sources:                    # every artifact received
 environment:
   idp: ""                   # okta | entra | google | jumpcloud | onelogin | keycloak | other | none
   idp_connected: false      # true once the IdP shows connected in the tenant
-  scim: unknown             # yes | no | unknown
+  scim: unknown             # yes | no | unknown ("yes" also covers Google Workspace group sync)
   mdm_edr: []               # e.g. [intune, crowdstrike]
   os_mix: ""                # e.g. "80% Windows, 20% macOS, managed"
   windows_only: unknown     # yes | no | unknown — gates the PowerShell question

@@ -91,6 +91,12 @@ _RELATIVE_AGE_RE = re.compile(
     r"(?:a|an|\d+)\s+(?:second|minute|hour|day|week|month|year)s?\s+ago)$",
     re.IGNORECASE,
 )
+# Help-center articles put the label and the age on one line.
+_UPDATED_AGE_RE = re.compile(
+    r"^(?:last )?updated\s+(?:just now|yesterday|"
+    r"(?:a|an|\d+)\s+(?:second|minute|hour|day|week|month|year)s?\s+ago)$",
+    re.IGNORECASE,
+)
 
 
 def fetch_doc_html(url: str) -> str | None:
@@ -219,8 +225,8 @@ def normalize_for_hash(text: str) -> str:
     """Strip the time-varying "Last updated … ago" footer lines from the text.
 
     Removes a ``"Last updated"`` line together with an immediately following
-    relative-age line, and any standalone ``"Open with AI"`` line. All other
-    lines are preserved byte-for-byte.
+    relative-age line, a single-line ``"Updated N ago"``, and any standalone
+    ``"Open with AI"`` line. All other lines are preserved byte-for-byte.
 
     Args:
         text: Extracted page text, as returned by ``extract_text_from_html``.
@@ -242,7 +248,7 @@ def normalize_for_hash(text: str) -> str:
             else:
                 i += 1
             continue
-        if lowered == _OPEN_WITH_AI_LABEL:
+        if lowered == _OPEN_WITH_AI_LABEL or _UPDATED_AGE_RE.match(line.strip()):
             i += 1
             continue
         kept.append(line)

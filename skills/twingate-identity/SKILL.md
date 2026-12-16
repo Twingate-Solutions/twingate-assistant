@@ -21,17 +21,19 @@ what conditions, and for how long, this skill governs those decisions.
 
 ## Decisions & Guidelines
 
-- **Always configure both SAML and SCIM together.** SAML handles auth; SCIM handles
-  lifecycle. Without SCIM, deprovisioning is manual and orphaned access is guaranteed
-  over time.
-- **Resources are assigned to Groups, not to Users.** User-level resource assignments do
-  not participate in SCIM lifecycle and will not be cleaned up on deprovisioning.
+- **Always pair SSO with directory sync.** SSO handles auth (OIDC for Okta, Entra ID and
+  OneLogin; SAML for JumpCloud); SCIM handles lifecycle. Google Workspace syncs through its
+  Directory API instead of SCIM. Keycloak is sign-in only, so deprovisioning there is manual.
+- **Access is granted to Groups (or Service Accounts), never to individual Users.** For a
+  one-person exception, use a small Group with an expiration.
 - **Never assign sensitive or privileged resources to the "Everyone" system group.** It
-  contains all users including service accounts and newly provisioned identities.
-- **Security policies attach to Groups, not to individual Users or to Resources.** A
-  resource does not have its own MFA requirement or session duration — the group's policy
-  governs. When a user belongs to multiple groups with conflicting policies, the most
-  restrictive applies.
+  contains every user, including newly provisioned ones.
+- **Security policies attach to Resources, with optional per-Group overrides.** Set the
+  strictest policy on the Resource and override per Group only to relax it. When a user's
+  Groups carry different policies, Twingate picks the **easiest to satisfy**, not the
+  strictest, so one lenient override weakens the Resource for every member of that Group. See
+  `references/security-policies.md` and
+  `skills/twingate-architect/references/resource-policies.md`.
 - **SYNCED group membership is owned by the IdP.** Edits made directly in the Twingate
   console will be overwritten at the next SCIM sync. Manage SYNCED groups via the IdP
   exclusively.
@@ -108,22 +110,24 @@ of file live there:
   content, exact error strings, and per-IdP gotchas.
 - **`gh-{org}-{repo}.md`** — summaries of public Twingate GitHub repos: SE and community
   tooling, reference implementations, and automation.
+- **`scim-sync-troubleshooting-se-notes.md`** — hand-authored, never auto-refreshed.
 
 | If the user asks about… | Read first |
 |---|---|
-| General IdP overview, choosing an IdP | `identity-providers.md`, `identity-provider-setup.md` |
-| Okta SAML / SCIM | `okta-configuration.md`, `okta-app-configuration.md`, `okta-scim-configuration.md`, `saas-app-gating-with-okta.md` |
-| Entra ID SAML / SCIM, Office 365 gating | `entra-id-configuration.md`, `entra-id-app-gating-office-365.md`, `saas-app-gating-with-entra-id.md` |
-| Google Workspace SAML / SCIM | `google-workspace-configuration.md`, `saas-app-gating-with-google-workspace.md` |
+| General IdP overview, choosing an IdP, plan requirements, multiple IdPs | `identity-providers.md` |
+| Okta (OIDC sign-in, SCIM sync) | `okta-configuration.md`, `okta-app-configuration.md`, `okta-scim-configuration.md`, `saas-app-gating-with-okta.md` |
+| Entra ID (OIDC sign-in, SCIM sync), Office 365 gating | `entra-id-configuration.md`, `entra-id-app-gating-office-365.md`, `saas-app-gating-with-entra-id.md` |
+| Google Workspace (Google sign-in, Directory API sync) | `google-workspace-configuration.md`, `saas-app-gating-with-google-workspace.md` |
 | JumpCloud SAML / SCIM | `jumpcloud-configuration.md`, `saas-app-gating-with-jumpcloud.md` |
-| OneLogin SAML / SCIM | `onelogin-configuration.md`, `onelogin-configuration-scim.md`, `saas-app-gating-with-onelogin.md` |
-| Keycloak | `keycloak-configuration.md` |
+| OneLogin (OIDC sign-in, SCIM sync) | `onelogin-configuration.md`, `onelogin-configuration-scim.md`, `saas-app-gating-with-onelogin.md` |
+| Keycloak (OIDC sign-in only) | `keycloak-configuration.md` |
 | Active Directory | `using-active-directory-with-twingate.md` |
 | SCIM endpoint, provisioning API, attribute mapping | `scim-provisioning-api.md` |
 | **SCIM sync failing silently** — users/groups created but memberships never apply, `User not found` on profile updates, Okta reports `SUCCESS`, `GET` with no `PATCH` in logs (SCIM URL missing the region shard) | `scim-sync-troubleshooting-se-notes.md` (hand-authored) |
-| Security policies (overview, design, migration, sign-in) | `security-policies.md`, `security-policies-best-practices.md`, `security-policy-guides.md`, `security-policies-migration-guide.md`, `sign-in-policy.md` |
+| Security policies (overview, design, migration, sign-in) | `security-policies.md`, `security-policies-best-practices.md`, `security-policy-guides.md`, `security-policies-migration-guide.md` (historical, 2021), `sign-in-policy.md` |
 | MFA / 2FA enforcement | `two-factor-authentication.md`, `two-factor-authentication-security-policies.md` |
-| Device trust (overview, posture checks, managed devices) | `trusted-devices.md`, `device-posture-checks.md`, `managed-devices.md`, `device-security-guide.md`, `windows-managed-devices.md`, `manually-verified-devices.md`, `managing-devices.md`, `device-failures.md`, `devices.md`, `device-only-resource-policies.md` |
+| Device trust (overview, posture checks, managed devices) | `trusted-devices.md`, `device-posture-checks.md`, `managed-devices.md`, `device-security-guide.md`, `windows-managed-devices.md`, `manually-verified-devices.md`, `managing-devices.md`, `devices.md`, `device-only-resource-policies.md` |
+| **Client stuck on "Disconnected", virtual adapter missing** (`TapAdapterExistence`), VPN/AV conflicts — a symptom; pair with twingate-troubleshoot | `device-failures.md` |
 | MDM / EDR integration (native, per-vendor) | `jamf-configuration.md`, `jamf-mdm.md`, `iru-configuration.md`, `iru-mdm.md` (Iru, formerly Kandji), `intune-configuration.md`, `omnissa-workspace-one-mdm.md`, `crowdstrike-configuration.md`, `sentinelone-configuration.md`, `1password-configuration.md` |
 | **Automating device trust from an MDM/EDR inventory** — bridge/middleware for FleetDM, Automox, JumpCloud, Mosyle, Datto RMM and others; sets `isTrusted` via the API | `gh-twingate-solutions-twingate-mdm-connector.md` |
 | **Migrating group→resource access between IdPs** (fuzzy group matching, dry-run, rollback) | `gh-twingate-solutions-idp-migrator.md` |
