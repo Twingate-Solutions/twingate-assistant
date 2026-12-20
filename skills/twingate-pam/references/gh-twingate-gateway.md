@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/gateway
 type: github
-fetched: 2026-12-14
-source_version: 721f70a8bdb66cf8f7c5f578488b9110468cc68e
+fetched: 2026-12-20
+source_version: 8d82e38cdfbf8919c04c2357235dc3e58f299200
 trust: official
 ---
 
@@ -19,6 +19,7 @@ The Twingate Gateway is a Layer 7 reverse proxy, part of Twingate Privileged Acc
 - Default branch: `master`.
 - Built with Go 1.27.5 (the release workflow and `.tool-versions` track the Go version).
 - Key defaults: keys generated without an explicit type or size are at least ECDSA P-384 or RSA 3072 (CNSA 1.0 interim sizes). The Helm self-signed CA and leaf use RSA 4096.
+- HTTP backends (`internal/backend/httpproxy/`) share a reverse-proxy core: TLS with the protocol client when the GAT requires it, HTTP/2 for TLS clients, h2c (prior knowledge) for plaintext clients (such as gRPC clients connecting to web apps without TLS), and a 421 response to HTTP/1.1 or HTTP/2 requests whose hostname does not resolve to the connection's upstream host.
 - Latest release highlights:
   - Feature: the `TwingateGateway` address can be set in the Helm chart (#681).
   - Feature: HTTP/2 support for Kubernetes and Web App (#686).

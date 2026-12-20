@@ -1,28 +1,22 @@
 ---
 source: https://www.twingate.com/docs/modal-with-twingate
 type: docs
-fetched: 2026-12-06
-source_version: 9898a8c531037c31e0e10956403f0b671438c88d3d7b402cd6a46afefae00e6a
+fetched: 2026-12-20
+source_version: ff77062f925ba8b63f30891e99f8b1b6e8b5eaf712ea28257fc7cdf07a02a062
 trust: official
 ---
 
 # Access Private Resources from Modal Sandboxes
 
 ## Summary
-Connects Modal Sandboxes to Twingate so an agent running in each sandbox can reach only the private Resources assigned to a Twingate Service. The Twingate Client is installed in the sandbox image, and each sandbox is connected with headless setup using a Service Key before the agent starts.
+Connects Modal Sandboxes (containers created via the Modal SDK, often to run AI-agent code) to Twingate as a Service. Each sandbox can reach only the Resources assigned to that Service. Modal installs the Twingate Client at image build, and your code runs headless setup, starts the Client, and waits for `online` before running agent commands.
 
 ## Key Information
-- Modal Sandboxes run outside your private network, so they can't reach internal services (staging API, internal package registry) by default.
-- Each sandbox authenticates as a Twingate **Service** and sees only that Service's Resources.
-- Flow per sandbox:
-  1. Create the sandbox on Modal's VM runtime (`runtime="vm"`).
-  2. Run `twingate setup --headless -` with the key on stdin.
-  3. Run `twingate service-start`.
-  4. Poll `twingate status` until it prints `online` (example: every 5s, up to 24 tries).
-  5. Start the agent.
-- Once online, traffic to the Service's Resources goes through Twingate; other traffic goes to the internet as before.
-- The Client is installed in the image build via the installer script from binaries.twingate.com (download to a file, then run it; the example then removes `/etc/twingate/device_id`).
-- The key is passed only to the setup command, as a Modal secret (`modal.Secret.from_dict`) exposed as an environment variable during that command.
+- Sandboxes must use Modal's **VM runtime** (`runtime="vm"`). On gVisor, the Client's TUN mode can't start.
+- Flow per sandbox: create sandbox, run `twingate setup --headless -` with the key on stdin, run `twingate service-start`, poll `twingate status` until it prints `online`.
+- The example polls every 5 seconds, up to 24 times. On failure it prints the last 50 lines of `/var/log/twingated.log`.
+- The key is passed only to the setup command, as a Modal secret exposed as an environment variable during that command.
+- Non-Resource traffic goes to the internet as before.
 
 ## Prerequisites
 - Python `modal` package and a Modal token (`modal token new`, or `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`).
@@ -30,24 +24,26 @@ Connects Modal Sandboxes to Twingate so an agent running in each sandbox can rea
 - A Twingate Service with assigned Resources and a Service Key.
 
 ## Step-by-Step
-1. **Create a Service** in Twingate, assign the Resources the agent needs, and generate a Service Key with a reasonable expiration.
+1. **Create a Service** in Twingate, assign the needed Resources, and generate a Service Key with a reasonable expiration.
 2. **Provide the key** to your code as the `TWINGATE_SERVICE_KEY` environment variable (from your secrets store).
-3. **Connect each sandbox**: build an image with `modal.Image.debian_slim()`, `apt_install("curl", "ca-certificates")`, and the Client install. Create the sandbox with `runtime="vm"`, then call a `connect_to_twingate(sandbox)` helper that does setup, service-start, and the status poll. On failure it tails `/var/log/twingated.log`. Call it before starting the agent.
-4. **Verify** in the sandbox: `twingate resources` lists Resources; `curl` a web Resource URL and expect a status such as `200`. For non-web Resources (e.g., databases), use a protocol-appropriate client.
+3. **Connect each sandbox:**
+   - Build an image (`modal.Image.debian_slim()`) with `apt_install("curl", "ca-certificates")`, then `run_commands` that download the installer from `binaries.twingate.com/client/linux/install.sh` to `/tmp`, run it with bash, and remove `/etc/twingate/device_id`.
+   - Create `modal.Secret.from_dict({"TWINGATE_SERVICE_KEY": ...})`.
+   - Create the sandbox with `modal.Sandbox.create(app=app, image=image, runtime="vm", timeout=3600)`.
+   - Call a `connect_to_twingate(sandbox)` helper that runs `printf '%s' "$TWINGATE_SERVICE_KEY" | twingate setup --headless -` (with the secret), then `twingate service-start`, then polls `twingate status`.
+4. **Verify:** run `twingate resources`, and `curl -sS -o /dev/null -w '%{http_code}' <web Resource URL>` (expect e.g. `200`). For non-web Resources, use a protocol-appropriate client.
 
 ## Configuration Values
 - `TWINGATE_SERVICE_KEY`: raw JSON from the key file.
-- `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`
 - `runtime="vm"`
-- Commands: `twingate setup --headless -`, `twingate service-start`, `twingate status`, `twingate resources`
-- Log: `/var/log/twingated.log`
-- `run` helper default `timeout=60`; the sandbox in the example uses `timeout=3600`.
+- Log file: `/var/log/twingated.log`
+- Modal options that may break connectivity: `block_network`, `outbound_policy`, `proxy_traffic_via_sidecar`.
 
 ## Gotchas
-- gVisor runtime: the Client's TUN mode can't start (`Failed to initialize Network Manager(TUN device)`). Use `runtime="vm"`.
-- Don't run `twingate setup` during image build, and don't snapshot a connected sandbox. Otherwise the key is stored in the image or snapshot, and sandboxes keep starting with it after rotation or deletion.
-- Image-build commands can't reach private Resources, because the Client isn't connected yet.
-- `block_network`, `outbound_policy`, or `proxy_traffic_via_sidecar` can break the install or Client connections. Allow the ports and hosts listed in Endpoint Requirements.
+- Do **not** run `twingate setup` during image build, and do **not** snapshot a connected sandbox. The key would be baked in and persist after rotation or deletion.
+- Image-build commands can't reach private Resources because the Client isn't connected yet.
+- Restricted networking can break the install or Client connections. Allow the ports in Endpoint Requirements.
+- `Failed to initialize Network Manager(TUN device)` means gVisor runtime. Switch to `runtime="vm"`.
 - `Invalid or unreadable service key` means `TWINGATE_SERVICE_KEY` isn't the raw JSON.
 - Command timeouts: pass a longer `timeout` to `run`.
 

@@ -1,67 +1,58 @@
 ---
 source: https://www.twingate.com/docs/dns-filtering
 type: docs
-fetched: 2026-11-13
-source_version: 5383e71cd0c8097e533bbd3246a0239928414710a657118667f5824b3529b2b7
+fetched: 2026-12-20
+source_version: bec1ab5e4fa87fe347cc41016894bbde8c1ae06111dd571f528029c20d0bc5cf
 trust: official
 ---
 
 # DNS Filtering Overview
 
 ## Summary
-Twingate DNS filtering is a native add-on (Business and Enterprise plans) that filters DNS traffic over DNS-over-HTTPS for users running the macOS, Windows, or Linux Client. It blocks security threats and restricted content categories by refusing to resolve blocked domains. Rules are managed through ranked profiles assigned to Groups.
+Twingate DNS filtering is a native feature that intercepts and filters DNS traffic (via DNS-over-HTTPS) for users running the macOS, Windows, or Linux Client. Admins control access through ranked DNS filtering profiles that block security threats, content categories, ads/trackers, and specific domains. It is an add-on for Business and Enterprise plans.
 
 ## Key Information
-- Platforms: macOS, Windows, Linux only. Mobile is not supported.
-- Works at the DNS layer, so all traffic types (HTTPS, SSH, etc.) to blocked domains fail.
+- Available only on macOS, Windows, and Linux Clients. Mobile is not supported.
+- Works at the DNS layer, so it blocks all traffic types (HTTPS, SSH, etc.) to blocked domains.
 - No config changes are needed beyond running the Twingate Client.
-- Block pages appear only for HTTP. HTTPS blocked domains behave as nonexistent (site can't be reached). HTTPS block pages need the Twingate Browser Extension (early access; contact your account manager).
-- Security categories: threat intelligence feeds, Google Safe Browsing, DNS rebinding, IDN homograph, typosquatting, DGA, newly registered domains (<30 days), parked domains. All are on by default except newly registered domains.
-- Content categories: gambling, dating, adult, piracy, social media (excludes messaging apps), games, streaming, Force Safe Search, YouTube safe mode.
-- Privacy options: block disguised third-party trackers, affiliate and tracking links, ads and trackers.
-- The allowlist overrides all other rules. TLDs can be denylisted (e.g., `.zip`).
+- Block pages show only for HTTP sites. For HTTPS, a blocked domain behaves like a nonexistent one. HTTPS block pages require the Twingate Browser Extension (early access, contact your account manager).
+- Profiles: each has rules and any number of Groups. Profiles are ranked, and higher-ranked profiles take priority. A default profile with the Everyone Group is created automatically.
+- Users in no Group assigned to a profile are not filtered.
+- Rule types:
+  - **Allowlist/denylist**: the allowlist overrides all other rules. TLDs can be denylisted (e.g. `.zip`).
+  - **Security categories**: threat intelligence feeds, Google Safe Browsing, DNS rebinding, IDN homograph, typosquatting, DGA, newly registered domains (last 30 days), parked domains. All are on by default except newly registered domains.
+  - **Content categories**: gambling, dating, adult, piracy, social media (excludes messaging apps), games, streaming, Force Safe Search, YouTube safe mode.
+  - **Privacy protection**: block disguised third-party trackers, affiliate and tracking links, ads and trackers.
 
 ## Prerequisites
 - Business or Enterprise plan with the DNS filtering add-on.
-- Admin Console access.
 - Twingate Client on macOS, Windows, or Linux.
+- Admin Console access.
 
 ## Step-by-Step: Enable
-1. Admin Console → **Internet Security** → **Secure DNS**.
+1. Go to **Internet Security > Secure DNS** in the Admin Console.
 2. If Secure DNS is disabled, enable it and choose **Twingate DNS Filtering**.
-3. If it's already enabled, change the DoH resolver to **Twingate DNS Filtering**.
-4. Click a profile name (or **Manage** → **Edit Filtering Rules**) to configure rules. Use **Security Categories**, **Content Restrictions**, and **Privacy Protection** for the category modals.
+3. If already enabled, change the DoH resolver to **Twingate DNS Filtering**.
+4. Click a profile name (or **Manage > Edit Filtering Rules**) to set rules. Use **Security Categories**, **Content Restrictions**, and **Privacy Protection** to configure categories.
 
-## Profile Behavior
-- Default: one profile with the Everyone Group assigned.
-- Profiles are ranked; higher rank wins when a user is in multiple Groups.
-- A Group can be assigned to only one profile.
-- Users in no assigned Group are not filtered.
-- Exception Groups override profile assignment (the user gets no filtering). A Group can't be both assigned and an exception.
-- Recommended: a lowest-ranked default profile with Everyone assigned.
-- Maximum of 10 profiles.
-- Signed-out devices set to always run Internet Security use the lowest-ranked profile.
-
-## Configuration Values (S3 log export)
-JSON, one event per line, with `event_type: "dns_filtering"`. Event fields:
-- `version`, `time` (UTC), `domain`, `root`
-- `device.id` (Twingate device ID if the device has ever logged in, otherwise hardware ID), `device.name`
-- `connection.client_ip`, `connection.protocol` (`DNS-over-HTTPS`)
-- `status`: `default`, `blocked`, or `allowed`
-- `reasons[]`: `id` (e.g., `category:social-networks`) and `name`
+## Configuration Values
+- Max 10 DNS filtering profiles.
+- Synced log event: `event_type: "dns_filtering"`, with fields `time`, `domain`, `root`, `device` (id, name, model), `connection` (client_ip, protocol), `status` (`default`, `blocked`, `allowed`), and `reasons` (id such as `category:social-networks`, plus name).
+- Logs can sync to AWS S3 or Google Cloud Storage via Cloud Sync.
 
 ## Gotchas
-- Blocking ads, trackers, and tracking links can break sites. It can also break email unsubscribe links.
-- By default, filtering runs only while a user is signed in. To keep it running when signed out, configure Internet Security Client Configuration.
-- Removing Everyone from the default profile leaves unassigned users unfiltered.
+- A Group can be assigned to only one profile, and cannot be both assigned to a profile and an Exception Group. Exception Groups take precedence, so those users get no filtering.
+- Recommended: create a default profile ranked last with the Everyone Group.
+- By default, filtering runs only while a user is signed in. To run it always, configure Internet Security Client Configuration. Signed-out devices in that setup use the lowest-ranked profile.
+- Blocking ads, trackers, and tracking links can break sites and email unsubscribe links.
 - To unblock a domain, add it to the allowlist.
-- To exempt users, add them to an Exception Group.
-- Check blocked domains under "Recent DNS Activity" on the Secure DNS page.
+- Check blocked domains in "Recent DNS Activity" on the Secure DNS page.
 
 ## Related Docs
-- DNS-over-HTTPS (Secure DNS) documentation
-- Filtering Analytics
-- AI Usage Overview
-- Syncing data to S3
-- Internet Security Client Configuration
-- Exception Groups
+- Clients (https://www.twingate.com/docs/clients)
+- DNS Security / DoH (https://www.twingate.com/docs/dns-security#dns-over-https)
+- Exception Groups (https://www.twingate.com/docs/dns-security#exception-groups)
+- Internet Security Client Configuration (https://www.twingate.com/docs/internet-security-client-configuration)
+- Filtering Analytics (https://www.twingate.com/docs/filtering-analytics)
+- AI Usage Overview (https://www.twingate.com/docs/ai-services)
+- Cloud Sync (https://www.twingate.com/docs/cloud-events-sync)

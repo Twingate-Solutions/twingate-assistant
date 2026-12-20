@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/pulumi-twingate
 type: github
-fetched: 2026-12-14
-source_version: a841cdf87e892b23f7eb973e3b55adfa50eaf728
+fetched: 2026-12-20
+source_version: 30a667c5cee2bac3b35b2b1fdddadc7ce4c4d6b0
 trust: official
 ---
 
@@ -19,6 +19,7 @@ Pulumi provider for managing Twingate resources as code from Python, TypeScript/
   - .NET: `dotnet add package Twingate.Twingate`
 - Default branch: `main`.
 - The repo also contains build tooling (Makefile) for building the provider and SDKs from source.
+- A CHANGELOG.md records SDK-level changes, including type changes between releases.
 
 ## Prerequisites
 - Twingate account with an API token from the Admin Console.
@@ -54,6 +55,7 @@ Pulumi provider for managing Twingate resources as code from Python, TypeScript/
 - The version string must match your build exactly (it includes `+dirty` if you have uncommitted changes). The error message shows the expected version.
 - The Go install path in the README uses the `pulumi` org (`github.com/pulumi/pulumi-twingate`), although the repo is under `Twingate`.
 - The README installs `act` on Linux with a piped remote script; see the act installation guide for install options instead.
+- Node.js SDK: `approvalMode` and `duration` on access policy outputs are typed `string | undefined` (previously `string`) on `TwingateResource`, `TwingateKubernetesResource`, `TwingateSSHResource`, `TwingateWebAppResource` and `TwingateResourceAccess` (both `accessPolicies` and `accessGroups[].accessPolicies`). Twingate leaves them unset for a `MANUAL` policy that doesn't set them. TypeScript code reading them as plain strings needs a null check to compile under `strict`. The Go, Python and .NET SDKs already typed them as optional.
 
 ## Related Docs
 - Pulumi registry API docs: https://www.pulumi.com/registry/packages/twingate/api-docs/

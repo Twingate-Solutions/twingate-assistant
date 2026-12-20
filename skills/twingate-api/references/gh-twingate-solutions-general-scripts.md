@@ -1,51 +1,51 @@
 ---
 source: https://github.com/Twingate-Solutions/general-scripts
 type: github
-fetched: 2026-11-29
-source_version: a51e93afc71b2bc746d20240693e46a6b598d00f
+fetched: 2026-12-20
+source_version: f12f5006c74c9911f202f2c88d51992a5392bcfc
 trust: official
 ---
 
 # Twingate-Solutions/general-scripts
 
 ## Summary
-A collection of small, self-contained operational scripts from Twingate Solutions Engineering. They cover client deployment, log/report parsing, gateway setup, and diagnostics. The scripts are reference examples provided as-is, with no support or warranty, and the README says they were developed with help from an LLM-based coding assistant.
+A collection of small, self-contained operational scripts from Twingate Solutions Engineering, covering client deployment, log/report parsing, gateway setup, and diagnostics. The top-level README is only an index; each folder has its own README with purpose and usage. The scripts are reference examples, provided as-is with no support or warranty.
 
 ## Key Information
-- Each folder is its own mini-project with its own README; the top-level README is only an index.
-- Folders:
+- Each folder is its own mini-project with its own README.
+- Folder index:
   - `bash-scripts/`: macOS/Linux client diagnostics and admin helpers (Bash).
   - `powershell-scripts/`: Windows client deployment and lifecycle scripts for Intune/MDM (PowerShell).
   - `powershell-scripts/autopilot-scripting/`: headless Windows machines that self-promote to the user-mode client on first logon.
-  - `powershell-scripts/hyperv-connector-deployment/`: moved to the Twingate-Solutions/twingate-connector-hyperv repo (https://github.com/Twingate-Solutions/twingate-connector-hyperv).
-  - `twingate-headless-client-gateway/`: configures a Linux box as a whole-network Twingate gateway and DNS for IoT/unmanaged devices (Bash).
-  - `filter-network-events-report/`: filters a Network Events report CSV to a single user's events (Python).
-  - `unique_ports/`: extracts unique host:port combinations accessed, from a Network Events report (Python).
-  - `remove-users/`: bulk-removes all users from a Twingate group via the Twingate CLI (Bash, Linux/macOS).
-  - `internet-security-include-only-group/`: populates an exclude group from an include group for an Internet Security rollout via the Twingate CLI (Bash, Linux/macOS).
+  - `powershell-scripts/hyperv-connector-deployment/`: moved to Twingate-Solutions/twingate-connector-hyperv (https://github.com/Twingate-Solutions/twingate-connector-hyperv).
+  - `twingate-headless-client-gateway/`: configure a Linux box as a whole-network Twingate gateway plus DNS for IoT/unmanaged devices (Bash).
+  - `filter-network-events-report/`: filter a Network Events report CSV to one user's events (Python).
+  - `unique_ports/`: extract unique host:port combinations accessed, from a Network Events report (Python).
+  - `remove-users/`: bulk-remove all users from a Twingate group via the Twingate CLI (Bash, Linux/macOS).
+  - `internet-security-include-only-group/`: populate an exclude group from an include group for an Internet Security rollout, via the Twingate CLI (Bash, Linux/macOS).
   - `keycloak-group-sync/`: one-way sync of Keycloak group membership into Twingate groups (Python). The Keycloak integration is OIDC sign-in only, with no SCIM.
 - License: Apache 2.0.
+- The scripts were developed with help from an LLM-based coding assistant.
 
 ## Prerequisites
-- Depend on the folder: Bash, PowerShell, or Python, and the Twingate CLI for `remove-users/` and `internet-security-include-only-group/`.
-- Details are in each folder's README.
+Vary by folder; see each folder's README. Likely needs include the Twingate CLI (for the `remove-users` and `internet-security-include-only-group` scripts), Python, Bash, or PowerShell depending on the script, plus a Twingate API token where applicable.
 
 ## Usage / Step-by-Step
-1. Pick the folder matching your task and platform from the index.
-2. Read that folder's README for purpose and usage.
-3. Review the code and test it on a throwaway system.
-4. Adapt it to your environment before any production use.
+1. Pick the folder matching your task from the index.
+2. Read that folder's README.
+3. Test on a throwaway system before any production use.
+4. Adapt the script to your environment.
 
 ## Configuration Values
-The top-level README lists no specific env vars, flags, or API parameters. Twingate API tokens and service keys should be passed at runtime (arguments, environment variables, or a local file excluded from git). See each folder's README for the exact inputs.
+None at the top level. Per-script arguments and environment variables are documented in each folder's README.
 
 ## Gotchas
-- No support or warranty; the scripts are templates, not turnkey products.
-- Never hardcode or commit API tokens or service keys.
+- No support or warranty; review and test the code before using it in critical or production environments.
+- Scripts are templates, not turnkey products.
+- Never hardcode or commit Twingate API tokens or service keys. Pass them at runtime via arguments, environment variables, or a local file excluded from git.
 - The Hyper-V connector deployment content is no longer in this repo.
-- The Keycloak sync is one-way and does not use SCIM.
 
 ## Related Docs
-- `CONTRIBUTING.md`: the pattern for adding new scripts (one folder, one README).
-- `LICENSE`: Apache 2.0 terms.
-- twingate-connector-hyperv repo (https://github.com/Twingate-Solutions/twingate-connector-hyperv)
+- CONTRIBUTING.md (pattern for adding new scripts: one folder, one README)
+- LICENSE (Apache 2.0)
+- Twingate-Solutions/twingate-connector-hyperv (https://github.com/Twingate-Solutions/twingate-connector-hyperv)

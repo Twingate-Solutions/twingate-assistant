@@ -1,46 +1,40 @@
 ---
 source: https://help.twingate.com/articles/9450787885-macos-client-twingate-menu-bar-icon-not-visible
 type: help
-fetched: 2026-11-19
-source_version: b810b3eebd2ac23f5cab0b9a68d8658ddf5feef0da0f5c6a8bf4a25c16e57880
+fetched: 2026-12-20
+source_version: a30403e646582bdbd8f1ddbd186c1a61ef87340ec234a472fb9becc91d862fa5
 trust: official
 ---
 
-# Page Title
-[macOS Client] Twingate Icon Not Visible in Menu bar
+# [macOS Client] Twingate Icon Not Visible in Menu bar
 
 ## Summary
-On MacBooks with a camera notch, menu bar icons that run into the notch are truncated and hidden. The Twingate Client may be running (visible in Activity Monitor) but its icon doesn't appear. The workarounds are to free up menu bar space, use an external display, or use a menu bar manager.
+On MacBooks with a camera notch, menu bar icons that run into the notch get truncated. The Twingate Client icon can be hidden even though the Twingate process is running. The fix is to free up menu bar space or use a display without a notch.
 
 ## Key Information
-- **Applies to:** Twingate Client, macOS, MacBooks with a camera notch in the top menu bar.
-- **Cause:** Too many menu bar icons approach the notch, so the overflow icons are truncated and hidden. This is a macOS display limitation, not a Twingate fault.
-- **Symptom:** After launching the Client, no Twingate icon is in the menu bar, but Activity Monitor shows the Twingate process running.
-- **Native fix:** The page says macOS 27 introduces native menu bar expansion to handle the notch.
-- **Workarounds for earlier macOS versions:**
-  1. Use an external monitor without a notch. All menu bar icons, including Twingate, display there.
-  2. Use a third-party app that collapses and expands menu bar icons.
-  3. Quit other menu bar apps until the Twingate icon appears.
+- **Applies to:** Twingate Client on macOS, on MacBooks with a camera notch in the top menu bar.
+- **Cause:** Many menu bar app icons approach the notch and the overflow is truncated (hidden).
+- **Symptom:** After launching the Twingate Client, no icon appears in the menu bar. Activity Monitor shows the Twingate process is running.
+- **Resolution:** The page says macOS 27 introduces native menu bar expansion to handle the notch. For earlier macOS versions, use one of the workarounds below.
 
 ## Prerequisites
-- A notched MacBook with the Twingate Client installed and launched.
-- Access to Activity Monitor to confirm the process is running.
+- A notched MacBook (the page's example is a MacBook Pro M1 Pro).
+- Twingate Client installed and running (verify in Activity Monitor).
 
-## Step-by-Step (Diagnosis and Fix)
-1. Launch the Twingate Client.
-2. If no icon appears, open Activity Monitor and confirm the Twingate process is running.
-3. Apply one of the workarounds above (external monitor, menu bar manager, or quitting other menu bar apps).
-4. Once the Twingate icon appears, hold **Command** and drag icons to reorder them. Moving Twingate further from the notch helps keep it visible.
+## Step-by-Step (Workarounds for earlier macOS versions)
+1. **Use an external monitor** without a notch. All menu bar icons, including Twingate, should display.
+2. **Use a third-party menu bar manager** that collapses and expands icons. Twingate does not endorse any specific app; use is at your discretion.
+3. **Quit other menu bar apps** until the Twingate icon appears.
+4. Once the icon is visible, hold **Command** and click-drag icons to reorder them.
 
 ## Configuration Values
-None. There are no env vars, CLI flags, or API parameters for this issue.
+None. No env vars, CLI flags, or API parameters are involved.
 
 ## Gotchas
-- A missing icon doesn't mean the Client failed to launch. Check Activity Monitor before reinstalling.
-- Twingate doesn't endorse any third-party menu bar manager. Their use is at the user's discretion.
-- The native fix is only in the newer macOS release the page names (macOS 27). Earlier versions need a workaround.
-- Reordering with Command+drag only works after the icon is visible, so you may need to quit other menu bar apps first.
+- The icon being absent does not mean Twingate failed to start. Check Activity Monitor first.
+- Reordering icons with Command+drag only works once the Twingate icon is visible.
+- Third-party menu bar tools are not endorsed or supported by Twingate.
+- Reinstalling the client is not described as a fix for this issue.
 
 ## Related Docs
-- Twingate Help Center: macOS Client troubleshooting articles
-- Source: https://help.twingate.com/articles/9450787885-macos-client-twingate-menu-bar-icon-not-visible
+No related pages are linked in the source.

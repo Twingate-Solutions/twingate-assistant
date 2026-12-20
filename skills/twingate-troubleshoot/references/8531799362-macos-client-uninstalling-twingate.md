@@ -1,46 +1,41 @@
 ---
 source: https://help.twingate.com/articles/8531799362-macos-client-uninstalling-twingate
 type: help
-fetched: 2026-11-19
-source_version: f7e6deaa9c5c2202a9ef7987a514eb1ee9349ab99dc0b8d7eaa0d05ff22ffd6f
+fetched: 2026-12-20
+source_version: 23238cbb7173e95afb498768f13daf9d915190aeab3d616df28077ebc69a0dae
 trust: official
 ---
 
-# Page Title
-[macOS Client] Uninstalling Twingate
+# [macOS Client] Uninstalling Twingate
 
 ## Summary
-Describes how to remove the Twingate macOS Client by quitting the app and moving it to the Bin. For the Standalone Client, which includes a System Extension, uninstalling also removes the extension after a confirmation prompt.
+Uninstalling the Twingate macOS Client means quitting the app and moving it to the Bin (Trash). For the Standalone Client, this also removes the bundled System Extension, and you confirm a prompt during removal.
 
 ## Key Information
-- Uninstall is a simple drag-to-Bin operation. No separate uninstaller is mentioned.
-- Two equivalent methods:
-  - Drag the application to the Bin.
-  - Right-click the application and select **Move to Bin**.
-- The Standalone Client bundles a System Extension. Removing the app also removes the extension.
-- During Standalone Client removal, a prompt appears. Click **Continue** to proceed.
-- Page last updated roughly 2 months before the scrape.
+- Removal is done by quitting the app, then dragging it to the Bin.
+- Alternative: right-click the app and choose **Move to Bin**.
+- The Standalone Client includes a System Extension. Uninstalling it removes the extension too.
+- When prompted during Standalone Client removal, click **Continue**.
+- The page was last updated about 3 months before it was scraped.
 
 ## Prerequisites
-- Twingate macOS Client is installed.
+- Twingate macOS Client installed.
 - The application must be quit before removal.
-- Permission to approve the System Extension removal prompt (Standalone Client only).
 
 ## Step-by-Step
 1. Quit the Twingate application.
-2. Open the Applications folder (or wherever the app is located).
-3. Either drag Twingate to the Bin, or right-click it and choose **Move to Bin**.
-4. If using the Standalone Client, click **Continue** when prompted to remove the System Extension.
+2. Do one of the following:
+   - Drag the Twingate app to the Bin, or
+   - Right-click the app and select **Move to Bin**.
+3. If you are removing the Standalone Client, click **Continue** when prompted to remove the System Extension.
 
 ## Configuration Values
-None. No environment variables, CLI flags, or API parameters are documented for this process.
+None. No environment variables, CLI flags, or API parameters are documented on this page.
 
 ## Gotchas
-- Quit the app first, or removal may not complete cleanly.
-- The System Extension prompt appears only for the Standalone Client. Declining or dismissing it may leave the extension installed.
-- The page does not cover removal of leftover configuration, logs, or preferences. It also does not cover removing the device from the Twingate Admin Console. Verify these separately if a full cleanup is required.
-- The page does not describe MDM-based or scripted uninstall.
+- The System Extension is only removed automatically with the Standalone Client. Skipping or dismissing the prompt may leave it in place.
+- Quit the app first. Removing it while it is running is not covered by the documentation.
+- The page does not document cleanup of leftover configuration or data files, or removal of the device from the Twingate Admin Console. Check Twingate's other docs for these.
 
 ## Related Docs
-- Other Twingate macOS Client articles on help.twingate.com (installation, Standalone vs. App Store client, System Extension setup)
-- Source: https://help.twingate.com/articles/8531799362-macos-client-uninstalling-twingate
+- No related links appear in the source material.

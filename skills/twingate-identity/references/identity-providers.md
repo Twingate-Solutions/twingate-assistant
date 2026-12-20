@@ -1,67 +1,54 @@
 ---
 source: https://www.twingate.com/docs/identity-providers
 type: docs
-fetched: 2026-10-04
-source_version: c594517f13ab67cb309b5279f68d549d89f06e2a63ce7fe18fedd6ce48207e91
+fetched: 2026-12-20
+source_version: 0f44b959aaf7075e7714203f5cee1ae607ecdf7b0f6e6c139d319f098000271c
 trust: official
 ---
 
 # Identity Providers
 
-## Page Title
-Identity Providers
-
 ## Summary
-Twingate supports multiple identity providers (IdPs) for user authentication and directory sync. Google Workspace is available on all plans; Entra ID, Okta, OneLogin, JumpCloud, and Keycloak require Business or Enterprise plans. Multiple IdP instances can run simultaneously to support migration, contractors, or subsidiaries.
+Twingate supports Google Workspace on all plans and additional IdPs (Entra ID, Okta, OneLogin, JumpCloud, Keycloak) on Business and Enterprise plans. Multiple IdPs, including multiple instances of the same one, can be connected to one account. Social-login users can be added manually by an admin.
 
 ## Key Information
-- **Supported IdPs:** Entra ID (Azure AD), Google Workspace, Okta, OneLogin, JumpCloud, Keycloak
-- **Social logins:** Google, Microsoft, GitHub, LinkedIn (manually added by admin; useful for contractors without managed accounts)
-- **Multiple IdPs:** Supported — can mix different providers or run multiple instances of the same provider (e.g., two Okta instances)
-- **User source visibility:** Teams page → filter by "Source" to identify which IdP each user originates from
-- **IdP renaming:** Supported for easier management of multi-IdP setups
-- **Offboarding:** Managed within the IdP; changes must sync to Twingate
+- Supported IdPs: Entra ID (formerly Azure AD), Google Workspace, Okta, OneLogin, JumpCloud, Keycloak.
+- Users can be auto-added/synced from one or more IdP directories.
+- Social login users (Google, Microsoft, GitHub, LinkedIn) can be added manually, useful for contractors or external parties.
+- IdPs can be renamed for easier tracking. View each user's source on the Teams page by filtering by Source.
+- Twingate recommends its native Universal 2FA regardless of IdP. It allows 2FA per Resource with no application configuration.
 
 ## Prerequisites
-- Business or Enterprise plan for non-Google IdPs
-- Admin access to Twingate Admin Console
-- At least one admin user must remain after any IdP removal
+- Business or Enterprise plan for any IdP other than Google Workspace.
+- Admin access to the Admin Console (Settings > Identity Provider).
 
-## Configuration Steps
+## Step-by-Step
 
-### Connect an IdP
-1. Navigate to **Settings → Identity Provider** in Admin Console
-2. Select desired IdP and follow provider-specific setup guide
-3. If social login users exist, choose to keep or remove them (removal recommended for clean transition)
+**Connect first IdP:** If social login is enabled, you are prompted to keep or remove social login users. Removing them is recommended for a smoother transition.
 
-### Disconnect/Change an IdP
-1. Go to **Settings → Identity Provider**
-2. Open options for the configured IdP → Disconnect
-3. If disconnection would remove all admins, provide an email for a new admin (must use a supported social login)
-4. Re-authenticate via the provided email
-5. Configure new IdP from the Identity Provider page
+**Add another IdP:** Activation is additive. It creates a new Admin user (for the account you sign in with during setup) in the Everyone Group. Existing users keep their roles, Groups, and devices. The new IdP becomes an additional sign-in option. Setup asks you to confirm the changes are not reversible. To reverse, disconnect the new IdP.
 
-### Add Multiple IdPs
-1. Navigate to **Settings → Identity Provider**
-2. Add additional providers alongside existing ones
-3. Optionally rename each IdP for tracking purposes
+**Migrate between IdPs:**
+1. Connect and activate the new IdP.
+2. Assign Admin role to at least one more user from the new IdP.
+3. Grant the new IdP's users access to needed Resources.
+4. Disconnect the old IdP (its users and synced groups are removed).
+
+**Disconnect an IdP:** Use the options section of the configured IdP on the Identity Provider page. If this would remove all admins, you must enter the email of a new admin, who must be able to log in via a supported social login (Google, Microsoft, GitHub, LinkedIn). Then re-authenticate to the Admin Console with that email.
 
 ## Gotchas
-- **Disconnecting an IdP removes all associated users and synced groups** — no partial removal
-- If no admins would remain after IdP removal, a social-login-capable admin email is required before proceeding
-- Social login users must be manually added; they are not directory-synced
-- When first connecting an IdP alongside existing social login users, removing social login users is recommended for a smoother transition
-
-## Configuration Values
-- No environment variables or API params documented on this page
-- Provider-specific config values are in individual IdP setup pages
+- Disconnecting an IdP removes all its users and synced groups.
+- Users are not moved or merged between IdPs, even with matching emails. A person in two IdPs appears as two users, and access doesn't carry over.
+- At least one admin must remain on the account when removing an IdP.
+- For enterprise IdP offboarding, manage the user in the IdP and ensure the change syncs to Twingate.
 
 ## Related Docs
-- [Entra ID Setup](#)
-- [Google Workspace Setup](#)
-- [Okta Setup](#)
-- [OneLogin Setup](#)
-- [JumpCloud Setup](#)
-- [Keycloak Setup](#)
-- [Offboarding Users](https://www.twingate.com/docs/offboarding-users)
-- [Twingate Universal 2FA](https://www.twingate.com/docs/two-factor-authentication)
+- Entra ID configuration (https://www.twingate.com/docs/entra-id-configuration)
+- Google Workspace configuration (https://www.twingate.com/docs/google-workspace-configuration)
+- Okta configuration (https://www.twingate.com/docs/okta-configuration)
+- OneLogin configuration (https://www.twingate.com/docs/onelogin-configuration)
+- JumpCloud configuration (https://www.twingate.com/docs/jumpcloud-configuration)
+- Keycloak configuration (https://www.twingate.com/docs/keycloak-configuration)
+- Offboarding Users (https://www.twingate.com/docs/offboarding-users#scenario-2-offboarding-users-with-enterprise-identity-providers)
+- Two-Factor Authentication (https://www.twingate.com/docs/two-factor-authentication)
+- Pricing (https://www.twingate.com/pricing)

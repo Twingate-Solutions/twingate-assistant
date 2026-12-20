@@ -1,65 +1,59 @@
 ---
 source: https://www.twingate.com/docs/trust-center
 type: docs
-fetched: 2026-10-04
-source_version: 164fa49c5a16a97680c452591bba896467d51db04f783d52bfc66c9542e9854d
+fetched: 2026-12-20
+source_version: 95ced8a84e46b253d5ef7ab2f3b524174c46c57dc61adfdff93d4b0009d46059
 trust: official
 ---
 
 # Twingate Trust Center
 
-## Page Title
-Twingate Trust Center
-
 ## Summary
-The Trust Center is a centralized hub for Twingate's security, privacy, legal, and compliance documentation. It provides transparency into Twingate's trustworthiness posture for customers evaluating or auditing the platform. No configuration or implementation steps are involved.
+The Trust Center is an index page that links to Twingate's security, privacy, legal, and compliance resources. It contains no configuration steps; it is a reference hub for vendor security and compliance evaluation.
 
 ## Key Information
-
-- **Security & Reliability**
-  - Security information documentation available
-  - Service status page for uptime/reliability monitoring
-  - Responsible Disclosure Policy for vulnerability reporting
-
-- **Privacy**
-  - Privacy Policy
-  - California Supplemental Privacy Notice (CCPA)
-
-- **Legal**
-  - Customer Agreement
-  - User Terms of Service
-  - Legal Center (broader legal documentation)
-
-- **Compliance Certifications & Standards**
-  - SOC 2 Report
-  - GDPR Compliance
-  - HIPAA Compliance
-  - PCI DSS Compliance
-  - DORA Compliance
-  - EU Digital Services Act
-
+- **Security Information**
+  - Security Information (https://www.twingate.com/docs/twingate-security)
+  - Service Reliability (https://www.twingate.com/docs/service-reliability)
+  - Service Status (https://status.twingate.com)
+  - Responsible Disclosure Policy (https://www.twingate.com/docs/responsible-disclosure-policy)
+- **Privacy Notices**
+  - Privacy Policy (https://www.twingate.com/privacy)
+  - California Supplemental Privacy Notice (https://www.twingate.com/privacy/california)
+- **Legal Documents**
+  - Customer Agreement (https://www.twingate.com/terms)
+  - User Terms of Service (https://www.twingate.com/terms/user)
+  - Legal Center (https://www.twingate.com/legal)
+- **Compliance Information**
+  - EU Digital Services Act (https://www.twingate.com/legal/eu-dsa)
+- **Compliance Certifications and Standards**
+  - DORA Compliance (https://www.twingate.com/docs/dora-compliance)
+  - GDPR Compliance (https://www.twingate.com/docs/gdpr-compliance)
+  - HIPAA Compliance (https://www.twingate.com/docs/hipaa-compliance)
+  - PCI DSS Compliance (https://www.twingate.com/docs/pci-compliance)
+  - SOC 2 Report (https://www.twingate.com/docs/soc-2)
 - **Additional Resources**
-  - Twingate Inc. Form W-9 (for vendor/procurement use)
-  - Twingate & Customer Data documentation
-  - Twingate Trust Portal (external portal)
+  - Sales Tax Exemptions (https://www.twingate.com/docs/sales-tax-exemptions)
+  - Twingate Inc. Form W-9 (https://www.twingate.com/assets/Twingate-FormW9.pdf)
+  - Twingate & Customer Data (https://www.twingate.com/docs/twingate-customer-data)
+  - Twingate Trust Portal (https://trust.twingate.com)
 
 ## Prerequisites
-None — this is a reference/index page for compliance and trust documentation.
+None stated.
 
 ## Step-by-Step
-Not applicable — this page is an index of resources, not a configuration guide.
+Not applicable.
 
 ## Configuration Values
-None.
+None. The page has no env vars, CLI flags, or API parameters.
 
 ## Gotchas
-- Compliance certifications not listed (e.g., FedRAMP, ISO 27001) are not guaranteed to exist; contact Twingate directly for unlisted standards.
-- SOC 2 Report likely requires an NDA or direct request — not publicly downloadable from this page.
+- Certifications or standards not listed (DORA, GDPR, HIPAA, PCI DSS, SOC 2 are the listed ones) require contacting Twingate support (https://www.twingate.com/docs/support).
+- The SOC 2 report and other detailed compliance artifacts are on the linked pages or the Trust Portal, not on this index page.
+- For current outages, use the Service Status page rather than the Service Reliability doc.
 
 ## Related Docs
-- [Twingate Trust Portal](https://trust.twingate.com) (external)
-- [Responsible Disclosure Policy](https://www.twingate.com/docs/responsible-disclosure-policy)
-- [GDPR Compliance](https://www.twingate.com/docs/gdpr-compliance)
-- [HIPAA Compliance](https://www.twingate.com/docs/hipaa-compliance)
-- [SOC 2 Report](https://www.twingate.com/docs/soc-2)
-- Privacy Policy
+- Security Information (https://www.twingate.com/docs/twingate-security)
+- Twingate & Customer Data (https://www.twingate.com/docs/twingate-customer-data)
+- Twingate Trust Portal (https://trust.twingate.com)
+- Support (https://www.twingate.com/docs/support)

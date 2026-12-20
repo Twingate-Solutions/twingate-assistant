@@ -1,77 +1,59 @@
 ---
 source: https://www.twingate.com/docs/pulumi-azure
 type: docs
-fetched: 2026-10-04
-source_version: 3c24bd51b3052238f3bc8d52fe88d1668bbc4eeb4e52d0a38c92f65416b88fae
+fetched: 2026-12-20
+source_version: a9438f40e4dd5ec054cadc630813c625d0c6fceadbaf8baab09dab8d93417ca0
 trust: official
 ---
 
-# Pulumi with Azure and Twingate
+# How to Use Pulumi with Azure and Twingate
 
 ## Summary
-Automates Twingate deployment on Microsoft Azure using Pulumi (TypeScript). Creates a Connector VM and a test web server VM, wiring them together with Twingate Remote Network, Group, and Resource objects. Community-maintained open source tooling; support via GitHub Issues.
+Walkthrough for deploying Twingate on Azure with Pulumi (TypeScript). It provisions a Twingate Remote Network, Connector, tokens, Group, and Resource, plus an Azure Connector VM and a test web server VM. The Pulumi Twingate provider is open source and maintained outside Twingate's product engineering teams.
+
+## Key Information
+- Uses the `@pulumi/azure-native`, `@pulumi/azure`, and `@twingate/pulumi-twingate` node modules.
+- Twingate resources created: `TwingateRemoteNetwork`, `TwingateConnector`, `TwingateConnectorTokens`, `TwingateGroup`, `TwingateResource`.
+- Azure resources created: Resource Group, static Standard public IP, VNet (10.0.0.0/16, subnet 10.0.1.0/24), NSG (optional), two NICs, two Ubuntu VMs (Standard_B1ms).
+- The Connector VM gets its tokens through a base64-encoded `userData` startup script. The script runs Twingate's official `setup.sh` from binaries.twingate.com with `TWINGATE_ACCESS_TOKEN`, `TWINGATE_REFRESH_TOKEN`, and `TWINGATE_URL`.
+- The test VM serves "Hello, World!" on port 80. The Twingate Resource uses its private IP, with TCP restricted to ports 22 and 80, ICMP allowed, and UDP allow-all.
+- Support for the provider is through the GitHub issues page (https://github.com/Twingate/pulumi-twingate/issues). More examples are in the GitHub examples folder (https://github.com/Twingate/pulumi-twingate/tree/main/examples).
 
 ## Prerequisites
-- Azure account with permissions to create/delete resources
-- Pulumi CLI installed and configured (see general Pulumi prerequisites)
-- Azure CLI (`az`) installed
-- Node.js / npm
-- Bash-compatible OS
-- Twingate API key and tenant name
+- The general Pulumi prerequisites (see Pulumi getting started, https://www.twingate.com/docs/pulumi-getting-started).
+- An Azure account with permission to create and delete resources.
+- An OS that supports Bash.
+- Azure CLI, Node.js/npm, and Pulumi installed.
+- A Twingate API key (https://www.twingate.com/docs/getting-started-with-the-api) and your tenant name (for example `mycorp` in `mycorp.twingate.com`).
 
 ## Step-by-Step
-
-1. **Scaffold project**: `mkdir twingate_pulumi_azure_demo && cd twingate_pulumi_azure_demo && pulumi new typescript`
-2. **Install modules**: `npm install @pulumi/azure-native @pulumi/azure @twingate/pulumi-twingate`
-3. **Authenticate Azure**: `az login && az account set --subscription=<id>`
-4. **Set Pulumi config** (see Configuration Values below)
-5. **Write `index.ts`** with resources in order: Twingate objects → Azure Resource Group → Networking → VMs → Twingate Resource
-6. **Preview**: `pulumi preview`
-7. **Deploy**: `pulumi up`
-8. **Assign** Twingate user to the created Group manually
-9. **Teardown**: `pulumi down`
+1. `mkdir twingate_pulumi_azure_demo && cd` into it, then run `pulumi new typescript` (example values: project `demo`, stack `azure`).
+2. `npm install @pulumi/azure-native @pulumi/azure @twingate/pulumi-twingate`
+3. Authenticate to Azure: `az login`, `az account list`, `az account set --subscription=<id>`.
+4. Configure Pulumi (see values below).
+5. Write `index.ts`: import the modules, read the config, then define the Twingate resources, Azure networking, both VMs, and the Twingate Resource.
+6. Run `pulumi preview`, then `pulumi up` and confirm.
+7. Grant your Twingate user access to the newly created group ("azure demo group").
+8. Browse to the test web server and check for "Hello, World!".
+9. Tear down the infrastructure when done. The page says `pulumi down`, but the standard Pulumi command is `pulumi destroy`.
 
 ## Configuration Values
-
-```bash
-pulumi config set twingate:network <yourNetwork>
-pulumi config set twingate:apiToken <yourToken> --secret
-pulumi config set twingate_pulumi_azure_demo:username tgadmin
-pulumi config set twingate_pulumi_azure_demo:password --secret <password>
-pulumi config set azure-native:location uksouth
-```
-
-## Key Twingate Resources Created
-
-| Resource | Purpose |
-|---|---|
-| `TwingateRemoteNetwork` | Logical network in Twingate for Azure |
-| `TwingateConnector` | Connector bound to remote network |
-| `TwingateConnectorTokens` | Access/refresh tokens injected into Connector VM `userData` |
-| `TwingateGroup` | Group scoping access to the resource |
-| `TwingateResource` | Maps to web server private IP; TCP ports 22, 80 |
-
-## Azure Resources Created
-
-- Resource Group (UK South default)
-- Static Public IP (Standard SKU, Zone 1) — for Connector VM only
-- VNet `10.0.0.0/16`, subnet `10.0.1.0/24`
-- Network Security Group (inbound SSH/HTTP, restrict `sourceAddressPrefix`)
-- **Connector VM**: Ubuntu 22.04 LTS, `Standard_B1ms`, runs Twingate installer via `userData`
-- **Web Server VM**: Ubuntu 16.04 LTS, `Standard_B1ms`, runs `python -m SimpleHTTPServer 80`
-
-## Connector Installer
-The Connector VM installs via script fetched from `binaries.twingate.com/connector/setup.sh`, passing `TWINGATE_ACCESS_TOKEN`, `TWINGATE_REFRESH_TOKEN`, and `TWINGATE_URL` as environment variables via `userData` (base64-encoded).
+- `pulumi config set twingate:network <network>`
+- `pulumi config set twingate:apiToken <token> --secret`
+- `pulumi config set twingate_pulumi_azure_demo:username tgadmin`
+- `pulumi config set twingate_pulumi_azure_demo:password --secret <password>`
+- `pulumi config set azure-native:location uksouth`
 
 ## Gotchas
-- Azure VM passwords must meet [Azure Password Requirements](https://learn.microsoft.com/azure/virtual-machines/windows/faq#what-are-the-password-requirements-when-creating-a-vm)
-- `Pulumi.<stack>.yaml` stores encrypted secrets — exclude from source control
-- NSG `sourceAddressPrefix` in example is hardcoded to a specific IP; update for your environment
-- Web server VM uses Python 2 (`SimpleHTTPServer`); Ubuntu 16.04 is EOL — consider updating image
-- User-to-Group assignment must be done manually after `pulumi up`
-- `customData` vs `userData`: web server uses `customData`, Connector uses `userData` — both base64-encoded
+- The VM password must meet the Azure VM password requirements (https://learn.microsoft.com/en-us/azure/virtual-machines/linux/faq#what-are-the-password-requirements-when-creating-a-vm-).
+- Keep the Pulumi stack config file (for example `Pulumi.demo.yaml`) out of source control, even though secrets are encrypted.
+- The example NSG allows ports 22 and 80 only from the hardcoded source `88.98.90.108/32`. Change it to your own IP.
+- The Resource group location is hardcoded to "UK South", separate from the `azure-native:location` config.
+- The test VM uses Ubuntu 16.04 and `python -m SimpleHTTPServer`, which are outdated. Adjust them for current images.
+- The Twingate Resource only works for users after they are added to the created group.
+- The config namespace (`twingate_pulumi_azure_demo:`) must match your Pulumi project name for `config.require` to resolve. The guide's example project name is `demo`, so verify this.
 
 ## Related Docs
-- [Twingate Pulumi GitHub repository](https://github.com/Twingate) (additional examples)
-- Twingate general Pulumi prerequisites guide
-- T
+- Pulumi getting started (https://www.twingate.com/docs/pulumi-getting-started)
+- Getting started with the API (https://www.twingate.com/docs/getting-started-with-the-api)
+- pulumi-twingate examples (https://github.com/Twingate/pulumi-twingate/tree/main/examples)

@@ -121,19 +121,19 @@
   },
   "Twingate-Solutions/gatorcast": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-solutions-gatorcast.md",
-    "last_sha": "595f2c9e6517c5e3019f183f907cc62031a78d48",
-    "pushed_at": "2026-11-06T18:02:41Z",
-    "wiki_last_sha": "221e3bd21145b8519dbc1e5b33b54d558a970a9e"
+    "last_sha": "6c4eb7dec0e1f3e9bbcce12b9bf7b041d7433c1e",
+    "pushed_at": "2026-12-18T19:10:23Z",
+    "wiki_last_sha": "86088774359aea83fd6ab03448cbb787ddbe8020"
   },
   "Twingate-Solutions/general-scripts": {
     "doc_path": "skills/twingate-api/references/gh-twingate-solutions-general-scripts.md",
-    "last_sha": "a51e93afc71b2bc746d20240693e46a6b598d00f",
-    "pushed_at": "2026-11-25T07:29:47Z"
+    "last_sha": "f12f5006c74c9911f202f2c88d51992a5392bcfc",
+    "pushed_at": "2026-12-14T22:16:23Z"
   },
   "Twingate-Solutions/gwops": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-solutions-gwops.md",
-    "last_sha": "2434b2823952fa52950ea88590bed59d977fe62d",
-    "pushed_at": "2026-12-10T22:44:57Z"
+    "last_sha": "eab8113d0ed78e9dad95e609470f4e2c6c4202a4",
+    "pushed_at": "2026-12-18T19:14:48Z"
   },
   "Twingate-Solutions/health-report-generator": {
     "doc_path": "skills/twingate-api/references/gh-twingate-solutions-health-report-generator.md",
@@ -172,8 +172,8 @@
   },
   "Twingate-Solutions/twingate-assistant": {
     "doc_path": "skills/twingate-architect/references/gh-twingate-solutions-twingate-assistant.md",
-    "last_sha": "d4f336b0181653b47785eecb0f034b7af01d29c7",
-    "pushed_at": "2026-12-14T15:16:08Z"
+    "last_sha": "ddf0b2a388f557034291b3c522836bd873235b48",
+    "pushed_at": "2026-12-16T18:58:46Z"
   },
   "Twingate-Solutions/twingate-client-userspace-spacelift": {
     "doc_path": "skills/twingate-connectors/references/gh-twingate-solutions-twingate-client-userspace-spacelift.md",
@@ -205,6 +205,11 @@
     "last_sha": "effa0af4844c5f9300dabf26fd45cf53b0680b27",
     "pushed_at": "2026-10-22T17:31:38Z"
   },
+  "Twingate-Solutions/twingate-mcp": {
+    "doc_path": "skills/_triage/gh-twingate-solutions-twingate-mcp.md",
+    "last_sha": "7bdea5567a5816e4b812c521e215d5828e31c9fb",
+    "pushed_at": "2026-12-17T17:59:31Z"
+  },
   "Twingate-Solutions/twingate-mdm-connector": {
     "doc_path": "skills/twingate-identity/references/gh-twingate-solutions-twingate-mdm-connector.md",
     "last_sha": "836841a6815d5e25927af2052db33d5c84bbeb5b",
@@ -227,9 +232,9 @@
   },
   "Twingate/gateway": {
     "doc_path": "skills/twingate-pam/references/gh-twingate-gateway.md",
-    "last_sha": "721f70a8bdb66cf8f7c5f578488b9110468cc68e",
-    "pushed_at": "2026-12-14T07:01:01Z",
-    "wiki_last_sha": "c133fe3095e3aac7e56c1b3a15c6e47cfff6e895"
+    "last_sha": "8d82e38cdfbf8919c04c2357235dc3e58f299200",
+    "pushed_at": "2026-12-18T21:52:12Z",
+    "wiki_last_sha": "25084ef8e64f32a88609a0cf0cecba6d0b44738d"
   },
   "Twingate/github-action": {
     "doc_path": "skills/twingate-api/references/gh-twingate-github-action.md",
@@ -243,18 +248,18 @@
   },
   "Twingate/kubernetes-operator": {
     "doc_path": "skills/twingate-kubernetes/references/gh-twingate-kubernetes-operator.md",
-    "last_sha": "2f24d878e59346169261f984938272bf5f9957c0",
-    "pushed_at": "2026-12-14T13:08:52Z",
+    "last_sha": "54a20cc8b99470bb9e036e561edf021d64ce9712",
+    "pushed_at": "2026-12-18T19:26:40Z",
     "wiki_last_sha": "fed6a5e92e87bc31004b922a88553fa9dfe33fa1"
   },
   "Twingate/pulumi-twingate": {
     "doc_path": "skills/twingate-pulumi/references/gh-twingate-pulumi-twingate.md",
-    "last_sha": "a841cdf87e892b23f7eb973e3b55adfa50eaf728",
-    "pushed_at": "2026-12-13T08:05:45Z"
+    "last_sha": "30a667c5cee2bac3b35b2b1fdddadc7ce4c4d6b0",
+    "pushed_at": "2026-12-16T21:49:32Z"
   },
   "Twingate/terraform-provider-twingate": {
     "doc_path": "skills/twingate-terraform/references/gh-twingate-terraform-provider-twingate.md",
-    "last_sha": "6aecc1d9ee0da364b76fe6ecdf7119d43fd79b6e",
-    "pushed_at": "2026-12-14T13:18:06Z"
+    "last_sha": "cdee859d573eb0ff8e439353e9c9f29c17f6db20",
+    "pushed_at": "2026-12-18T17:06:21Z"
   }
 }

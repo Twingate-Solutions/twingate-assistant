@@ -1,55 +1,61 @@
 ---
 source: https://www.twingate.com/docs/claude-code-with-twingate
 type: docs
-fetched: 2026-12-16
-source_version: 32dcda33b2d0acce045d33cc4c6e3a826c0f861f562bafe5aca711d5f603f196
+fetched: 2026-12-20
+source_version: eb7ca1a284109649482384a2185b1e69a770d6df6565b1e0ab57415d2a126470
 trust: official
 ---
 
 # Use Twingate with Claude Code
 
 ## Summary
-Covers the routes that let Claude Code reach private Resources: locally through the developer's Twingate Client, in a sandbox provider's sandbox, or in a self-hosted environment. On every route except local, the sandbox or runner connects as a Twingate Service with a Service Key and the headless Linux Client. The Client isn't yet supported in Anthropic-hosted cloud environments.
+Explains how Claude Code can reach private Twingate Resources when it runs locally, in sandbox providers, or in self-hosted environments. Except for the local route, the sandbox or runner connects as a Twingate Service using a Service Key and the headless Linux Client, and can reach only the Resources assigned to that Service.
 
 ## Key Information
-| Route | Where commands run | Access |
-|---|---|---|
-| Local | Developer's device | Developer's own access, under their Security Policies |
-| Sandbox provider, agent outside | Provider's sandbox | Developer's own access, plus the Service's Resources for commands sent to the sandbox |
-| Sandbox provider, agent inside | Same sandbox | The Service's Resources |
-| Self-hosted environment | Your runner (container or VM) | The Service's Resources, plus anything the runner's network can reach |
+- **Local:** Traffic uses the developer's Twingate Client, with their access and Security Policies. Claude Code's local sandbox is off by default.
+- **Sandbox provider, agent outside sandbox:** Claude Code runs on the developer's device. Only commands sent to the sandbox get the Service's Resources. Everything else uses the developer's access.
+- **Sandbox provider, agent inside sandbox:** Claude Code and its commands run in the sandbox and get only the Service's Resources.
+- **Self-hosted environments:** Claude Code runs on your runner (container or VM). It reaches the Service's Resources plus anything the runner's network can reach. For least privilege, put the runner on a network without direct access to your Resources. The feature is in public beta on Team and Enterprise plans and is disabled until an Owner enables it.
+- **Anthropic-hosted cloud environments:** The Twingate Client is not yet supported. Use a self-hosted environment or a sandbox provider instead.
+- Sandbox provider setup guides are on the Coding Agents use case page (https://www.twingate.com/docs/coding-agents-use-case#sandbox-providers).
 
-- Use local when a developer works alongside the agent. For unattended work, or less access than the developer has, use a sandbox or self-hosted environment.
-- Self-hosted environments are in public beta on Team and Enterprise plans and must be enabled by an Owner.
+## Prerequisites
+- A Twingate Service with assigned Resources and a Service Key (for all non-local routes)
+- Headless Linux Client in the runner or sandbox
+- For self-hosted: an Owner has enabled self-hosted environments
 
-## Local Setup
-- Claude Code's local sandbox is off by default, so commands reach Resources with no extra settings.
-- With the local sandbox on, the allowed-domains list starts empty. In `~/.claude/settings.json`:
+## Step-by-Step (Self-hosted)
+1. Create a Service, assign it the Resources the agent needs, and generate a Service Key with a reasonable expiration.
+2. Install the headless Client in the runner image or on the VM. Connect it with the Service Key before `claude self-hosted-runner` starts. Pass the key at runner start (e.g. from a secret manager), not at image build.
+3. Verify from a claude.ai/code session by running `twingate status`, `twingate resources`, and `curl -sS -o /dev/null -w '%{http_code}\n' https://staging.internal.example.com`. Expect `online`, the Resource list, and a status like `200`. With a sidecar, run the `twingate` commands in the sidecar and only `curl` in the session.
+
+## Configuration Values
+- Local sandbox settings in `~/.claude/settings.json`:
   ```json
   {"sandbox": {"enabled": true,
-    "network": {"allowedDomains": ["staging.internal.example.com"]},
-    "excludedCommands": ["psql *", "ssh *"]}}
+   "network": {"allowedDomains": ["staging.internal.example.com"]},
+   "excludedCommands": ["psql *", "ssh *"]}}
   ```
-- `excludedCommands` runs tools that ignore proxy variables (database clients, plain `ssh`) outside the sandbox.
-
-## Step-by-Step (Self-hosted Environment)
-1. Create a Service, assign Resources, and generate a Service Key with a reasonable expiration.
-2. Install the headless Client in the runner image or VM. Connect it with the key before `claude self-hosted-runner` starts. Pass the key at runner start, not during the image build.
-3. In a container, give the Client `--device /dev/net/tun --cap-add=NET_ADMIN`, or use userspace networking. In Kubernetes, a `twingate/client` sidecar also works.
-4. Verify in a session: `twingate status` (`online`), `twingate resources`, and `curl` to a web Resource. With a sidecar, run the `twingate` commands in the sidecar.
+- Docker: `--device /dev/net/tun --cap-add=NET_ADMIN`, or use userspace networking.
+- Kubernetes: run the Client in a `twingate/client` sidecar.
+- `NO_PROXY`: add Resource domains when the Client uses TUN and `HTTPS_PROXY` points to another proxy.
+- `--use-anthropic-git-proxy` / `CLAUDE_RUNNER_USE_GIT_PROXY`: turn off if your git host is a private Resource.
 
 ## Gotchas
-- For least privilege, put the runner on a network without direct access to your Resources.
-- TUN mode with `HTTPS_PROXY` set to another proxy: add Resource domains to `NO_PROXY`. With userspace networking, send Resource requests through the Client's proxy instead.
-- Private git host: turn off the Anthropic git proxy. If clones fail with `/git_proxy/`, remove `--use-anthropic-git-proxy` and `CLAUDE_RUNNER_USE_GIT_PROXY`.
-- Sandboxed local command gets `403` or host-not-allowed: add the hostname to `sandbox.network.allowedDomains`.
-- Local database client or `ssh` gets `Operation not permitted` or `Network is unreachable`: add it to `sandbox.excludedCommands`.
+- The local sandbox's allowed domains start empty, so add Resource hostnames.
+- Database clients, plain `ssh`, and other tools that ignore proxy variables fail inside the sandbox. Add them to `excludedCommands`.
+- With userspace networking, send Resource requests through the Client's proxy.
+- Troubleshooting:
+  - A 403 or host-not-allowed error means the hostname is missing from `allowedDomains`.
+  - "Operation not permitted" or "Network is unreachable" means the command needs `excludedCommands`.
+  - A private repo clone failing with `/git_proxy/` means the git proxy must be off.
+  - If the Client won't start in a container, pass `/dev/net/tun` and `NET_ADMIN`, or use userspace networking.
 
 ## Related Docs
 - Coding Agent Sandboxes (https://www.twingate.com/docs/coding-agents-with-twingate)
-- Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
 - Services (https://www.twingate.com/docs/services)
 - Linux Headless Mode (https://www.twingate.com/docs/linux-headless)
-- Userspace Networking (https://www.twingate.com/docs/linux-userspace-networking)
-- Claude Code sandboxing (https://code.claude.com/docs/en/sandboxing)
+- Linux userspace networking (https://www.twingate.com/docs/linux-userspace-networking)
+- Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
 - Claude Code self-hosted environments (https://code.claude.com/docs/en/self-hosted-environments)
+- Claude Managed Agents self-hosted sandboxes (https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)

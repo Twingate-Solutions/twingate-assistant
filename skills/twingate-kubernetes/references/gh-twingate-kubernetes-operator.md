@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate/kubernetes-operator
 type: github
-fetched: 2026-12-14
-source_version: 2f24d878e59346169261f984938272bf5f9957c0
+fetched: 2026-12-20
+source_version: 54a20cc8b99470bb9e036e561edf021d64ce9712
 trust: official
 ---
 
@@ -15,8 +15,9 @@ A custom Kubernetes controller (operator) that configures and manages Twingate r
 - Open-source operator; images are published on Docker Hub (`twingate/kubernetes-operator`).
 - Helm chart is published to the OCI repository `oci://ghcr.io/twingate/helmcharts/twingate-operator`.
 - Chart source lives in `./deploy/twingate-operator`.
-- Latest release adds the ability to set the `TwingateGateway` address explicitly (PR #1243), cuts integration test runtime by 42%, and includes a bump of gateway from 2.0.1 to 2.1.0 plus many dependency updates.
-- The latest release contains CRD changes, so CRDs must be updated manually.
+- Latest release (v3.2.0, 2026-12-18) adds `PostgreSQL` resource type support (PR #1261; an earlier implementation in PR #1248 was reverted in PR #1260 and then re-added), rejects an empty `alias` on `TwingateResource` (PR #1252), bumps gateway from 2.1.0 to 3.0.0 in the chart (PR #1274), and includes many dependency updates.
+- The previous release (v3.1.0) added the ability to set the `TwingateGateway` address explicitly (PR #1243) and cut integration test runtime by 42%.
+- Earlier releases contained CRD changes, so CRDs must be updated manually when a release changes them; check the CHANGELOG for the release you are upgrading to, as the new `PostgreSQL` resource type may involve CRD changes.
 - Docs: Wiki, Getting Started, API Reference (see Related Docs).
 
 ## Prerequisites
@@ -50,8 +51,9 @@ helm upgrade twop ./deploy/twingate-operator --install --wait -f ./deploy/twinga
 - `-n [namespace]`: optional install namespace.
 
 ## Gotchas
-- With Helm v3, CRDs created by the chart are not updated on upgrade. Update them manually, especially for releases with CRD changes like the latest one.
+- With Helm v3, CRDs created by the chart are not updated on upgrade. Update them manually, especially for releases with CRD changes.
 - The API token needs `Read/Write/Provision` permissions.
+- An empty `alias` on `TwingateResource` is now rejected.
 
 ## Related Docs
 - Wiki (https://github.com/Twingate/kubernetes-operator/wiki)

@@ -1,50 +1,60 @@
 ---
 source: https://www.twingate.com/docs/boxlite-with-twingate
 type: docs
-fetched: 2026-12-16
-source_version: ab99e5be48238fbf31260f039d7cc19dcb8952cdb30ad37097baa38d337f129e
+fetched: 2026-12-20
+source_version: a1d990eb54069155cb0a87377d10fafa76517aeb8eaa30ecfd077041000815c3
 trust: official
 ---
 
 # Access Private Resources from BoxLite Cloud Boxes
 
 ## Summary
-Connects BoxLite Cloud boxes (microVMs for AI agents' code) to Twingate as a Service, so each box reaches only the Resources assigned to that Service. The box must be created as **privileged**, and the TUN device has to be created by hand.
+BoxLite Cloud boxes (microVMs running AI agent code) run outside your private network. Installing the Twingate Linux Client in each box as a headless Service lets the box reach only the Resources assigned to that Service, while other traffic goes to the internet as usual.
 
 ## Key Information
-- Flow per box: create a privileged box, create `/dev/net/tun`, install the Client, run headless setup with the key on stdin, run `twingate service-start` (no systemd), then poll `twingate status` until `online` (every 5 seconds, up to 24 times).
-- Only traffic to the Service's Resources goes through Twingate; other traffic goes to the internet as before.
-- The page has a Python `connect_to_twingate` helper and CLI equivalents.
+- Each box connects as a Twingate Service using a Service Key.
+- Boxes must be created as **privileged**, or the Client can't create its network interface (even after `mknod`).
+- Boxes start without `/dev/net/tun`, so it must be created manually.
+- Boxes don't run systemd, so use `twingate service-start` instead of `twingate start`.
+- Do the setup before the agent runs any commands in the box.
+- Client log: `/var/log/twingated.log` in the box.
 
 ## Prerequisites
-- `BOXLITE_API_KEY`. The CLI also needs `BOXLITE_REST_URL=https://api.boxlite.ai`.
-- The `boxlite` Python SDK, or a CLI version that has `boxlite api`.
-- Privileged boxes turned on for your BoxLite Cloud organization (ask BoxLite if unsure).
-- Default outbound network access.
+- BoxLite Cloud API key in `BOXLITE_API_KEY`. The CLI also needs `BOXLITE_REST_URL=https://api.boxlite.ai`.
+- BoxLite Python SDK (`boxlite`) or a CLI with the `boxlite api` command (older versions lack it).
+- Privileged boxes enabled for your BoxLite org (ask BoxLite if unsure).
+- Default BoxLite outbound network access.
 
 ## Step-by-Step
-1. Create a Service, assign Resources, and generate a Service Key with a reasonable expiration.
-2. Give your code the key as `TWINGATE_SERVICE_KEY` from your own secret store.
-3. Create the box with `privileged` set (`AdvancedBoxOptions(privileged=True)` in Python). In the box, create the TUN device, install the Client from binaries.twingate.com, then connect:
-   ```bash
-   sudo mkdir -p /dev/net && sudo mknod /dev/net/tun c 10 200
-   printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless -
-   sudo twingate service-start
-   ```
-4. Verify with `twingate resources` and `curl` to a web Resource.
+1. **Create a Service** in Twingate, assign Resources, and generate a Service Key with a reasonable expiration.
+2. **Expose the key** as the `TWINGATE_SERVICE_KEY` environment variable (raw JSON from the key file). Do not store it as a BoxLite Secret, because inside the box that is only a placeholder.
+3. **Connect each box** (the example image is `ghcr.io/boxlite-ai/boxlite-agent-base:v0.1.0`, created with `privileged: true`):
+   - `sudo mkdir -p /dev/net && sudo mknod /dev/net/tun c 10 200`
+   - Download the installer from `https://binaries.twingate.com/client/linux/install.sh` to `/tmp/twingate-install.sh`, then run it with `sudo bash`.
+   - Pipe the key on stdin: `printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless -` (with the CLI, use `boxlite exec -i`).
+   - `sudo twingate service-start`
+   - Poll `twingate status` every 5 seconds, up to 24 times, until it prints `online`.
+4. **Verify**: `twingate resources`, then `curl -sS -o /dev/null -w '%{http_code}' <web Resource URL>`. For non-web Resources such as databases, use a protocol-specific client.
+
+The Python flow uses `Boxlite.rest(BoxliteRestOptions(...))`, `BoxOptions(advanced=AdvancedBoxOptions(privileged=True))`, and a `connect_to_twingate(box)` helper. The CLI flow creates the box with `boxlite api POST /boxes -i -`.
+
+## Configuration Values
+- `BOXLITE_API_KEY`, `BOXLITE_REST_URL`, `TWINGATE_SERVICE_KEY`
+- `privileged` box option; `auto_stop` option to prevent idle stops
+- `twingate setup --headless -`, `twingate service-start`, `twingate status`, `twingate resources`
 
 ## Gotchas
-- **Don't use a BoxLite Secret for the key.** Inside the box it is a placeholder; the value is added only to outbound HTTPS request headers.
-- Boxes stop after 15 idle minutes by default. A restarted box keeps the Client and key but loses `/dev/net/tun`, and the Client isn't running. Run `sudo twingate stop`, recreate the device if it is missing, then run `sudo twingate service-start`. To avoid stops during long work, set `auto_stop`.
-- Keep `twingate setup` out of checkpoints and custom images, or the key is saved in them.
-- Without `privileged`, the Client can't create its interface even after `mknod`. Create a new box.
-- An outbound allow list can break the install or connections. Blocked hosts resolve to `0.0.0.0`.
-- `Invalid or unreadable service key`: the value must be the raw JSON from the key file.
-- Log: `sudo tail /var/log/twingated.log`.
+- BoxLite stops boxes after 15 idle minutes. A restarted box keeps the Client and key but loses `/dev/net/tun` and the running Client. Reconnect with:
+  `sudo twingate stop; sudo mkdir -p /dev/net; [ -e /dev/net/tun ] || sudo mknod /dev/net/tun c 10 200; sudo twingate service-start`
+  (`twingate stop` may print `Error stopping Twingate` if the Client isn't running; this is harmless.)
+- Don't run `twingate setup` before creating checkpoints or custom images, or the key gets baked in and persists after rotation or deletion.
+- Disabling outbound access or using an allow list can break install or connectivity. Hosts outside an allow list resolve to `0.0.0.0`.
+- `Invalid or unreadable service key` in the log means `TWINGATE_SERVICE_KEY` is not the raw JSON.
+- `not-running` after a restart means you must recreate the TUN device and restart the Client.
 
 ## Related Docs
-- Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
 - Services (https://www.twingate.com/docs/services)
 - Linux Headless Mode (https://www.twingate.com/docs/linux-headless)
 - Endpoint Requirements (https://www.twingate.com/docs/endpoint-requirements)
-- BoxLite network access (https://docs.boxlite.ai/manage-sandbox/network-access)
+- Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
+- BoxLite Network access (https://docs.boxlite.ai/manage-sandbox/network-access)

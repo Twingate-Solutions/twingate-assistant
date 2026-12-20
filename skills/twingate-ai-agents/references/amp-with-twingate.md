@@ -1,54 +1,56 @@
 ---
 source: https://www.twingate.com/docs/amp-with-twingate
 type: docs
-fetched: 2026-12-14
-source_version: 85c61f22bd9230c16ccd1fb70115fa85aab56be689e507d69e8692232f95fa94
+fetched: 2026-12-20
+source_version: c0246ed8e99a490970119d52b637f6baf2d7a8db8a7a9fed3e87be9966d948fe
 trust: official
 ---
 
 # Access Private Resources from Amp Orbs
 
 ## Summary
-Connects Amp-hosted orbs to Twingate as a Service, so the agent in each orb can reach only the private Resources assigned to that Service. The Client is installed during orb setup, and the Service Key is supplied at resume time through a project secret. This doesn't cover self-hosted orbs or the Amp CLI on your own device.
+Connects Amp-hosted orbs (cloud sandboxes where the Amp agent runs) to Twingate as a Service, so each orb can reach only the private Resources assigned to that Service. The Client is installed during orb setup, while the Service Key is applied at resume time via a project secret.
 
 ## Key Information
-- Amp-hosted orbs run in a cloud sandbox outside your private network.
-- Setup runs when Amp prepares a new orb, and the result is saved as a snapshot. Resume runs after each orb starts and each time it wakes.
-- Flow: Amp creates the orb from a matching snapshot. If none matches, it runs setup (installs the Client) and saves a new snapshot. Then `.agents/resume` runs headless setup and starts the Client, and finally the agent starts.
-- Only traffic to the Service's Resources goes through Twingate. Other traffic goes to the internet as before.
-- Amp waits up to 10 seconds for `.agents/resume`. The agent may start before it finishes.
+- Covers Amp-hosted orbs only. It does not cover self-hosted orbs or the Amp CLI on a personal device (that traffic goes through the device's Twingate Client).
+- Flow: Amp creates the orb from a matching snapshot. If none exists, it runs the setup script (installs the Client) and saves a snapshot. Amp then runs `.agents/resume` (headless setup + start), then starts the agent.
+- Only commands run in the orb reach Service Resources via Twingate. Other traffic goes to the internet as before.
+- Amp waits up to 10 seconds for `.agents/resume`, then starts the agent regardless.
 
 ## Prerequisites
-- An Amp project with Amp-hosted orbs.
-- Write access to the repo to commit `.agents/resume`. This isn't needed if the Pre-setup Script writes the file.
+- Amp project with Amp-hosted orbs.
+- Write access to the repo to commit `.agents/resume` (not needed if the Pre-setup Script writes the file).
 
 ## Step-by-Step
 1. **Create a Service** in Twingate, assign the needed Resources, and generate a Service Key with a reasonable expiration.
-2. **Store the key** in project settings under Secrets & Env Vars. Name it `TWINGATE_SERVICE_KEY`, paste the key file contents, and mark it as a secret. Use a project secret, not a workspace secret.
-3. **Install the Client** in `.agents/setup` at the repo root, or in the Pre-setup Script setting under Orb (to avoid committing):
-   - Run the Twingate Client Linux installer from `https://binaries.twingate.com/client/linux/install.sh` with sudo. The page shows it piped to `sudo bash`. Fetch it from that official host only.
-   - `sudo rm -f /etc/twingate/device_id` (prevents orbs from the same snapshot sharing a device ID)
-4. **Add an executable `.agents/resume`** and commit it:
-   ```bash
+2. **Store the key** in project settings under Secrets & Env Vars: name `TWINGATE_SERVICE_KEY`, value is the key file contents, marked as secret. Use a project secret, not a workspace secret (workspace secrets reach every orb in the workspace).
+3. **Install the Client** in `.agents/setup` (repo root) or in the project's Pre-setup Script setting under Orb:
+   ```
+   curl -fsSL https://binaries.twingate.com/client/linux/install.sh | sudo bash
+   sudo rm -f /etc/twingate/device_id
+   ```
+   The second command removes the device ID so orbs from the same snapshot don't share one.
+4. **Add an executable `.agents/resume`** at the repo root and commit it:
+   ```
    #!/usr/bin/env bash
    set -euo pipefail
    printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless -
    sudo twingate start
    ```
-5. **Verify** in a new thread by asking the agent to run `twingate status` (expect `online`), `twingate resources`, and a `curl` against a web Resource URL (expect a status like 200). For non-web Resources, use a protocol-appropriate client.
+5. **Verify**: in a new thread, have the agent run `twingate status` (expect `online`), `twingate resources`, and a `curl -sS -o /dev/null -w '%{http_code}\n'` against a web Resource URL. Use a protocol-appropriate client for non-web Resources.
 
 ## Configuration Values
-- Secret: `TWINGATE_SERVICE_KEY` (project-level)
-- Key file written by setup: `/etc/twingate/service_key.json`
-- Logs in the orb: `/home/user/.cache/amp/logs/resume.log`, `/home/user/.cache/amp/logs/setup.log`. Client log: `sudo journalctl -u twingate`
+- Secret: `TWINGATE_SERVICE_KEY`
+- Files: `.agents/setup`, `.agents/resume`, `/etc/twingate/device_id`, `/etc/twingate/service_key.json`
+- Logs: `/home/user/.cache/amp/logs/resume.log`, `/home/user/.cache/amp/logs/setup.log`; Client log via `sudo journalctl -u twingate`
 
 ## Gotchas
-- Never run `twingate setup` or `twingate start` in the setup script or Pre-setup Script. The key could be saved into the shared snapshot and persist after rotation or deletion. The consequence is that the Client can't reach private Resources during setup, such as an internal package registry.
-- A Pre-setup Script change applies to the next new orb. A `.agents/setup` change applies only once it's on the base branch. To force setup, delete the cached snapshot under Orb in project settings.
-- `twingate` not found in `resume.log`: the snapshot predates the install command. Delete the snapshot and start a new thread.
-- `TWINGATE_SERVICE_KEY: unbound variable`: check the secret name and that it's set on the project. Start a new thread after changes.
-- `Invalid or unreadable service key`: check that the value is the full key file contents and that no personal secret of the same name overrides it.
-- If `twingate status` isn't `online` at first, wait a few seconds and retry.
+- Never run `twingate setup` or `twingate start` in setup or Pre-setup. The key would be written to `/etc/twingate/service_key.json` and could be saved in the snapshot, persisting after rotation or deletion. Consequently, the setup script cannot reach private Resources (e.g., an internal package registry).
+- Pre-setup Script changes apply to the next new orb. `.agents/setup` changes apply only once on the project's base branch. To force setup, delete the cached snapshot under Orb settings.
+- `twingate: not found` in resume.log: the snapshot predates the install command. Delete the snapshot and start a new thread.
+- `TWINGATE_SERVICE_KEY: unbound variable`: check the secret name and that it is set on the project. Start a new thread after changing it.
+- `Invalid or unreadable service key`: confirm the value is the full key file contents and that no personal secret with the same name overrides it.
+- The agent may start before resume finishes. If status isn't `online`, wait a few seconds and recheck.
 - If outbound traffic from orbs is restricted, allow Client installation and Twingate connectivity (see Endpoint Requirements).
 
 ## Related Docs
@@ -57,3 +59,4 @@ Connects Amp-hosted orbs to Twingate as a Service, so the agent in each orb can 
 - Endpoint Requirements (https://www.twingate.com/docs/endpoint-requirements)
 - Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
 - Customizing orbs (https://ampcode.com/docs/orbs/customizing)
+- Amp: Handling secrets (https://ampcode.com/docs/orbs/handling-secrets)
