@@ -1,57 +1,60 @@
 ---
 source: https://www.twingate.com/docs/syncing-data-to-s3
 type: docs
-fetched: 2026-12-06
-source_version: 00a7d7859b1d666d19254060148cd5a15e9306bb3a5265ab26ac664771de39bb
+fetched: 2026-12-20
+source_version: cc692f946ac4b920a028e7a4a1318dceeeb8147b7e9870d1f86e5fd949a85f68
 trust: official
 ---
 
 # Syncing Data to AWS S3
 
 ## Summary
-Twingate can push audit logs, network events, and DNS filtering logs (plus data loss prevention events) to an AWS S3 bucket as JSON every ~5 minutes. Authentication is either an OIDC IAM role (recommended) or static IAM user credentials. Setup is done in the Admin Console or via Terraform. Available on Business and Enterprise plans only.
+Cloud Sync writes Twingate event data (audit logs, authentication events, DNS filtering logs, network events) to an S3 bucket in your AWS account. Twingate authenticates to AWS using either an OIDC role (recommended, short-lived credentials) or static IAM user credentials. Available on Business and Enterprise plans only.
 
 ## Key Information
-- Event types written as separate objects in one JSON file per interval (filename like `2025-07-25T18:20:00+00:00.json`): `network_access`, `dns_filtering`, `audit_log`, `data_loss_prevention`.
-- Sync occurs about every 5 minutes. Events can take up to 10 minutes to appear. If there are no events, no file is written.
-- OIDC role: short-lived credentials, no long-lived keys, and recommended for production. IAM user: static keys, manual rotation, not recommended for production or regulated environments.
-- Schemas are documented on the Network Events Schema, DNS Filtering Logs Schema, and Audit Logs Schema pages.
+- Start in Admin Console: **Settings > Reports > New Sync > AWS S3 Bucket**, choose access method, **Continue**.
+- **OIDC Role (recommended):** Twingate assumes an IAM role via OpenID Connect. No keys to store or rotate.
+- **IAM User Credentials:** Static access key; you rotate it yourself. Use only if OIDC provider setup isn't possible.
+- Required permission: `s3:PutObject` on `arn:aws:s3:::<BUCKET_NAME>/*`.
+- SSE-KMS buckets need a second statement granting `kms:GenerateDataKey*` and `kms:Decrypt` on the KMS key ARN. If the key policy doesn't let account IAM policies grant access, add the Twingate role or user to the key policy.
+- New syncs show "Waiting to sync" until the first file arrives.
+- Switching between OIDC and IAM user requires disconnecting the sync and creating a new one.
 
 ## Prerequisites
-- Business or Enterprise plan.
-- An S3 bucket (see the AWS S3 User Guide: https://docs.aws.amazon.com/AmazonS3/latest/userguide/creating-bucket.html).
-- AWS admin permissions to create IAM roles, OIDC providers, policies, users, and access keys.
-- For OIDC: a trusted OIDC identity provider set up in AWS.
+- Business or Enterprise plan
+- S3 bucket (existing or new)
+- AWS admin with IAM permissions (create roles, policies, OIDC providers, users, access keys)
+- At least one event type selected
 
-## Step-by-Step
-1. **Create or identify the S3 bucket.**
-2. **Grant permissions.** Policy needs `s3:PutObject` on `arn:aws:s3:::<S3BucketName>/*`. With SSE-KMS, add `kms:GenerateDataKey*` and `kms:Decrypt`.
-3. **OIDC option:**
-   - In the Admin Console, go to Settings → Reports → Sync to S3 Bucket → OIDC Role, and copy the IAM Identity Provider URL.
-   - In AWS, go to IAM → Identity Providers → Add provider → OpenID Connect. Use the copied URL as the Provider URL and your network slug as the Audience.
-   - Create the IAM policy.
-   - Create a role with trusted entity "Web identity", using that provider and audience. Add the condition `<your-network>.twingate.com/oidc:sub` StringEquals `events_sync`. Attach the policy and name the role (e.g., `TwingateS3SyncRole`).
-4. **IAM user option:** Create a user, attach a policy allowing `s3:PutObject`, generate an access key and secret, and optionally add a bucket policy restricting writes to that user's ARN.
-5. **Configure in Twingate:** Settings → Reports → Sync to S3 Bucket. Choose the auth method and enter the details. Syncing should begin within 10 minutes.
+## Step-by-Step (OIDC)
+1. Enter bucket name (no `arn:aws:s3:::` prefix or `.s3.amazonaws.com` suffix) and select event types.
+2. Create an IAM policy (JSON from Admin Console; use SSE-KMS variant if applicable).
+3. Create IAM identity provider: type OpenID Connect, paste Provider URL and Audience from Admin Console.
+4. Create IAM role: Web identity trusted entity, select the provider and audience, add condition `StringEquals` with the key from Admin Console and value `events_sync`, attach the policy, name it (e.g. `TwingateS3SyncRole`).
+5. Paste the Role ARN into the Admin Console and click **Start Syncing**.
+
+## Step-by-Step (IAM User)
+1. Create IAM user, attach the `s3:PutObject` policy.
+2. Create access key (secret shown only once).
+3. Enter bucket name, Access Key ID, Secret Access Key, event types; click **Start Syncing**.
 
 ## Configuration Values
-- OIDC: bucket name and IAM Role ARN.
-- IAM user: bucket name, Access Key, and Secret Access Key.
-- OIDC Provider URL: `https://<network-slug>.twingate.com/oidc`
-- OIDC audience (`aud`): network slug. Subject (`sub`): `events_sync`.
-- Terraform example tested with Terraform v1.12.2 and AWS provider `~> 6.0.0`. Variables: `tenant_slug`, `bucket_name`. The OIDC example outputs `twingate_s3_sync_role_arn`. The IAM user example outputs `access_key_id`, `secret_access_key` (sensitive), and `bucket_name`.
+- OIDC Audience: your network slug (e.g. `acme` for `acme.twingate.com`)
+- Condition value: `events_sync`
+- Role ARN format: `arn:aws:iam::123456789012:role/TwingateS3SyncRole`
+- Terraform: tested with v1.12.2 and AWS provider `~> 6.0.0`. OIDC example outputs `twingate_s3_sync_role_arn`; IAM user example outputs `access_key_id` and sensitive `secret_access_key` (retrieve with `terraform output -raw secret_access_key`). Variables: `tenant_slug`, `oidc_provider_url`, `bucket_name`.
 
 ## Gotchas
-- Do **not** include the `arn:aws:s3:::` prefix when entering the bucket name in Twingate.
-- AWS opt-in regions (e.g., ap-southeast-3, ap-east-1, me-south-1) require V2 STS session tokens. The default is V1, which makes OIDC sync fail. Fix: IAM console → Account Settings → STS Global endpoint → set Session Tokens to V2 (all regions), then retry.
-- An immediate failure usually means a wrong bucket name, wrong keys, or a missing `s3:PutObject` policy.
-- The AWS admin performing setup needs IAM permissions such as `iam:CreateRole`, `iam:CreateOpenIDConnectProvider`, `iam:CreatePolicy`, `iam:CreateUser`, `iam:CreateAccessKey`, and related attach, delete, and update actions.
-- Check sync status in Settings → Reports (upper right).
+- **Opt-in regions** (e.g. `ap-southeast-3`, `ap-east-1`, `me-south-1`) need V2 session tokens. Set IAM **Account settings > STS Global endpoint** to "Valid in all AWS Regions" or OIDC sync fails.
+- Including the ARN prefix in the bucket name causes failure.
+- Editing an IAM user sync: leave Secret Access Key blank to keep the saved key.
+- On failure, check the error callout in **Edit Sync > Sync Settings**, then verify bucket name, OIDC URL/audience/condition, Role ARN, active access key, and policy.
 
 ## Related Docs
-- Audit Logs (https://www.twingate.com/docs/audit-logs)
-- Exporting Network Traffic (https://www.twingate.com/docs/exporting-network-traffic)
-- DNS Filtering (https://www.twingate.com/docs/dns-filtering)
-- Network Events Schema (https://www.twingate.com/docs/detailed-network-event-schema)
-- Audit Logs Schema (https://www.twingate.com/docs/audit-logs-schema)
-- Terraform Examples (https://github.com/Twingate-Solutions/terraform-scripts)
+- Cloud Sync (https://www.twingate.com/docs/cloud-events-sync)
+- Audit logs (https://www.twingate.com/docs/audit-logs)
+- Authentication events (https://www.twingate.com/docs/user-activity)
+- DNS filtering (https://www.twingate.com/docs/dns-filtering)
+- Exporting network traffic (https://www.twingate.com/docs/exporting-network-traffic)
+- Terraform scripts repository (https://github.com/Twingate-Solutions/terraform-scripts)
+- AWS S3 User Guide (https://docs.aws.amazon.com/AmazonS3/latest/userguide/create-bucket-overview.html)

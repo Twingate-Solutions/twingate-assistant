@@ -235,6 +235,8 @@ repos:
   - full_name: Twingate/github-action
     skill: twingate-api
     track_releases: true
+  - full_name: Twingate-Solutions/twingate-mcp
+    skill: twingate-api
   # --- twingate-architect ---
   - full_name: Twingate-Solutions/railway-private-web-app
     skill: twingate-architect
@@ -824,6 +826,14 @@ docs:
     skill: twingate-architect
     keywords: [AWS S3, data sync, audit logs, network events, SIEM, Business Enterprise, JSON]
 
+  - url: https://www.twingate.com/docs/syncing-data-to-gcs
+    skill: twingate-architect
+    keywords: [GCS, Google Cloud Storage, Cloud Sync, Workload Identity Federation, OIDC, Storage Object Creator, audit logs, SIEM]
+
+  - url: https://www.twingate.com/docs/cloud-events-sync
+    skill: twingate-architect
+    keywords: [Cloud Sync, S3, GCS, NDJSON, event_type, audit_log, network_access, SIEM, Business Enterprise]
+
   - url: https://www.twingate.com/docs/analytics
     skill: twingate-architect
     keywords: [analytics, reporting, network traffic, audit logs, user activity, Admin Console]
@@ -859,6 +869,10 @@ docs:
   - url: https://www.twingate.com/docs/subscription-cancellation
     skill: twingate-architect
     keywords: [subscription cancellation, cancel, billing, "auto-renewal", Starter plan, Admin Console]
+
+  - url: https://www.twingate.com/docs/sales-tax-exemptions
+    skill: twingate-architect
+    keywords: [sales tax, tax exemption, California, resale certificate, MPU certificate, billing, invoice]
 
   - url: https://www.twingate.com/docs/notifications
     skill: twingate-architect

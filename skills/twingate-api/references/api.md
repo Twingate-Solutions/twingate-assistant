@@ -1,71 +1,66 @@
 ---
 source: https://www.twingate.com/docs/api
 type: docs
-fetched: 2026-08-16
+fetched: 2026-12-20
 source_version: faea69a3047182e89ceaeec8027b9d99c2b22a6f8e4f207be0876aa4b2685a75
+trust: official
 ---
 
-# Twingate GraphQL API Reference
-
-## Page Title
-Twingate GraphQL API Reference
+# Page Title
+Twingate GraphQL API Reference (https://www.twingate.com/docs/api)
 
 ## Summary
-Complete GraphQL schema reference for Twingate's API, covering queries and mutations for managing resources, groups, connectors, users, devices, and network infrastructure. All requests require an API token in the header. The API uses cursor-based pagination for list operations.
+Schema reference for Twingate's GraphQL API, listing queries and mutations with arguments, example requests, and example responses. Every call goes to a per-tenant endpoint and requires an API token in a header. The source was truncated partway through the mutations list, so later mutations are not covered here.
 
 ## Key Information
-- **API Type**: GraphQL
-- **Endpoint**: `https://<network-name>.twingate.com/api/graphql/`
-- **Auth Header**: `X-API-KEY: <YOUR_TOKEN_HERE>`
-- **Pagination**: Cursor-based (`before`, `after`, `first`, `last` args on all list queries)
-- **List responses**: Return `pageInfo`, `edges`, and `totalCount`
-- **Mutation responses**: Return `ok` (Boolean), `error` (String), and optionally `entity`
+- **Endpoint:** `https://<network name>.twingate.com/api/graphql/`
+- **Auth header:** `X-API-KEY: <YOUR_TOKEN_HERE>` (token from the admin console, required on all calls).
+- **Queries (single):** accessRequest, certificateAuthority, connector, device, devicePosture, dnsFilteringProfile, gateway, group, remoteNetwork (by id or name), resource, securityPolicy (by id or name), serviceAccount, serviceAccountKey (by id or name), user.
+- **Queries (lists):** accessRequests, certificateAuthorities, connectors, devices, dnsFilteringProfiles, gateways, groups, remoteNetworks, resources, securityPolicies, serialNumbers, serviceAccounts, users. Also eventsSyncOidcProviderUrl.
+- **Pagination:** list queries take `before`, `after`, `first`, `last` and usually a `filter`. They return `pageInfo`, `edges`, and `totalCount`. certificateAuthorities and gateways take no filter.
+- **Mutations seen:**
+  - Access requests: accessRequestApprove, accessRequestReject.
+  - Connectors: connectorCreate, connectorUpdate, connectorDelete, connectorGenerateTokens.
+  - Devices: deviceArchive, deviceUnarchive, deviceBlock, deviceUnblock, deviceUpdate (`isTrusted`).
+  - DNS filtering profiles: dnsFilteringProfileCreate, dnsFilteringProfileUpdate, dnsFilteringProfileDelete.
+  - Gateways: gatewayCreate, gatewayUpdate, gatewayDelete.
+  - Groups: groupCreate, groupUpdate, groupDelete.
+  - Resources: resourceCreate, resourceUpdate, resourceDelete, kubernetesResourceCreate, kubernetesResourceUpdate, resourceAccessAdd, resourceAccessRemove, resourceAccessSet.
+  - Remote networks: remoteNetworkCreate, remoteNetworkUpdate, remoteNetworkDelete.
+  - Other: securityPolicyUpdate, serialNumbersCreate, serialNumbersDelete, serviceAccountCreate, serviceAccountDelete, serviceAccountKeyCreate (truncated after this).
+- **Mutation responses** return `ok`, `error`, and usually `entity`. Delete mutations return only `ok` and `error`.
 
 ## Prerequisites
-- Twingate network with admin access
-- API token generated from admin console
-- Network name (subdomain) for endpoint construction
+- A Twingate network name for the endpoint URL.
+- An API token generated in the admin console.
 
-## Available Queries
-| Query | Description |
-|-------|-------------|
-| `accessRequest(id)` | Single access request |
-| `accessRequests(filter)` | List access requests |
-| `connector(id)` / `connectors(filter)` | Connector(s) |
-| `device(id)` / `devices(filter)` | Device(s) |
-| `devicePosture(id)` | Device posture status |
-| `dnsFilteringProfile(id)` / `dnsFilteringProfiles` | DNS filtering |
-| `gateway(id)` / `gateways` | Gateway(s) |
-| `group(id)` / `groups(filter)` | Group(s) |
-| `remoteNetwork(id\|name)` / `remoteNetworks(filter)` | Remote network(s) |
-| `resource(id)` / `resources(filter)` | Resource(s) |
-| `securityPolicy(id\|name)` / `securityPolicies(filter)` | Security policies |
-| `serviceAccount(id)` / `serviceAccounts(filter)` | Service accounts |
-| `user(id)` / `users(filter)` | User(s) |
-| `serialNumbers(filter)` | Serial numbers |
-| `certificateAuthority(id)` / `certificateAuthorities` | CAs |
-
-## Available Mutations
-**Access**: `accessRequestApprove`, `accessRequestReject`  
-**Connectors**: `connectorCreate`, `connectorUpdate`, `connectorDelete`, `connectorGenerateTokens`  
-**Devices**: `deviceArchive`, `deviceUnarchive`, `deviceBlock`, `deviceUnblock`, `deviceUpdate`  
-**DNS**: `dnsFilteringProfileCreate`, `dnsFilteringProfileUpdate`, `dnsFilteringProfileDelete`  
-**Gateways**: `gatewayCreate`, `gatewayUpdate`, `gatewayDelete`  
-**Groups**: `groupCreate`, `groupUpdate`, `groupDelete`  
-**Remote Networks**: `remoteNetworkCreate`, `remoteNetworkUpdate`, `remoteNetworkDelete`  
-**Resources**: `resourceCreate`, `resourceUpdate`, `resourceDelete`, `resourceAccessAdd`, `resourceAccessRemove`, `resourceAccessSet`  
-**Kubernetes**: `kubernetesResourceCreate`, `kubernetesResourceUpdate`  
-**Security Policies**: `securityPolicyUpdate`  
-**Service Accounts**: `serviceAccountCreate`, `serviceAccountDelete`, `serviceAccountKeyCreate`  
-**Serial Numbers**: `serialNumbersCreate`, `serialNumbersDelete`
+## Step-by-Step
+1. POST a GraphQL query or mutation to the endpoint with the `X-API-KEY` header.
+2. Pass variables as JSON (IDs are opaque base64-like strings).
+3. For lists, page with `first`/`after`, using `pageInfo` cursors.
+4. For mutations, check `ok` and `error` in the response.
 
 ## Configuration Values
-- **Header**: `X-API-KEY` — required on all requests
-- **Endpoint pattern**: `https://<network_name>.twingate.com/api/graphql/`
+- `X-API-KEY` header.
+- `resourceCreate`: `address`, `name`, `remoteNetworkId` required. Optional: `groupIds`, `protocols`, `securityPolicyId`, `routingMode`, `approvalMode` (default MANUAL), `isVisible`, `isBrowserShortcutEnabled`, `tags`, `alias`.
+- `remoteNetworkCreate`: `name` required. Defaults are `location=OTHER`, `networkType=REGULAR`, `isActive=true`.
+- `gatewayCreate`: `address`, `remoteNetworkId`, `x509CAId` required. `sshCAId` optional.
+- `connectorCreate`: `remoteNetworkId` required. `hasStatusNotificationsEnabled` defaults to true.
+- `serviceAccountKeyCreate`: `expirationTime` is an integer from 0 to 365 days.
 
 ## Gotchas
-- `remoteNetwork` query accepts either `id` OR `name` (both optional, not both required)
-- `securityPolicyId: null` in updates resets to Default Policy (not unchanged); omitting leaves it unchanged
-- `alias: null` clears the alias; omitting leaves it unchanged — distinct behaviors
-- `tags: null` removes all tags; omitting leaves tags unchanged
-- `resourceAccessSet` replaces **all** existing access; use `resource
+- **Update semantics for `resourceUpdate`:**
+  - Unspecified `securityPolicyId`, `tags`, or `alias` leaves the existing value unchanged.
+  - An explicit null resets the policy to the default, removes the tags, or clears the alias.
+- **`resourceAccessAdd`:** reconfigures an existing access edge rather than failing.
+- **`resourceAccessSet`:** removes all existing access first.
+- **`groupUpdate`:** `userIds` and `resourceIds` replace the full set. Use `added*` and `removed*` for incremental changes.
+- **`securityPolicyUpdate`:** groups omitted from `groupIds` revert to the default resource policy.
+- **`gatewayUpdate`:** a null `sshCAId` unassigns the SSH CA.
+- **DNS filtering queries:** return None when DNS filtering is not enabled.
+- **Truncation:** the source cuts off mid-`serviceAccountKeyCreate`, so remaining mutations are undocumented here.
+
+## Related Docs
+- Getting started with the API guide (https://twingate.com/docs/getting-started-with-the-api)
+- Twingate Support (https://www.twingate.com/support)
+- Terms of Service (https://www.twingate.com/terms)

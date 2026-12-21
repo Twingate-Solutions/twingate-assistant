@@ -122,6 +122,7 @@ See [`references/`](./references/) for the current corpus, refreshed weekly:
 | **Private AI infrastructure overview** (LLM servers, MCP servers, shared GPUs) | `llms.md` |
 | **Self-hosted LLM** (Ollama bind address, Zed, OpenAI-compatible base URL, tools that call from the vendor's servers) | `remote-llm-access.md` |
 | **Remote MCP server** without a public listener (read the bind-address note in `ai-agents-se-notes.md` too) | `remote-mcp-access.md` |
+| **An MCP server for Twingate itself** — read-only Admin API queries from Claude Code/Desktop (`twingate-mcp`; community tool, not a supported product; owned by twingate-api) | `skills/twingate-api/references/gh-twingate-solutions-twingate-mcp.md` |
 | **Self-hosted AI assistant with no public ingress** (OpenClaw, WhatsApp/Telegram; Docker Compose or DigitalOcean) | `openclaw.md`, `openclaw-docker-compose.md`, `openclaw-digitalocean.md`, `gh-twingate-community-openclaw-secure-access.md` (community Terraform) |
 | **Agent `kubectl` access** with its own identity and RBAC | `skills/twingate-kubernetes/references/kubernetes-agent-access.md` |
 | **Services, Service Keys, headless Client** | `skills/twingate-architect/references/services.md`, `skills/twingate-architect/references/linux-headless.md`, `skills/twingate-architect/references/linux-userspace-networking.md`, `skills/twingate-architect/references/endpoint-requirements.md` |

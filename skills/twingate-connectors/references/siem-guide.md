@@ -1,61 +1,69 @@
 ---
 source: https://www.twingate.com/docs/siem-guide
 type: docs
-fetched: 2026-08-14
-source_version: 7c68fc248217abbd9a335e83713837a76b2b4a8d73f5d17f0de692ef98914d65
+fetched: 2026-12-20
+source_version: 051e10e8abadc157a13162f363f2817282d7625424069a9dd88d53e08fe04a66
+trust: official
 ---
 
 # How to Ingest Connector Logs into a SIEM
 
 ## Summary
-Twingate Connectors log events in real time via journald (systemd). Since journald lacks built-in remote forwarding, logs must be routed to SIEMs through one of several methods: AWS S3, syslog forwarding, Vector, or the Datadog agent.
+Twingate Connectors write events in real time to journald (part of systemd on Linux). journald has no built-in remote forwarding, so this page covers four ways to centralize Connector logs and feed a SIEM: cloud storage sync, syslog forwarding, Vector, and the Datadog agent.
 
 ## Key Information
-- Logs are written via **journald** (systemd) on Linux hosts
-- Four supported ingestion methods: AWS S3, Syslog, Vector, Datadog agent
-- AWS S3 path delivers audit logs, network events, and DNS filtering logs on a **5-minute interval**
-- Vector supports sinks including: AWS CloudWatch, AWS S3, Datadog, Elasticsearch, GCP Cloud Monitoring, Honeycomb, New Relic, Prometheus, Splunk
+- Connector real-time logs must be enabled for the syslog, Vector, and Datadog methods.
+- **AWS S3 / Google Cloud Storage (Cloud Sync):** Twingate exports audit logs, authentication events, DNS filtering logs, and network events every five minutes. From the bucket, forward the data to your SIEM.
+- **Syslog:** configure journald to forward to syslog, then have syslog forward to a central server.
+- **Vector:** a free, lightweight tool that collects from sources (such as journald), transforms the logs, and sends them to sinks. Sinks include AWS CloudWatch, AWS S3, Datadog, Elasticsearch, GCP Cloud Monitoring, Honeycomb, New Relic, Prometheus, Splunk, and others.
+- **Datadog:** use the Datadog agent with the Twingate integration to feed the Twingate analytics dashboard.
 
 ## Prerequisites
-- Real-time connection logs must be **enabled on Connectors** before configuring any log forwarding method
-- Linux host with systemd/journald running the Connector
+- Linux host running the Connector (journald/systemd)
+- Real-time connection logs enabled on the Connector
+- For Cloud Sync: an AWS S3 or Google Cloud Storage bucket
+- For Vector: ability to install Vector on the Connector host
+- For Datadog: a Datadog agent
 
 ## Step-by-Step
 
 ### Syslog
-1. Enable real-time connection logs on Connectors
-2. Edit `/etc/systemd/journald.conf`
-3. Uncomment `#ForwardToSyslog=yes` → `ForwardToSyslog=yes`
-4. Edit `/etc/syslog.conf` to forward to central syslog server
-5. Restart the Connector
+1. Enable real-time connection logs on the Connector.
+2. On the Connector host, edit `/etc/systemd/journald.conf`.
+3. Find `#ForwardToSyslog=yes` and uncomment it by removing the `#`.
+4. Save the file.
+5. Edit the syslog config (usually `/etc/syslog.conf`) to forward logs to your central syslog server.
+6. Restart the Connector.
 
 ### Vector
-1. Enable real-time connection logs on Connectors
-2. Install Vector on the Connector host machine
-3. Create `vector.toml` with Sources and Transforms per Twingate documentation
-4. Add the appropriate Sink block for your target SIEM
-5. Run Vector
+1. Enable real-time connection logs on the Connector.
+2. Install Vector on the Connector host.
+3. Create a config file (e.g. `vector.toml`) defining Sources and Transforms per the Twingate Connector real-time logs doc (SIEM integration section).
+4. Add the Sink configuration for your SIEM.
 
 ### Datadog
-1. Enable real-time connection logs on Connectors
-2. Install and configure Datadog agent per Datadog's official documentation
-3. Feeds the Twingate analytics dashboard in Datadog
+1. Enable real-time connection logs.
+2. Set up the Datadog agent following Datadog's Twingate integration docs.
 
 ## Configuration Values
-| File | Key Setting |
-|------|-------------|
-| `/etc/systemd/journald.conf` | `ForwardToSyslog=yes` |
-| `/etc/syslog.conf` | Central server forwarding rules |
-| `vector.toml` | Sources, Transforms, Sinks |
+- `/etc/systemd/journald.conf`: `ForwardToSyslog=yes`
+- `/etc/syslog.conf`: syslog forwarding target (path may vary)
+- `vector.toml`: Vector sources, transforms, sinks
 
 ## Gotchas
-- Real-time connection logs must be explicitly enabled—this is a required step for all methods except AWS S3
-- journald has **no native remote forwarding**; an intermediary tool is always required
-- AWS S3 is the only method where Twingate pushes logs directly; all other methods require agent/config on the Connector host
+- journald does not forward logs remotely by default.
+- `ForwardToSyslog` is commented out by default and must be uncommented.
+- The syslog config path may differ by distribution ("usually" `/etc/syslog.conf`).
+- Cloud Sync exports are batched every five minutes, so they are not real time.
+- Restart the Connector after the syslog changes.
 
 ## Related Docs
-- Twingate real-time connection logs (enable on Connectors)
-- Twingate audit logs / network events / DNS filtering logs
-- Vector documentation (Sources, Transforms, Sinks)
-- Datadog agent official documentation
-- Twingate Vector configuration guide
+- Connector real-time logs (https://www.twingate.com/docs/connector-real-time-logs)
+- Cloud Sync (https://www.twingate.com/docs/cloud-events-sync)
+- Audit logs (https://www.twingate.com/docs/audit-logs)
+- User activity / authentication events (https://www.twingate.com/docs/user-activity)
+- DNS filtering (https://www.twingate.com/docs/dns-filtering)
+- Exporting network traffic (https://www.twingate.com/docs/exporting-network-traffic)
+- Vector quickstart (https://vector.dev/docs/setup/quickstart/)
+- Vector sinks (https://vector.dev/docs/reference/configuration/sinks/)
+- Datadog Twingate integration (https://docs.datadoghq.com/integrations/twingate/)

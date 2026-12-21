@@ -1,53 +1,66 @@
 ---
 source: https://github.com/Twingate-Solutions/gatorcast/wiki
 type: github
-fetched: 2026-11-08
-source_version: 221e3bd21145b8519dbc1e5b33b54d558a970a9e
+fetched: 2026-12-20
+source_version: 86088774359aea83fd6ab03448cbb787ddbe8020
 trust: official
 ---
 
-# Gatorcast Architecture & Operations Reference
+# Gatorcast Wiki: Architecture, Configuration and Data Model
 
 ## Summary
-Gatorcast is a single-container FastAPI service that ingests Twingate Gateway session recordings and kubectl/web audit logs, assembles and stores them, and provides a web UI for search, replay, and detection. It accepts log data via HTTP POST or syslog TCP, writes recordings to disk as `.cast` files, and stores metadata in SQLite. Detection runs live as chunks arrive and again at seal.
+Gatorcast is a single FastAPI container that ingests Twingate Gateway logs, reassembles session recordings (asciicast v2), stores API-request audits for kubectl, web apps and PostgreSQL, and serves a web UI with search and detection. This wiki covers data flow, session lifecycle, the SQLite data model, background jobs, retention and settings. The source material was truncated, so later sections (the rest of the data model, security model, retention) are not covered here.
 
 ## Key Information
-- **Single process**: ingestion, assembly, storage, scheduler, and UI all in one FastAPI container
-- **State**: SQLite (WAL mode) for metadata; Docker volume for `.cast` files and `.txt.enc` search sidecars
-- **Push-only**: Gatorcast exposes endpoints and waits; it never reaches back into the Gateway, Docker, or Kubernetes
-- **File-first**: recordings are written plaintext on every append while in progress; encrypted only at seal
-- **Two ingest paths**: `POST /ingest` (bearer token auth) and syslog TCP listener (octet-counted or newline-delimited)
-- **Gateway version compat**: accepts both preview logger names (`gateway.audit`, `gateway`) and 2.0.0 names (`session_recording`, `audit`, `system`); upgrade Gatorcast before the Gateway
-- **Two background jobs**: `idle_finalize` (seals idle recordings, expires stuck-pending connections) and `retention_purge` (runs every 24 h, first run 24 h after start)
-- **21 built-in recording detection rules** across `dangerous-command` and `secret-exposure` categories; 6 `kube-api` rules for kubectl requests
-- **Findings never store matched text**; only rule id, category, severity, and replay offset
+- Push-based: Gatorcast exposes `POST /ingest` (bearer token) and a syslog TCP listener. It never reaches back into the Gateway, Docker or Kubernetes.
+- Three line formats are classified per line: logger-keyed (preview and 2.0.0), category-keyed (newer builds), and legacy envelope records (kept, not extended).
+- Pipeline: normalize → classify → in-memory queue → one consumer → per-`conn_id` assembler → storage. Events still queued at process death are lost.
+- Storage: SQLite (WAL) at `/data/gatorcast.db` for metadata; `casts/<conn_id>.cast` and `<conn_id>.txt.enc` on the volume. Recording content is never in SQLite or logs.
+- Recordings are written as plaintext on each append and encrypted only at seal (if enabled).
+- Seal modes: terminal (`session finished`, `asciicast_final`, or close) and reopenable (idle backstop, which a later chunk can resume).
+- Connection states: `pending`, `recording`, `api`, `db`, `error`, `empty`. Session statuses: `provisional`, `complete`, `error`.
+- Each SSH channel on Gateway 2.0.0 is stored as its own recording.
+- Web-app requests are stored with stricter query masking and no detection rules. PostgreSQL rows are plaintext and never encrypted.
+- Background jobs (APScheduler): `idle_finalize` every 5–30 s; `retention_purge` every 24 h (first run 24 h after start).
+- UI: dashboard, `/search` (one timeline across all kinds), `/systems`, session and cast pages. All frontend assets are vendored.
 
 ## Prerequisites
-- Docker with a named volume for `/data`
-- Twingate Gateway emitting JSON logs (Gateway 2.0.0 or the preview fork)
-- A log shipper configured to push to Gatorcast (rsyslog `omhttp`, Docker syslog driver, or similar)
+- Docker and Docker Compose (the shipped `docker-compose.yml` is assumed).
+- A log shipper (rsyslog omhttp or omfwd, Docker syslog driver, or curl) sending Gateway logs.
+- For encryption: a base64 32-byte key (`openssl rand -base64 32`).
 
 ## Configuration Values
+Secrets belong in `.env`. Nine variables are set in `docker-compose.yml`, which overrides `.env`, so change them there: `HTTP_PORT`, `SYSLOG_TCP_PORT`, `DATA_DIR`, `IDLE_TIMEOUT_SECONDS`, `SESSION_MAX_IDLE_SECONDS`, `RETENTION_DAYS`, `RETENTION_MAX_GB`, `LOG_LEVEL`, `ENCRYPTION_ENABLED`.
 
-Nine variables are set in `docker-compose.yml` and take precedence over `.env`; all others go in `.env`.
+| Variable | Default |
+| --- | --- |
+| `HTTP_PORT` | `8080` |
+| `SYSLOG_TCP_PORT` | `6514` (`0` disables) |
+| `DATA_DIR` | `/data` |
+| `IDLE_TIMEOUT_SECONDS` | `120` (sweep cadence only) |
+| `SESSION_MAX_IDLE_SECONDS` | `3600` |
+| `RETENTION_DAYS` | `90` (`0` keeps everything) |
+| `RETENTION_MAX_GB` | `0` (disabled) |
+| `LOG_LEVEL` | `info` |
+| `INGEST_TOKEN` | placeholder; set your own |
+| `UI_AUTH_USERNAME` / `UI_AUTH_PASSWORD` | `admin` / placeholder |
+| `ENCRYPTION_ENABLED` | `false` |
+| `GATORCAST_MASTER_KEY` | unset; required with encryption |
+| `DETECTION_ENABLED` | `true` |
+| `BACKFILL_ON_STARTUP` | `true` |
+| `SEARCH_PAGE_SIZE` | `50` |
+| `SEARCH_REGEX_MAX_CANDIDATES` | `2000` |
+| `KUBECTL_ACTIVITY_GAP_SECONDS` | `900` |
+| `KUBECTL_ACTIVITY_MAX_SECONDS` | `14400` |
 
-| Variable | Default | Notes |
-|---|---|---|
-| `HTTP_PORT` | `8080` | UI + `/ingest` port; update compose port mapping too |
-| `SYSLOG_TCP_PORT` | `6514` | `0` disables |
-| `DATA_DIR` | `/data` | Volume root |
-| `IDLE_TIMEOUT_SECONDS` | `120` | Sets sweep cadence (clamped 5–30 s); not a finalize trigger |
-| `SESSION_MAX_IDLE_SECONDS` | `3600` | Idle backstop; must exceed Gateway flush interval |
-| `RETENTION_DAYS` | `90` | `0` = keep forever |
-| `RETENTION_MAX_GB` | `0` | Size cap on `.cast` files; `0` disables |
-| `LOG_LEVEL` | `info` | `debug`, `info`, `warning`, `error` |
-| `ENCRYPTION_ENABLED` | `false` | Set in `docker-compose.yml`, not `.env` |
-| `INGEST_TOKEN` | `change-me-long-random` | Bearer token for `/ingest`; replace the default |
-| `UI_AUTH_USERNAME` | `admin` | Basic auth username |
-| `UI_AUTH_PASSWORD` | `change-me` | Basic auth password; replace the default |
-| `GATORCAST_MASTER_KEY` | *(unset)* | Required when encryption enabled; `openssl rand -base64 32` |
-| `DETECTION_ENABLED` | `true` | Master switch; `false` skips all scans and backfill |
-| `BACKFILL_ON_STARTUP` | `true` | Re-index completed recordings missing a sidecar; no-op if detection disabled |
-| `SEARCH_PAGE_SIZE` | `50` | Overridable per request (1–200) |
-| `KUBECTL_ACTIVITY_GAP_SECONDS` | `900` | Also governs web visit splitting |
-| `KUBECTL_ACTIVITY_MAX_SECONDS` | `14400` | Must be ≥ `
+## Gotchas
+- `/ingest` returns `200` with counts even when lines are dropped. Gatorcast older than 0.6.0 silently drops all Gateway 2.0.0 lines, so upgrade Gatorcast before the Gateway.
+- `SESSION_MAX_IDLE_SECONDS` must exceed the Gateway's flush interval.
+- In-progress recordings are plaintext at rest until sealed.
+- Gatorcast requires `0 < KUBECTL_ACTIVITY_GAP_SECONDS <= KUBECTL_ACTIVITY_MAX_SECONDS`, otherwise it refuses to start.
+- `conn_id` is client-supplied; unsafe values are replaced by a hashed `unsafe-` id.
+- A clean shutdown does not seal sessions; they are re-adopted on next start.
+- `RETENTION_MAX_GB` counts recording bytes only.
+
+## Related Docs
+Installation, Configuration, Ingestion Overview, Search and Detection, Encryption at Rest, Retention, Troubleshooting, PostgreSQL, Web Apps, kubectl Activity, Data Model, Detection Rules (no URLs given in the source).

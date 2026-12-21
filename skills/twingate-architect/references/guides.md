@@ -1,29 +1,31 @@
 ---
 source: https://www.twingate.com/docs/guides
 type: docs
-fetched: 2026-12-14
-source_version: a36d3aa5f5a815c0a4bc87296e7adb16f0ef69829e73e8e92888b24cff3ebb76
+fetched: 2026-12-20
+source_version: 92d6e92af71916780be10d0e7dce1d9258b1064e73931f5c3da71d74b1a91e24
 trust: official
 ---
 
 # Page Title
-Twingate Guides (index)
+Twingate Guides (index page)
 
 ## Summary
-Index page linking to Twingate guides for deploying, configuring, and managing Twingate. It groups guides by deployment target (cloud, on-prem, homelab, IaC, MDM), service compatibility, database access, use cases, SaaS App Gating, Kubernetes, best practices, and technical background. It contains no procedures itself; use it to locate the right guide.
+Index of Twingate guides for deploying, configuring, and managing Twingate. It organizes links by deployment target (cloud, on-prem, IaC, homelab, MDM), service compatibility, database access, specific use cases, SaaS App Gating, Kubernetes, best practices, and technical background. The page has no commands or config values itself; it is a navigation hub.
 
 ## Key Information
-- **Popular entry points:** Internet Security (DoH encryption and DNS filtering) (https://www.twingate.com/docs/internet-security); SaaS App Gating (https://www.twingate.com/docs/saas-app-gating); Client Deployment (https://www.twingate.com/docs/clients); Kubernetes (https://www.twingate.com/docs/k8s); Security Policies (https://www.twingate.com/docs/security-policies); Logging (https://www.twingate.com/docs/siem-guide).
-- **Cloud Connector deployment:** AWS EC2 (https://www.twingate.com/docs/aws#ec2-deployment), GCP Compute (https://www.twingate.com/docs/gcp#compute-engine-deployment), Azure VM (https://www.twingate.com/docs/azure#azure-virtual-machine-deployment), Kubernetes Helm chart (https://www.twingate.com/docs/k8s-helm-chart), DigitalOcean (https://www.twingate.com/docs/digitalocean-getting-started).
-- **On-prem:** Docker Compose (https://www.twingate.com/docs/deploy-connector-with-docker-compose), Ubiquiti, Firewalla, Synology, QNAP, TrueNAS SCALE.
-- **IaC:** Terraform (https://www.twingate.com/docs/terraform-getting-started), Pulumi (https://www.twingate.com/docs/pulumi-getting-started).
+- **Popular topics:** Internet Security (DoH encryption and DNS filtering), SaaS App Gating, Client Deployment, Kubernetes, Security Policies, Logging, Remote Network Best Practices, Connector Best Practices.
+- **Cloud deployment:** AWS EC2, GCP Compute, Azure VM, Kubernetes (Helm chart), DigitalOcean.
+- **On-prem deployment:** Docker Compose, Ubiquiti, Firewalla, Synology, QNAP, TrueNAS SCALE.
+- **IaC:** Terraform and Pulumi getting-started guides.
 - **Homelab:** Home Assistant, Proxmox, Unraid, ZimaOS, CasaOS.
-- **MDM client rollout:** Jamf (https://www.twingate.com/docs/jamf-mdm), Iru, Omnissa Workspace ONE, Microsoft Intune & Endpoint Manager.
+- **Client MDM deployment:** Jamf, Iru, Omnissa Workspace ONE, Microsoft Intune & Endpoint Manager.
 - **Service compatibility:** Active Directory, Cisco Umbrella, Cloudflare DNS filtering, Netskope DLP, Zscaler.
 - **Database access:** MongoDB, AWS, GCP, Azure, Oracle, Snowflake, Redis.
-- **Use cases:** AI/LLM access, coding-agent sandboxes (Cursor, Devin, E2B, Modal, Daytona, and others), CI/CD pipelines, site-to-site, bastion cloaking, headless IoT gateway, vendor/contractor access, AWS VPN replacement, Exit Networks VPN.
-- **SaaS App Gating:** guides for Google Workspace, JumpCloud, Entra ID, Okta, OneLogin, AWS exit nodes, CloudFront, Office 365.
-- **Kubernetes:** cluster access, private services, public services, kubectl.
+- **Use-case guides:** AI/LLM access, Claude Code, OpenAI Codex, GitHub Copilot, GitHub Codespaces, coding agent sandboxes (Devin, E2B, Modal, Daytona, and others), CI/CD pipelines, site-to-site, bastion cloaking, headless IoT gateway, vendor/contractor access, AWS VPN replacement, exit-network VPN.
+- **SaaS App Gating:** Provider guides for Google Workspace, JumpCloud, Entra ID, Okta, OneLogin; also AWS exit nodes, CloudFront, Office 365.
+- **Kubernetes:** Cluster traffic routing, private and public resources, kubectl management.
+- **Best practices:** Private DNS, Connector placement, local peer-to-peer, overlapping IPs, non-production environments, security policies, whitelisting public resources, AWS reference architecture.
+- **Technical background:** NAT traversal, P2P troubleshooting, encryption, performance, Connector shutdown, firewalls, service accounts, Windows Start Before Logon, service status, release stages.
 
 ## Prerequisites
 None on this page. Each linked guide lists its own.
@@ -32,20 +34,23 @@ None on this page. Each linked guide lists its own.
 Not applicable (index page).
 
 ## Configuration Values
-None listed.
+None on this page.
 
 ## Gotchas
-- Several links are anchors within larger pages (for example `#ec2-deployment`), so the cloud guides share pages with other content.
-- The Connector best-practice material is split across Connector Best Practices (https://www.twingate.com/docs/connector-best-practices) and Best Practices for Connector Placement (https://www.twingate.com/docs/connector-placement-best-practices).
-- The Logging card and the "How to Ingest Connector Logs into a SIEM" guide point to the same URL.
+- Some link text is duplicated across sections (for example, SaaS App Gating best practices; the SIEM guide appears under both Logging and Configuring Service Integrations).
+- Cloud deployment links use anchors into shared pages (for example `aws#ec2-deployment`).
 
 ## Related Docs
+- Internet Security (https://www.twingate.com/docs/internet-security)
+- SaaS App Gating (https://www.twingate.com/docs/saas-app-gating)
+- Client Deployment (https://www.twingate.com/docs/clients)
+- Kubernetes (https://www.twingate.com/docs/k8s)
+- Security Policies (https://www.twingate.com/docs/security-policies)
+- Logging / SIEM guide (https://www.twingate.com/docs/siem-guide)
 - Remote Network Best Practices (https://www.twingate.com/docs/remote-network-best-practices)
-- Best Practices for Private DNS (https://www.twingate.com/docs/private-dns-best-practices)
-- Best Practices for Overlapping IP Addresses (https://www.twingate.com/docs/ip-overlap)
-- Best Practices for Security Policies (https://www.twingate.com/docs/security-policies-best-practices)
-- How Service Accounts Work (https://www.twingate.com/docs/service-accounts-guide)
-- How Encryption Works in Twingate (https://www.twingate.com/docs/how-encryption-works-in-twingate)
-- How NAT Traversal Works (https://www.twingate.com/docs/how-nat-traversal-works)
-- Troubleshooting Peer-to-peer Connections (https://www.twingate.com/docs/troubleshooting-p2p)
-- Twingate Release Stages (https://www.twingate.com/docs/release-stages)
+- Connector Best Practices (https://www.twingate.com/docs/connector-best-practices)
+- Terraform (https://www.twingate.com/docs/terraform-getting-started)
+- Docker Compose Connector (https://www.twingate.com/docs/deploy-connector-with-docker-compose)
+- Use Twingate with Claude Code (https://www.twingate.com/docs/claude-code-with-twingate)
+- Connector Placement Best Practices (https://www.twingate.com/docs/connector-placement-best-practices)
+- Private DNS Best Practices (https://www.twingate.com/docs/private-dns-best-practices)

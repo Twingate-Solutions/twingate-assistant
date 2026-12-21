@@ -1,43 +1,45 @@
 ---
 source: https://www.twingate.com/docs/coding-agents-use-case
 type: docs
-fetched: 2026-12-14
-source_version: c0654388a560768d068e8fa17eaa2fbe9133fd3fcd4f38ba976071b14fe01531
+fetched: 2026-12-20
+source_version: 06f29189c82115476cd06dbbcd082ac9ee9b3676d33dd7ff3a971f4af87dc989
 trust: official
 ---
 
 # Coding Agents Use Case
 
 ## Summary
-Twingate lets coding agents reach private Resources (internal package registries, staging APIs, dev databases, self-hosted Git, internal MCP servers, private Kubernetes API servers) without exposing them to the internet. How the agent connects depends on where it runs: locally it uses the developer's Twingate Client; cloud and self-hosted agents use the headless Client authenticated as a Service.
+Twingate lets coding agents reach private Resources (internal registries, staging APIs, dev databases, private Kubernetes API servers) without exposing them to the internet. Local agents use the developer's Twingate Client. Cloud and self-hosted agents run the headless Client in their sandbox, authenticating as a Service with a Service Key.
 
 ## Key Information
-- **Example uses:** running the app against staging and E2E tests before a PR; schema reads, migrations and integration tests on PostgreSQL, MySQL, MongoDB; installing from internal registries and cloning from self-hosted Git; calling internal MCP servers, LLM gateways, ticketing/docs systems; `kubectl` against a non-public dev cluster.
-- **Local agents** (Claude Code, Codex CLI, and Grok Build, formerly Cursor): traffic goes through the developer's Client under the developer's Security Policies. No extra setup, but the agent inherits all of the developer's access and only works while the machine is awake.
-- **Cloud agents:** run in a hosted sandbox (VM or container). Run the headless Client there with a Service Key; the agent can access only Resources assigned to that Service. Suited to unattended, parallel work.
-  - Devin and Grok Build (formerly Cursor) cloud agents host the sandbox and let you run the Client in it.
-  - The Client isn't yet supported in Anthropic-hosted Claude Code cloud environments, Codex cloud, or Copilot's default cloud sandboxes. Each platform's guide gives another route.
-  - Platforms that lock down sandboxes block the Client. If the platform can send commands to a sandbox provider (e.g., Depot, Daytona), run the Client there instead.
-- **Self-hosted agents:** sandbox runs on infrastructure you manage (cloud VMs, Kubernetes). Examples: Devin Outposts, Grok Build self-hosted machines, Claude Code self-hosted environments. The machine can still reach anything its own network can reach, so put it on a network without direct access to your Resources. Headless Client setup is the same as in cloud; you maintain the infrastructure.
-- **Benefits:**
-  - Agents only reach Resources assigned to their Service (e.g., specific hostnames and ports); the sandbox gets no address on your private network.
-  - Connectors make outbound connections only, so no inbound firewall ports or agent-platform IP allowlists.
-  - One Service Key per agent platform, with an expiration date; revoke one without affecting others.
-  - Works alongside employees' existing remote access setup.
+- **Local agents** (Claude Code, Codex CLI, Grok Build): traffic goes through the developer's Client under the developer's Security Policies. No extra setup, but the agent inherits all of the developer's access and only works while the machine is awake.
+- **Cloud agents**: commands run in a vendor- or provider-hosted sandbox (VM or container). Run the headless Client there with a Service Key. Suited to unattended, parallel work.
+- **Self-hosted agents**: sandbox runs on infrastructure you manage (cloud VMs, Kubernetes). Use when the Client can't run in a vendor sandbox or agents must run on machines you control.
+- The agent may run in the sandbox or elsewhere (e.g., vendor servers) and send commands to the sandbox. Only commands executed in the sandbox get the Service's access. Other agent activity keeps whatever access it has where it runs.
+- Some vendors lock down sandboxes so the Client can't run. In that case, route commands to a sandbox provider where you can run it.
+- Benefits:
+  - Access is limited to the Resources assigned to the Service.
+  - Connectors make only outbound connections, so no inbound firewall ports or vendor IP allowlists.
+  - Each platform can have its own expiring, individually revocable Service Key.
   - Services and keys can be managed via Terraform, Pulumi, or the Admin API.
 
 ## Prerequisites
-- A Twingate account with Resources defined for what the agent needs.
-- For cloud/self-hosted agents: a Service, Service Key, and Resources assigned to that Service.
-- A sandbox where the headless Client can run.
+- A Twingate account with Resources defined.
+- A Service with a Service Key, and Resources assigned to it (cloud/self-hosted).
+- A sandbox or machine that can store a secret and run a command at start.
 
-## Configuration Values
-None specified on this page; see the platform-specific guides.
+## Step-by-Step (general)
+1. Choose a model: local, cloud (vendor-hosted or sandbox provider), or self-hosted.
+2. For cloud/self-hosted, create a Service and assign only the needed Resources.
+3. Generate a Service Key (set an expiration) and store it as a secret in the platform.
+4. Run the headless Client in the sandbox at start using the key.
+5. Follow the platform-specific guide below.
 
 ## Gotchas
-- Local agents inherit the developer's full access.
-- Some agent platforms prevent the Client from running in their sandboxes; use a sandbox provider or self-hosting instead.
-- Self-hosting means you run and maintain the infrastructure.
+- Local agents get all of the developer's access.
+- A self-hosted machine can still reach anything its own network can. For least privilege, place it on a network without direct access to your Resources.
+- Some vendor sandboxes can't run the Client.
+- Agent activity outside the sandbox is not covered by the Service's access.
 
 ## Related Docs
 - Services (https://www.twingate.com/docs/services)
@@ -45,6 +47,8 @@ None specified on this page; see the platform-specific guides.
 - Userspace Networking (https://www.twingate.com/docs/linux-userspace-networking)
 - Route Traffic from Kubernetes (https://www.twingate.com/docs/k8s-cluster-access)
 - Best Practices for Securing Access to Non-production Environments (https://www.twingate.com/docs/access-control-for-staging-environments)
-- Coding Agent Sandboxes guide (https://www.twingate.com/docs/coding-agents-with-twingate)
-- Platform guides: Amp Orbs (https://www.twingate.com/docs/amp-with-twingate), Claude Code (https://www.twingate.com/docs/claude-code-with-twingate), OpenAI Codex (https://www.twingate.com/docs/openai-codex-with-twingate), GitHub Copilot (https://www.twingate.com/docs/github-copilot-with-twingate), Grok Build (https://www.twingate.com/docs/grok-build-with-twingate), BoxLite (https://www.twingate.com/docs/boxlite-with-twingate), Novita (https://www.twingate.com/docs/novita-with-twingate), Devin (https://www.twingate.com/docs/devin-with-twingate), Factory Droid (https://www.twingate.com/docs/factory-with-twingate), Daytona (https://www.twingate.com/docs/daytona-with-twingate), Depot (https://www.twingate.com/docs/depot-with-twingate), E2B (https://www.twingate.com/docs/e2b-with-twingate), Modal (https://www.twingate.com/docs/modal-with-twingate), RWX (https://www.twingate.com/docs/rwx-with-twingate)
-- Terraform (https://www.twingate.com/docs/terraform-getting-started), Pulumi (https://www.twingate.com/docs/pulumi-getting-started), Admin API (https://www.twingate.com/docs/api-overview)
+- Generic sandbox guide: Access Private Resources from Coding Agent Sandboxes (https://www.twingate.com/docs/coding-agents-with-twingate)
+- Local/agent guides: Claude Code (https://www.twingate.com/docs/claude-code-with-twingate), OpenAI Codex (https://www.twingate.com/docs/openai-codex-with-twingate), GitHub Copilot (https://www.twingate.com/docs/github-copilot-with-twingate)
+- Vendor-hosted: Amp Orbs (https://www.twingate.com/docs/amp-with-twingate), Grok Build (https://www.twingate.com/docs/grok-build-with-twingate), Devin (https://www.twingate.com/docs/devin-with-twingate), Factory Droid (https://www.twingate.com/docs/factory-with-twingate)
+- Sandbox providers: BoxLite (https://www.twingate.com/docs/boxlite-with-twingate), Daytona (https://www.twingate.com/docs/daytona-with-twingate), Depot (https://www.twingate.com/docs/depot-with-twingate), E2B (https://www.twingate.com/docs/e2b-with-twingate), Modal (https://www.twingate.com/docs/modal-with-twingate), Novita (https://www.twingate.com/docs/novita-with-twingate), RWX (https://www.twingate.com/docs/rwx-with-twingate)
+- IaC/API: Terraform (https://www.twingate.com/docs/terraform-getting-started), Pulumi (https://www.twingate.com/docs/pulumi-getting-started), Admin API (https://www.twingate.com/docs/api-overview)
