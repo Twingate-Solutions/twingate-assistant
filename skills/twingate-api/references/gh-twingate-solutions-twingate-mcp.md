@@ -6,8 +6,6 @@ source_version: 7bdea5567a5816e4b812c521e215d5828e31c9fb
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # twingate-mcp
 
 ## Summary

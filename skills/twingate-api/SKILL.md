@@ -114,6 +114,7 @@ never auto-regenerated):
 | **Python admin CLI** (`tgcli`, Typer-based) — full CRUD on remote networks/resources/connectors/groups/users/service accounts, multi-tenant sessions, Synced→Manual group migration | `gh-twingate-labs-twingate-cli.md` |
 | **General operational scripts** (client deployment, Intune/Autopilot, gateway-as-DNS-server, Network Events CSV filtering, bulk user removal from a Group) — **LLM-assisted reference examples, not a supported product** | `gh-twingate-solutions-general-scripts.md` |
 | **Network health/insights report generator** — Jupyter notebook that turns a Network Events export into resource/user/connector/remote-network health analysis | `gh-twingate-solutions-health-report-generator.md` |
+| **Read-only MCP server for the Admin API** (`twingate-mcp`, built on `tgcli`) — lets Claude Code/Claude Desktop answer tenant questions: Connector health, `who_can_access`, `user_access`, expiring Service Account keys; `TWINGATE_API_KEY` or `TGCLI_SESSION`; no Network Events/audit data. **Community tool, as-is, not a supported product** | `gh-twingate-solutions-twingate-mcp.md` |
 
 This table is a fast path, not the whole corpus — when a question doesn't match a row,
 grep `references/` before answering. **Default to checking the schema** — never write

@@ -6,8 +6,6 @@ source_version: 99f5d761a36abe58e546895a29b4dc2bd74089faaf8ed8ebf9e98fd6416dca91
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Syncing Data to GCS
 
 ## Summary

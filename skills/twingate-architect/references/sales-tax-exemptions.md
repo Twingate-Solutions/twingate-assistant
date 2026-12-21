@@ -6,8 +6,6 @@ source_version: ac527189ee3ff4bcd2921d4d056ae0d85251e1ceb57ee8ce5ca8440e433259f8
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Sales Tax Exemptions
 
 ## Summary

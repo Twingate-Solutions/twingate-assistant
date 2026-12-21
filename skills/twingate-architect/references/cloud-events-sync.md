@@ -6,8 +6,6 @@ source_version: 7c6b434229f2e27e2f3c078bcb5a6c2fd0a8d9018a2686559e19180d9a4a67e2
 trust: official
 ---
 
-<!-- triage: unassigned -->
-
 # Cloud Sync
 
 ## Summary
