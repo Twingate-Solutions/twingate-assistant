@@ -1,52 +1,50 @@
 ---
 source: https://www.twingate.com/docs/two-factor-authentication
 type: docs
-fetched: 2026-08-14
-source_version: 52d84e6f94f5474093a42eae093ec5119172fa16345822f9494447fe31134db7
+fetched: 2026-12-27
+source_version: f268166d2675627968f3ec4c43a74868abd495fd10a812c9fc3e9887edaae158
+trust: official
 ---
 
-# Twingate Native MFA
+# Native MFA
 
 ## Summary
-Twingate provides native MFA independent of identity provider configuration, applicable at sign-in, resource access, or Admin Console login. MFA is configured at the policy level with configurable authentication frequency. Three MFA methods are supported: TOTP, biometrics (WebAuthn), and security keys (WebAuthn).
+Twingate offers native multi-factor authentication that works independently of your identity provider. MFA can be required at sign-in, on specific Resources, or for Admin Console access, and is configured at the policy level.
 
 ## Key Information
-- MFA operates independently from IdP-level MFA — enabling both forces users to complete MFA twice
-- MFA frequency is tied to the policy's authentication frequency setting (e.g., once per 24 hours)
-- TOTP is always configured as a backup even when biometrics/security keys are primary method
-- Admin or Helpdesk role required to reset user MFA methods
+- MFA can be enabled in three places:
+  - **Sign In Policy**: MFA at every Twingate Client sign-in. Frequency follows the Sign In Policy's authentication frequency.
+  - **Resource Policies**: MFA when accessing a Resource protected by that policy. Frequency follows the Resource Policy's authentication frequency. Useful for protecting only sensitive Resources.
+  - **Admin Console Security** (under Settings): MFA when admins sign in to the Admin Console.
+- Example: a Resource Policy with MFA and a 24-hour authentication frequency prompts users once per day, on first access to a protected Resource.
+- Supported methods:
+  - **TOTP**: authenticator apps such as Google Authenticator, Authy, 1Password.
+  - **Biometrics (WebAuthn)**: Touch ID, Windows Hello.
+  - **Security keys (WebAuthn)**: e.g. YubiKey. Only FIDO2/CTAP2 keys are supported.
+- Users who set up biometrics or a security key are also prompted to configure TOTP as a backup, so they can authenticate on new devices.
 
 ## Prerequisites
-- Access to Twingate Admin Console
-- Security policies configured (Sign In Policy or Resource Policies)
-- Users must have a supported authenticator app, biometric-capable device, or FIDO2/CTAP2 security key
+- Admin access to configure policies and Settings.
+- Admin or Helpdesk role to reset a user's MFA.
+- Decide whether MFA is enforced in Twingate or in your IdP (see Gotchas).
 
-## Configuration Locations
+## Step-by-Step: Reset a User's MFA
+1. Open the user's detail page in the Admin Console (requires Admin or Helpdesk role).
+2. Select the authentication method to reset or delete.
+3. The user is guided through setup again the next time they're prompted for MFA.
 
-| Scope | Location | Effect |
-|---|---|---|
-| Sign-in | Sign In Policy | MFA required every client sign-in |
-| Resource access | Resource Policies | MFA required when accessing specific Resources |
-| Admin Console | Settings → Admin Console Security | MFA required for admin logins |
-
-## Supported MFA Methods
-- **TOTP**: Google Authenticator, Authy, 1Password (always configured as backup)
-- **Biometrics (WebAuthn)**: Touch ID, Windows Hello
-- **Security Keys (WebAuthn)**: YubiKey — FIDO2/CTAP2 only
-
-## Admin: Reset User MFA
-1. Navigate to user's detail page in Admin Console
-2. Select the authentication method to reset or delete
-3. User completes setup flow on next MFA prompt
+## Configuration Values
+No env vars, CLI flags, or API parameters are documented on this page. Relevant settings:
+- MFA toggle and authentication frequency on the Sign In Policy
+- MFA toggle and authentication frequency on Resource Policies
+- Admin Console Security (Settings)
 
 ## Gotchas
-- **Double MFA**: Do not enable native MFA if IdP already enforces MFA — users will authenticate twice
-- **Security key compatibility**: Only FIDO2/CTAP2 keys supported; older U2F-only keys will not work
-- **WebAuthn limitations**: Browser/platform support varies; check [webauthn.me/browser-support](https://webauthn.me/browser-support) for compatibility
-- **Backup TOTP requirement**: Users registering biometrics or security keys must also configure TOTP — cannot skip backup method setup
-- **New devices**: Biometric and security key credentials are device-bound; users will need TOTP backup on new devices
+- **Avoid double MFA**: if your IdP already enforces MFA, enabling Twingate native MFA makes users complete MFA twice. Configure it in only one place.
+- WebAuthn support varies by platform and browser; biometrics or security keys may not work in some environments.
+- Non-FIDO2/CTAP2 security keys are not supported.
+- TOTP setup is required even when users choose biometrics or security keys.
 
 ## Related Docs
-- Security Policies (policy-level configuration)
-- Sign In Policy (authentication frequency settings)
-- Resource Policies (per-resource MFA configuration)
+- Security Policies (https://www.twingate.com/docs/security-policies)
+- WebAuthn browser compatibility overview: webauthn.me/browser-support (https://webauthn.me/browser-support)

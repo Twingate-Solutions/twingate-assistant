@@ -1,31 +1,35 @@
 ---
 source: https://www.twingate.com/docs/gateway-monitoring
 type: docs
-fetched: 2026-11-22
-source_version: c6c759645e5bec0cfa83a3e28ab6f7d649d27f106a6e3bb89019ce3d3acfba9a
+fetched: 2026-12-27
+source_version: a60c4a7037510d29a426d3b054fc070dec351572ab513d624f32c25591abf5cf
 trust: official
 ---
 
 # Gateway Monitoring
 
 ## Summary
-The Twingate Gateway exposes Prometheus metrics at `/metrics` on port `9090`. This page covers scraping those metrics (Kubernetes via Prometheus Operator, or VM via static config), adding alerting rules, and importing the Grafana dashboard.
+The Twingate Gateway exposes Prometheus metrics at `/metrics` on port 9090 by default. This page covers scraping metrics (Kubernetes and VM), alerting rules, the Grafana dashboard, and a metrics reference.
 
 ## Key Information
-- Metrics endpoint: `/metrics`, port `9090`.
-- Kubernetes: use the Gateway Helm chart's `metrics.*` values to create a PodMonitor or ServiceMonitor, a PrometheusRule, and a Grafana dashboard ConfigMap.
-- VM: add a static scrape target, a Prometheus alerting rules file, and import the dashboard JSON manually.
-- Core metrics (all deployments): TCP connection duration/total/active, client authentication total, client connection duration, recorded session duration (Kubernetes and SSH).
-- Kubernetes and Web App metrics: `twingate_gateway_http_*` (active requests, duration, request/response size, total) and `twingate_gateway_api_server_*` (active requests, duration, total). They are labeled by `resource_type` (`kubernetes` or `web_app`) and `type` (`http`, `websocket`, `spdy`, `unknown`).
-- Also exported: Go runtime (`go_*`), process (`process_*`), and `promhttp_metric_handler_*` metrics.
-- SSH-specific metrics are not yet available.
+- Metrics port: change with `containerPorts.metrics` (Kubernetes Helm values) or `metricsPort` (VM Gateway config).
+- With the Kubernetes Operator chart, place the Gateway Helm values under the `gateway:` key.
+- Kubernetes scraping uses the Prometheus Operator via `PodMonitor` or `ServiceMonitor`.
+- VM scraping uses a Prometheus `static_configs` target.
+- The Helm chart can create a `PrometheusRule` and a Grafana dashboard `ConfigMap`.
+- Metric families:
+  - **Core** (all deployments): TCP connections, client authentication, recorded session duration.
+  - **Kubernetes/Web App**: HTTP request and API server metrics, labeled by `resource_type` (`kubernetes`, `web_app`) and `type` (`http`, `websocket`, `spdy`, `unknown`).
+  - **PostgreSQL**: `twingate_gateway_db_*` metrics, labeled by `outcome` and `auth_type` (`password`, `aws_iam`, `gcp_iam`).
+  - **Runtime/scrape**: `go_*`, `process_*`, `promhttp_metric_handler_*`.
 
 ## Prerequisites
-- Kubernetes: Prometheus Operator installed (for monitors and PrometheusRule); Grafana with the dashboard sidecar (for the dashboard).
-- VM: a Prometheus instance and Grafana.
+- Prometheus (Prometheus Operator for the Kubernetes monitor/rule CRDs).
+- Grafana (with the dashboard sidecar for Kubernetes).
 
-## Step-by-Step
-**Scrape (Kubernetes)** – set in Gateway Helm values (choose one):
+## Steps
+
+**Scrape (Kubernetes)** – in Gateway Helm values, enable one of:
 ```yaml
 metrics:
   podMonitor:
@@ -41,7 +45,7 @@ metrics:
     additionalLabels:
       release: prometheus
 ```
-Verify on Prometheus **Status > Targets**.
+Verify under Prometheus **Status > Targets**.
 
 **Scrape (VM)**:
 ```yaml
@@ -51,38 +55,29 @@ scrape_configs:
       - targets: ["<GATEWAY_HOST>:9090"]
 ```
 
-**Alerts (Kubernetes)**: set `metrics.prometheusRule.enabled: true` and define `rules`. The example rule `TwingateGatewayHighHTTPErrorRate` fires (severity `critical`, `for: 2m`) when the 5xx rate from `twingate_gateway_http_requests_total{code=~"5[0-9][0-9]"}` exceeds 0.8 requests/sec.
+**Alerts (Kubernetes)**: set `metrics.prometheusRule.enabled: true`, add `additionalLabels` (e.g. `release: prometheus`), and define `rules`. The example rule `TwingateGatewayHighHTTPErrorRate` fires on 5xx rate above 0.8 req/s (`twingate_gateway_http_requests_total{code=~"5[0-9][0-9]"}`) for 2m, severity critical.
 
-**Alerts (VM)**: put the same rules under a `groups` entry (e.g. name `twingate-gateway`) in a Prometheus alerting rules file.
+**Alerts (VM)**: put the same rules in a `groups:` file (group `twingate-gateway`) loaded via `rule_files`.
 
-**Dashboard (Kubernetes)**:
-```yaml
-metrics:
-  grafanaDashboard:
-    enabled: true
-    labels:
-      grafana_dashboard: "1"
-```
-**Dashboard (VM)**: in Grafana, go to **Dashboards > New > Import** and upload or paste the dashboard JSON from the Gateway repository.
+**Dashboard (Kubernetes)**: set `metrics.grafanaDashboard.enabled: true`. The chart creates a ConfigMap labeled `grafana_dashboard: "1"`.
+
+**Dashboard (VM)**: download `gateway-dashboard.json` from the Gateway repo (https://github.com/Twingate/gateway/blob/master/deploy/gateway/dashboards/gateway-dashboard.json). In Grafana go to **Dashboards > New > Import**, upload it, and select your Prometheus data source in the `datasource` variable.
 
 ## Configuration Values
-- `metrics.podMonitor.enabled`, `metrics.podMonitor.additionalLabels`
-- `metrics.serviceMonitor.enabled`, `metrics.serviceMonitor.additionalLabels`
-- `metrics.prometheusRule.enabled`, `metrics.prometheusRule.rules`
-- `metrics.grafanaDashboard.enabled`, `metrics.grafanaDashboard.labels`
-- Grafana Helm chart: `sidecar.dashboards.searchNamespace`
+- `containerPorts.metrics` / `metricsPort` (default 9090)
+- `metrics.podMonitor.enabled`, `metrics.serviceMonitor.enabled`
+- `metrics.prometheusRule.enabled`, `.additionalLabels`, `.rules`
+- `metrics.grafanaDashboard.enabled` (override `labels` if the sidecar watches a different label)
+- Standalone Grafana chart: `sidecar.dashboards.enabled: true`, `sidecar.dashboards.searchNamespace`
 
 ## Gotchas
-- Enable only one of `podMonitor` or `serviceMonitor`. Enabling both scrapes each Gateway twice and duplicates every metric.
-- Set `additionalLabels` (e.g. `release: prometheus`) if your Prometheus selects monitors by label.
-- If Grafana runs in a different namespace from the Gateway, add that namespace to `sidecar.dashboards.searchNamespace`.
-- For streaming, WebSocket, and SPDY connections, `api_server_request_duration_seconds` measures setup time only.
+- Enable only one of `podMonitor` or `serviceMonitor`; enabling both scrapes each Gateway twice and duplicates metrics.
+- Set `additionalLabels` if Prometheus selects monitors or rules by label (kube-prometheus-stack loads only rules labeled with its release name).
+- kube-prometheus-stack enables the dashboard sidecar and searches all namespaces by default. With standalone Grafana in a different namespace from the Gateway, add the Gateway namespace to `sidecar.dashboards.searchNamespace`.
+- `twingate_gateway_api_server_request_duration_seconds` measures only setup time for streaming, WebSocket, and SPDY connections.
 
 ## Related Docs
+- High Availability (https://www.twingate.com/docs/gateway-high-availability): scrape every Gateway instance
+- Session Recordings (https://www.twingate.com/docs/gateway-session-recordings): collect recordings from Gateway logs
 - Gateway (https://www.twingate.com/docs/gateway)
-- Gateway `values.yaml` with more example rules (https://github.com/Twingate/gateway/blob/main/deploy/gateway/values.yaml)
-- Gateway dashboard JSON (https://github.com/Twingate/gateway/tree/main/deploy/gateway/dashboards)
-- Prometheus Operator installation (https://prometheus-operator.dev/docs/getting-started/installation/)
-- Prometheus static_config (https://prometheus.io/docs/prometheus/latest/configuration/configuration/#static_config)
-- Prometheus alerting rules (https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)
-- Grafana Helm charts (https://github.com/grafana/helm-charts)
+- Chart `values.yaml` with more example rules (https://github.com/Twingate/gateway/blob/master/deploy/gateway/values.yaml)

@@ -1,8 +1,8 @@
 ---
 source: https://github.com/Twingate-Labs/Twingate-CLI
 type: github
-fetched: 2026-12-14
-source_version: 642e68ae2ec157faa8f2c3af21cc5ea4b3f6812d
+fetched: 2026-12-27
+source_version: 20fa1926ecf3922db57131ea8b5894cd7ead6c24
 trust: official
 ---
 
@@ -12,13 +12,14 @@ trust: official
 A Python command-line tool for the Twingate Admin GraphQL API. Covers CRUD operations on remote networks, resources, connectors, groups, users, service accounts, policies, access requests, gateways, certificate authorities, and DNS security settings. Supports multiple tenant sessions, three output formats, and bulk operations like synced-group migration, backup, restore, import, and remove. `resource bypass` converts network Resources to bypass Twingate in one step. The README opens with a warning banner: this is a community tool, provided as-is with no support or warranty, not a supported Twingate product or official documentation, and it can change and delete things in a live tenant. Use a read-only API key unless changes are needed and try new commands on a non-production tenant first.
 
 ## Key Information
-- Apache License 2.0 (as of v3.2.5; `LICENSE`, `pyproject.toml` and the README badge previously disagreed, with `LICENSE` holding GPL v3 and the others saying MIT); Python 3.10+ (Python 3.9 dropped in v3.2.4; on 3.9 `pip` refuses to install this version and keeps the previous release)
+- Apache License 2.0 (as of v3.2.5; `LICENSE`, `pyproject.toml` and the README badge previously disagreed, with `LICENSE` holding GPL v3 and the others saying MIT). Unreleased: `LICENSE` now starts with the notice `Copyright (c) Twingate Inc. and others`, the repository has a `COPYRIGHT` file, and the missing word "applicable" was restored in the standard Apache 2.0 appendix notice. Python 3.10+ (Python 3.9 dropped in v3.2.4; on 3.9 `pip` refuses to install this version and keeps the previous release)
 - Built with Typer (requirement is `typer>=0.12.0`, no `all` extra); uses `keyring` for credential storage
 - Output formats: JSON (default), CSV, Pandas DataFrame
 - Auto-retries on HTTP 429 with `Retry-After` respect (3 retries max)
 - Multi-tenant support via named sessions (**`-s <session>` is required for every command that contacts Twingate; there is no default session**). After `auth login`, `tgcli` prints an example such as `tgcli -s NAME resource list` on stderr.
 - Bulk operations: group migration (Synced → Manual), device trust updates, serial-number allowlists, tenant backup, restore, import from backup or custom CSV/JSON files, bulk remove
 - `resource bypass -i <id>[,<id>...]`: removes the Security Policy, opens all TCP/UDP ports, allows ICMP and sets `BYPASS_TWINGATE` in one update. Dry run unless `--execute` is given. Output rows record the prior policy and port/ICMP settings. Non-network Resources, unknown or unreadable IDs are reported as blocked; Resources already bypassing are left alone; exit code 1 if any are blocked or refused. `resource routing -m BYPASS_TWINGATE` fails if the Resource has a Security Policy or port/ICMP restriction and now points at `resource bypass`.
+- `device list` / `device show` include an `internetSecurityConfiguration` field (Internet Security Client Configuration state, showing whether a Machine Key was reported). Values are `Present` or `None`; the API types it as free text and does not document values, so treat others as unknown. It can lag behind the device (a reboot after deploying `machinekey.conf` may be needed before it shows `Present`), `Present` does not prove DNS filtering is enforced, and there is no server-side filter, so filter CSV/JSON output instead.
 - `restore` devices and roles are opt-in (`--include devices`, `--include roles`). Without them nothing changes, but the "Not touched" line names the devices (with owner) and users that differ (up to ten, then "and N more") and says how many changes would loosen security (trusted, unblocked, unarchived, made ADMIN). With the flags, the summary adds a line like `Makes access less strict: ...`. `restore --only` with an unrecognized selector now lists every accepted kind (v3.2.5).
 - `import --ca-files` normalizes CRLF line endings to newlines when reading certificate files (v3.2.2)
 - CI: GitHub Actions runs tests on pull requests and pushes to `main`, on Linux, macOS and Windows with Python 3.10 and 3.13 (Windows does not block merges yet)
