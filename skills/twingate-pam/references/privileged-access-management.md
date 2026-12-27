@@ -1,60 +1,63 @@
 ---
 source: https://www.twingate.com/docs/privileged-access-management
 type: docs
-fetched: 2026-11-22
-source_version: 839a703616452137a3957b9f3d87ef95317423a88de048088651ee45cc814ed2
+fetched: 2026-12-27
+source_version: 0d299d77b25eb91c629be0bda04f9a49532a3010058ec7aeb1ca13fcfa227fbb
 trust: official
 ---
 
-# Privileged Access Management Overview
+# Page Title
+Privileged Access Management Overview (Twingate PAM)
 
-## Summary
-Twingate Privileged Access Management (PAM) is a Layer 7 access control layer that verifies user and AI agent identity on every Kubernetes API call, SSH session, and web app request. It relies on the Twingate Gateway, an open-source reverse proxy you deploy in your own environment. It has three protocol components: Kubernetes, SSH, and Web Apps.
+# Summary
+Twingate PAM extends Twingate access control from the network layer to the application layer. Users and AI agents connect with their usual tools through the Twingate Gateway, which authenticates to the Resource on their behalf, so no credentials live on user devices, CI runners, or agent sandboxes. Every privileged action is logged under one Twingate identity.
 
-## Key Information
-- **Traffic flow:** Twingate Client → Connector → Twingate Gateway → Kubernetes API server, SSH server, or web app.
-- **Identity propagation by protocol:**
-  - Kubernetes: the Gateway impersonates the authenticated user against the API server, so RBAC and audit logs see the real identity.
-  - SSH: the Gateway signs in to the target with a short-lived certificate from an SSH certificate authority.
-  - Web apps: the Gateway injects a signed JWT or identity headers into every request and overwrites client-sent identity headers, so forged headers can't reach the app.
-- **Use cases:** kubeconfig-token-free Kubernetes access, replacing SSH bastions and distributed keys, adding SSO and group authorization to apps like Grafana and Jenkins, and auditing every `kubectl` command and SSH session.
-- **Gateway is required.** Every PAM Resource is bound to a Gateway. One Gateway can serve multiple Resources in the same Remote Network.
-- **Gateway does not replace the Connector.** Each Remote Network with a Gateway needs at least one Connector.
-- **Licensing/availability:** Available now. Contact Twingate to start a free trial.
-- **Gateway license:** Mozilla Public License 2.0. Source, Helm chart, and release binaries are on GitHub (https://github.com/Twingate/gateway).
-- **Audit logs and recordings** stay on your infrastructure and are never uploaded to Twingate.
+# Key Information
+- **Gateway**: the one new component PAM adds on top of Twingate ZTNA. It is an open-source (https://github.com/Twingate/gateway) Layer 7 reverse proxy deployed in your private network.
+- **Traffic path**: Client → Connector (over ZTNA) → Gateway → Resource.
+- **Gateway behavior**: verifies the user's token on every connection and authenticates to the Resource with its own credential. Depending on the resource type, it either passes the user's Twingate identity or authenticates as a configured account (an OS account on SSH, a database user).
+- **Supported resource types**: Kubernetes, Web Apps and HTTP APIs, PostgreSQL, SSH.
+- **Audit**: the Gateway logs every request and session under the user's identity and records interactive sessions. Logs and recordings are structured JSON, stay on your infrastructure, and are never uploaded to Twingate. Forward them to a SIEM or object storage with your own pipeline.
+- **Encryption**: traffic is decrypted only on the Gateway, so Twingate never sees request, command, or session content.
+- **Enforcement**: access is checked on every connection. Device posture failure, expiry of a JIT Access Request or Ephemeral Access grant, or admin revocation closes open sessions, not only new connections.
+- **Use cases**:
+  - AI agent sandboxing, with agents connecting through a Headless Client.
+  - SSO for internal web apps, where apps read a signed JWT with user identity, groups, and device, so no OAuth client or secret is needed.
+  - Just-in-time privilege escalation, where approval sends a Group to the Kubernetes API server and cluster RBAC grants write access.
+  - Bastion host replacement, using short-lived SSH certificates for servers and Gateway-held credentials for databases.
+  - Audit and session recording.
+- **Auto-Sync**: the Client adds and removes kubeconfig contexts and trusts the Gateway's SSH certificate authority.
+- **Availability**: trial on the Home plan, add-on for Business and Enterprise.
 
-## Prerequisites (Minimum Versions)
-| Requirement | Applies to | Minimum |
-|---|---|---|
-| Connector | Kubernetes and SSH Resources | 1.82.0 |
-| Kubernetes | Clusters set up with the Twingate Kubernetes Operator | 1.31 |
-| `kubectl` | AI agent hosts | 1.26 |
-| Client for macOS | SSH | 2026.85 |
-| Client for Windows | SSH | 2026.90 |
-| Client for Linux | SSH | 2025.342 |
-| Client platform | Kubernetes and SSH | macOS, Windows, or Linux (no Android or iOS) |
+# Prerequisites
+- A Twingate account on a plan that includes PAM.
+- A private network or cluster where you can deploy the Gateway.
+- For the quick start, a Kubernetes cluster.
 
-## Step-by-Step
-This overview page has no deployment steps. The general order is:
-1. Deploy a Gateway in the Remote Network.
-2. Ensure a Connector (1.82.0+) exists in that Remote Network.
-3. Create the PAM Resource bound to the Gateway.
-4. Follow the protocol-specific docs.
+# Step-by-Step
+The overview points to the quick start, which deploys a Gateway in a Kubernetes cluster and connects to its API server with your Twingate identity. Gateway deployment options are the Kubernetes Operator or Terraform. The page gives no detailed steps.
 
-## Configuration Values
-- Gateway audit logs and session recordings are written to `stderr` by default. They can be configured to write to a file instead.
-- Recordings use the asciicast v2 format.
+# Configuration Values
+None on this page. The detail is in the Gateway and resource-type pages.
 
-## Gotchas
-- Mobile clients (Android, iOS) are not supported for Kubernetes and SSH.
-- You are responsible for forwarding and retaining logs and recordings (for example in a SIEM or object storage), since Twingate doesn't store them.
-- Without a Connector in the Remote Network, clients cannot reach the Gateway.
-- SSH requires specific minimum Client versions on each OS.
+# Gotchas
+- Network-level access control alone doesn't remove credentials or give a single identity across systems. PAM adds that at the application layer.
+- You deploy and operate the Gateway, and you own retention of audit logs and recordings.
+- Identity propagation depends on the resource type. Some types use a configured account instead.
 
-## Related Docs
-- Privileged Access for Kubernetes (https://www.twingate.com/docs/kubernetes-access)
-- Privileged Access for SSH (https://www.twingate.com/docs/ssh-privileged-access-overview)
-- Privileged Access for Web Apps (https://www.twingate.com/docs/web-app-access)
-- Twingate Gateway (https://www.twingate.com/docs/gateway): TLS certificates, session recordings, monitoring, upgrades
-- Twingate session player (https://www.twingate.com/sessionplayer): replay recordings by pasting or uploading them
+# Related Docs
+- Quick start (https://www.twingate.com/docs/pam-quick-start)
+- Concepts (https://www.twingate.com/docs/pam-concepts)
+- Architecture (https://www.twingate.com/docs/pam-architecture)
+- Authentication and Authorization (https://www.twingate.com/docs/pam-authentication-authorization)
+- Gateway (https://www.twingate.com/docs/gateway)
+- Gateway Audit Logs (https://www.twingate.com/docs/gateway-audit-logs)
+- Resource types (https://www.twingate.com/docs/pam-resource-types)
+- Kubernetes (https://www.twingate.com/docs/pam-kubernetes)
+- SSH (https://www.twingate.com/docs/pam-ssh)
+- PostgreSQL (https://www.twingate.com/docs/pam-postgresql)
+- Web Apps (https://www.twingate.com/docs/pam-web-apps)
+- Sandbox AI Agents (https://www.twingate.com/docs/pam-sandbox-ai-agents)
+- Guides (https://www.twingate.com/docs/pam-guides)
+- JIT Access Requests (https://www.twingate.com/docs/jit-access-requests)
+- Ephemeral Access (https://www.twingate.com/docs/ephemeral-access-to-resources)

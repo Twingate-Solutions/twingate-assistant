@@ -1,54 +1,43 @@
 ---
 source: https://www.twingate.com/docs/k8s
 type: docs
-fetched: 2026-10-04
-source_version: a1c808f8eb7474595b2b27a87c8d1844ff1cc0dc69b3dca9572636550205cd6a
+fetched: 2026-12-27
+source_version: 761262ed1bbc3010b8a5ba0faf1126da50de7cde7ae97d68fa92f80809778027
 trust: official
 ---
 
-# Kubernetes Overview — Twingate
+# Kubernetes Overview
+
+**Source:** https://www.twingate.com/docs/k8s
 
 ## Summary
-Twingate integrates with Kubernetes to secure cluster access and manage service authorization within K8s workflows. The recommended approach uses the Twingate Kubernetes Operator to define and manage Twingate components declaratively. Privileged Access for Kubernetes adds identity propagation and session recording for sensitive infrastructure.
+This page is an index for Twingate's Kubernetes (K8s) documentation. It recommends the Twingate Kubernetes Operator for deploying Twingate and managing access on K8s. It also points to Privileged Access Management (PAM) for Kubernetes and to guides on cluster access, service access, and Helm.
 
 ## Key Information
-- **Kubernetes Operator** is the recommended deployment method — manages Twingate components and access authorizations as K8s resources
-- **Privileged Access for Kubernetes** enables identity propagation and session recording for auditable cluster interactions
-- **Kubernetes Access Gateway** is open source, available on GitHub
-- `twingate kube config sync` syncs kubeconfig for direct `kubectl` access without cloud provider CLIs
-- CI/CD workflows are supported via kubeconfig sync
+- Twingate features can secure K8s clusters and services, and manage access within existing K8s workflows.
+- **Recommended approach:** the Twingate Kubernetes Operator (https://github.com/Twingate/kubernetes-operator). It lets you define Twingate components and access authorizations in your K8s deployment, so cluster configuration and access are managed in one place.
+- Operator usage instructions live in the GitHub wiki: Getting Started (https://github.com/Twingate/kubernetes-operator/wiki/Getting-Started).
+- **Privileged Access for Kubernetes:** PAM routes requests to the cluster's API server through the Gateway. The Gateway forwards each request with the user's Twingate identity, so Kubernetes RBAC authorizes Twingate users and Groups.
 
 ## Prerequisites
-- A running Kubernetes cluster
-- Twingate account with appropriate permissions
-- Helm (for Helm Chart deployment path)
+None stated on this page. Check the linked guides for specific requirements.
 
-## Core Components
+## Step-by-Step
+Not applicable. For the Operator, follow the Getting Started wiki.
 
-| Component | Purpose |
-|---|---|
-| Kubernetes Operator | Declarative management of Twingate resources in K8s |
-| Kubernetes Access Gateway | Open-source gateway enabling privileged access |
-| Helm Chart | Alternative/supplemental deployment method |
-
-## CLI Reference
-```bash
-twingate kube config sync    # Sync kubeconfig for kubectl access
-```
-
-## Related Docs / Resources
-- [Twingate Kubernetes Operator (GitHub)](https://github.com/Twingate/kubernetes-operator)
-- [Kubernetes Access Gateway (GitHub)](https://github.com/Twingate/kubernetes-access-gateway)
-- Kubernetes Operator Quick Start Guide
-- [Kubernetes Kubeconfig Sync](https://www.twingate.com/docs/kubernetes-kubeconfig-sync)
-- [Privileged Access for Kubernetes](https://www.twingate.com/docs/k8s-cluster-access)
-- [Helm Chart](https://www.twingate.com/docs/k8s-helm-chart)
-- How to Securely Manage Kubernetes using kubectl
-- How to Route Traffic from a Kubernetes Cluster Using the Twingate Client
-- How to Securely Access Private Resources in a Kubernetes Cluster
-- How to Securely Access Publicly Exposed Resources in a Kubernetes Cluster
+## Configuration Values
+None listed on this page.
 
 ## Gotchas
-- Operator configuration and cluster access config are co-located by design — plan your GitOps/IaC structure accordingly
-- `twingate kube config sync` eliminates the need for cloud provider CLIs (e.g., `aws eks update-kubeconfig`) — verify this fits your auth model before adopting
-- Privileged Access requires the Kubernetes Access Gateway to be deployed separately
+- This page is only an overview. Implementation details (CRDs, Helm values, RBAC setup) are in the linked guides and the Operator repo.
+- With PAM for Kubernetes, authorization is enforced by Kubernetes RBAC against Twingate identities, so RBAC bindings must reference Twingate users and Groups.
+
+## Related Docs
+- Twingate Kubernetes Operator (https://github.com/Twingate/kubernetes-operator)
+- Operator Quick Start Guide (https://github.com/Twingate/kubernetes-operator/wiki/Getting-Started)
+- Privileged Access for Kubernetes (https://www.twingate.com/docs/pam-kubernetes)
+- How to Securely Manage Kubernetes using kubectl (https://www.twingate.com/docs/k8s-kubectl)
+- How to Route Traffic from a Kubernetes Cluster Using the Twingate Client (https://www.twingate.com/docs/k8s-cluster-access)
+- How to Securely Access Private Resources in a Kubernetes Cluster (https://www.twingate.com/docs/k8s-private-services)
+- How to Securely Access Publicly Exposed Resources in a Kubernetes Cluster (https://www.twingate.com/docs/k8s-public-services)
+- Helm Chart (https://www.twingate.com/docs/k8s-helm-chart)

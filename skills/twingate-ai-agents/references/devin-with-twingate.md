@@ -1,59 +1,57 @@
 ---
 source: https://www.twingate.com/docs/devin-with-twingate
 type: docs
-fetched: 2026-12-20
-source_version: 92e9f3187864eb51f0f20042be5842b37979a95089cd4a48b4862029e5b3e977
+fetched: 2026-12-27
+source_version: 7fc4956b0bf2eb01afe057c914c76e60479d32fb778c965dde37cb793a081c6c
 trust: official
 ---
 
 # Access Private Resources from Devin Sessions
 
 ## Summary
-Each cloud Devin session runs on a Linux VM outside your private network. By installing the Twingate Linux Client in the blueprint and starting it with a Service Key at session start, the VM connects as a Twingate Service and can reach only the Resources assigned to that Service. Other traffic goes to the internet as usual.
+Cloud Devin sessions run on a Linux VM outside your private network. This setup installs the Twingate Client in the VM snapshot and connects each session as a Twingate Service, so Devin can reach only the Resources assigned to that Service. It does not cover Devin Outposts or the Devin CLI.
 
 ## Key Information
-- Applies to cloud Devin sessions only. It does not cover Devin Outposts (use [Linux Headless Mode](https://www.twingate.com/docs/linux-headless)) or the Devin CLI (uses the Client on your device).
-- Two stages:
-  - **Snapshot build:** the blueprint's `initialize` steps install the Client.
-  - **Session start:** Devin follows the blueprint's `twingate` knowledge entry, which sets up and starts the Client with the Service Key.
-- Devin treats `knowledge` as instructions and does not run it automatically. The entry must tell Devin to run the command.
+- Two stages: the **snapshot build** runs the blueprint's `initialize` steps (installs the Client). Each **session** then follows the blueprint's `twingate` `knowledge` entry, which sets up and starts the Client with the Service Key.
+- Devin treats `knowledge` as instructions and does not run it automatically.
+- Only Resource traffic goes through Twingate. Other traffic goes to the internet as before.
 - Devin binds secrets as environment variables only to the commands that need them. This is why the knowledge entry names the secret.
+- Outposts: install the Client per Linux Headless Mode. Devin CLI uses the Twingate Client on your device.
 
 ## Prerequisites
 - A Devin organization with your repository added to its environment.
-- Sessions and snapshot builds with **no network policy** in their security profile.
-- A Twingate Service with assigned Resources and a Service Key.
+- Sessions and snapshot builds with **no network policy** in their security profile (or a policy that allows the Client install and Twingate connections).
 
 ## Step-by-Step
-1. **Create a Service** in Twingate, assign the needed Resources, and generate a Service Key with a reasonable expiration.
-2. **Store the key** as a repository secret in the blueprint's Secrets tab. Name it `TWINGATE_SERVICE_KEY` and use the raw JSON from the key file as the value. An organization secret works for multiple repositories.
-3. **Edit the blueprint** (add after any existing steps):
-   - `initialize` step "Install the Twingate Client": download and run the installer from `binaries.twingate.com/client/linux/install.sh` (see the Linux Headless Mode page for the exact install command).
-   - `knowledge` entry named `twingate`: instruct Devin, at session start and whenever `twingate status` isn't `online`, to run the following with `TWINGATE_SERVICE_KEY` bound:
+1. **Create a Service** in Twingate, assign it the needed Resources, and generate a Service Key with a reasonable expiration.
+2. **Store the key** as a repository secret named `TWINGATE_SERVICE_KEY` in the blueprint's Secrets tab. The value is the raw JSON from the key file. An organization secret works for multiple repositories, but don't keep the same name in both scopes.
+3. **Edit the blueprint** (add after any existing entries):
+   - `initialize` step "Install the Twingate Client": run the official install script from `binaries.twingate.com/client/linux/install.sh` (see the Linux Headless Mode page for the exact install command).
+   - `knowledge` entry named `twingate`, instructing Devin at session start, and whenever `twingate status` doesn't print `online`, to run with the secret bound:
      `printf '%s' "$TWINGATE_SERVICE_KEY" | sudo twingate setup --headless - && sudo twingate start`
-   - Save in the Devin app, or commit as `.devin/blueprint.yaml` and sync. Saving starts a new build.
-4. **Verify** in a session: run `twingate status` (expect `online`), `twingate resources`, and `curl -sS -o /dev/null -w '%{http_code}\n' <web Resource URL>`. For non-web Resources, use a protocol-specific client.
+   - Save in the Devin app, or commit as `.devin/blueprint.yaml` and sync. Saving triggers a new build.
+4. **Verify** in a session: run `twingate status` (expect `online`), `twingate resources`, and `curl -sS -o /dev/null -w '%{http_code}\n' <web Resource URL>` (expect e.g. `200`). For non-web Resources, use a protocol-appropriate client.
 
 ## Configuration Values
-- Secret: `TWINGATE_SERVICE_KEY` (raw JSON key)
+- Secret: `TWINGATE_SERVICE_KEY` (raw JSON Service Key)
 - Blueprint file: `.devin/blueprint.yaml`
+- Blueprint sections: `initialize`, `knowledge` (entry name `twingate`)
+- Commands: `twingate setup --headless -`, `twingate start`, `twingate status`, `twingate resources`
 - Logs: `sudo journalctl -u twingate`
-- Other `twingate setup` options (e.g. log level): see Linux Headless Mode.
 
 ## Gotchas
-- The Client isn't connected during the build, so `initialize` steps can't use private Resources (e.g. an internal package registry).
-- Never put `twingate setup` or `twingate start` in `initialize` or `maintenance`. The Service Key would be saved in the snapshot and persist after you rotate or delete the secret.
-- Don't keep same-named secrets at both repository and organization scope. Devin may use the wrong one.
-- If a network policy is used, it must allow the Client install and its Twingate connections (see Endpoint Requirements).
-- Sessions may use Relays rather than peer-to-peer connections.
-- After a session wakes from sleep, `twingate status` may print `not-running`. Ask Devin to rerun the knowledge-entry command.
-- If `twingate` isn't installed, check the latest build. A failed blueprint gives a `Partial` build status and its steps didn't run.
-- Empty key on setup: check that the secret is bound to the command and is available in that repository.
-- `Invalid or unreadable service key`: confirm the value is raw JSON and there is no conflicting organization secret.
+- The Client isn't connected during the build, so private Resources (e.g. an internal package registry) can't be used in `initialize` steps.
+- Never put `twingate setup` or `twingate start` in `initialize` or `maintenance`; the key would be saved in the snapshot and persist after you rotate or delete the secret.
+- Duplicate secret names across repository and organization scopes may cause the wrong key to be used.
+- Sessions may use Relays instead of peer-to-peer connections.
+- After a session wakes from sleep, `twingate status` may print `not-running`; have Devin rerun the knowledge-entry command.
+- If `twingate` isn't installed, check the latest build status. A failed blueprint gives a `Partial` build and its steps didn't run.
+- Empty-key failure: confirm the secret is bound to the command and available in that repository.
+- `Invalid or unreadable service key`: confirm the value is raw JSON and no same-named org secret exists.
 
 ## Related Docs
-- [Services](https://www.twingate.com/docs/services)
-- [Linux Headless Mode](https://www.twingate.com/docs/linux-headless)
-- [Devin VPN configuration](https://docs.devin.ai/onboard-devin/vpn)
-- [Coding Agents use case](https://www.twingate.com/docs/coding-agents-use-case)
-- [Endpoint Requirements](https://www.twingate.com/docs/endpoint-requirements)
+- Services (https://www.twingate.com/docs/services)
+- Linux Headless Mode (https://www.twingate.com/docs/linux-headless)
+- Endpoint Requirements (https://www.twingate.com/docs/endpoint-requirements)
+- Coding Agents use case (https://www.twingate.com/docs/coding-agents-use-case)
+- Devin VPN configuration (https://docs.devin.ai/onboard-devin/vpn)
